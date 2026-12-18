@@ -1,0 +1,18 @@
+{
+  "name": "reportweb",
+  "private": true,
+  "scripts": {
+    "css": "tailwindcss -i assets/input.css -o app/static/css/app.css --minify",
+    "css:watch": "tailwindcss -i assets/input.css -o app/static/css/app.css --watch",
+    "vendor": "mkdir -p app/static/js/vendor && cp node_modules/htmx.org/dist/htmx.min.js app/static/js/vendor/htmx.min.js && cp node_modules/alpinejs/dist/cdn.min.js app/static/js/vendor/alpine.min.js"
+  },
+  "dependencies": {
+    "alpinejs": "^3.17.6",
+    "htmx.org": "4.0.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "daisyui": "^5.8.3",
+    "tailwindcss": "^4.3.5"
+  }
+}

@@ -1,0 +1,114 @@
+{% from "_macros.html" import icon %}
+<div class="modal modal-open" data-send-modal role="dialog" aria-modal="true" aria-labelledby="send-modal-title">
+  <div class="modal-box max-w-xl">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <h3 id="send-modal-title" class="text-lg font-bold">Send Report</h3>
+        <p class="mt-0.5 font-mono text-xs text-base-content/50">{% if report.jenkins %}{{ report.jenkins }} · {% endif %}{% if report.pipeline %}{{ report.pipeline }} · {% endif %}{{ report.build_id }} · v{{ version.version_no }} · {% if version.source != "api" %}{{ version.source|source_label }} · {% endif %}{{ version.report_date }}</p>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm btn-square" aria-label="Close" onclick="this.closest('[data-send-modal]').remove()">
+        {{ icon("x", "h-4 w-4") }}
+      </button>
+    </div>
+
+    {% if missing or not sender or not recipients %}
+    <div class="alert alert-warning mt-4 items-start text-sm">
+      {{ icon("warning", "mt-0.5 h-4 w-4 shrink-0") }}
+      <div>
+        <p class="font-semibold">Complete these settings before sending</p>
+        <ul class="mt-1 list-disc space-y-1 pl-4">
+          {% if missing %}
+          <li>SMTP settings are incomplete ({{ missing|join(", ") }}). Go to <a href="{{ manage_email_url }}" class="link link-primary">Email Management</a> to configure them.</li>
+          {% endif %}
+          {% if not sender %}
+          <li>No default sender is set. Go to <a href="{{ manage_email_url }}" class="link link-primary">Email Management</a> to add a sender.</li>
+          {% endif %}
+          {% if not recipients %}
+          <li>No recipients have been added. Go to <a href="{{ manage_email_url }}" class="link link-primary">Email Management</a> to add a recipient.</li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if errors %}
+    <div class="alert alert-error mt-4 items-start text-sm">
+      {{ icon("warning", "mt-0.5 h-4 w-4 shrink-0") }}
+      <ul class="list-disc space-y-1 pl-4">
+        {% for error in errors %}<li>{{ error }}</li>{% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    {% if outcome %}
+      {% if outcome.sent %}
+      <div class="alert alert-success mt-4 items-start text-sm">
+        <svg class="mt-0.5 h-4 w-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+        <div>
+          <p class="font-semibold">Sent to {{ outcome.delivery.recipient }}</p>
+          <p class="mt-1">Version v{{ outcome.delivery.version_no }}, attempt {{ outcome.delivery.attempt_no }} · Subject: {{ outcome.delivery.subject }}</p>
+          {% if outcome.delivery.sender_email %}<p class="mt-1 text-xs opacity-80">Sender: {{ outcome.delivery.sender_email }}</p>{% endif %}
+        </div>
+      </div>
+      {% else %}
+      <div class="alert alert-error mt-4 items-start text-sm">
+        {{ icon("warning", "mt-0.5 h-4 w-4 shrink-0") }}
+        <div>
+          <p class="font-semibold">Attempt {{ outcome.delivery.attempt_no }} failed</p>
+          <p class="mt-1 break-words">{{ outcome.delivery.error }}</p>
+          <p class="mt-1 text-xs opacity-80">Your input has been kept. Fix the issue and retry explicitly; each retry is recorded as a new attempt.</p>
+        </div>
+      </div>
+      {% endif %}
+    {% endif %}
+
+    <form method="post" action="{{ send_url }}"
+          hx-post="{{ send_url }}" hx-target="#modal-root" hx-swap="innerHTML"
+          hx-disable="#send-submit" class="mt-4 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-base-200/60 px-3 py-2 text-xs text-base-content/70">
+        {% if sender %}
+        <span>Sender: {% if sender.name %}{{ sender.name }} {% endif %}<span class="font-mono">{{ sender.email }}</span></span>
+        {% endif %}
+        <a href="{{ manage_email_url }}" class="link link-hover text-primary">Manage email settings</a>
+      </div>
+      <div>
+        <label for="send-recipient" class="mb-1.5 block text-sm font-medium">Recipient</label>
+        <select id="send-recipient" name="recipient_id" required
+                class="select select-bordered select-sm w-full"
+                {% if not recipients %}disabled{% endif %}>
+          <option value="" {% if selected_recipient_id is none %}selected{% endif %}>Select a recipient…</option>
+          {% for r in recipients %}
+          <option value="{{ r.id }}" {% if selected_recipient_id == r.id %}selected{% endif %}>
+            {% if r.name %}{{ r.name }} · {% endif %}{{ r.email }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="send-subject" class="mb-1.5 block text-sm font-medium">Subject</label>
+        <input id="send-subject" name="subject" type="text" value="{{ subject }}" maxlength="300" required
+               class="input input-bordered input-sm w-full">
+      </div>
+      <div>
+        <label for="send-message" class="mb-1.5 block text-sm font-medium">Message (optional, included in the message body)</label>
+        <textarea id="send-message" name="message" rows="3" maxlength="5000"
+                  class="textarea textarea-bordered w-full text-sm leading-relaxed"
+                  placeholder="Add a note for the recipient…">{{ message }}</textarea>
+      </div>
+      <div class="rounded-lg bg-base-200/60 p-3 text-xs leading-relaxed text-base-content/60">
+        Sends the saved HTML of <span class="font-mono">v{{ version.version_no }}</span> as an attachment (<span class="font-mono">{{ version.html_sha256[:12] }}</span>);
+        the email body contains only the build, version, counts, and a message summary so email clients cannot break the report layout.
+      </div>
+      <div class="modal-action">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="this.closest('[data-send-modal]').remove()">Close</button>
+        <button id="send-submit" type="submit" class="btn btn-primary btn-sm gap-1.5" {% if missing or not sender or not recipients %}disabled{% endif %}>
+          {{ icon("mail", "h-3.5 w-3.5") }}
+          {% if outcome and outcome.sent %}Send Again
+          {% elif outcome and not outcome.sent %}Retry Send
+          {% else %}Send{% endif %}
+        </button>
+      </div>
+    </form>
+  </div>
+  <div class="modal-backdrop bg-black/40" onclick="this.closest('[data-send-modal]').remove()"></div>
+</div>

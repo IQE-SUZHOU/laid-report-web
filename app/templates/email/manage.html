@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}Email Management{% endblock %}
+{% block content %}
+<div class="mb-6 flex flex-wrap items-start justify-between gap-4">
+  <div>
+    <h1 class="text-2xl font-bold tracking-tight">Email Management</h1>
+    <p class="mt-1 text-sm text-base-content/60">Configure outgoing mail and manage the sender and recipient lists. Reports are sent from the default sender; just choose a recipient.</p>
+  </div>
+  <div class="flex flex-wrap items-center gap-2">
+    <button type="button" class="btn btn-primary btn-sm gap-1.5"
+            hx-get="/email/smtp/modal" hx-target="#modal-root" hx-swap="innerHTML" hx-disable="this">
+      {{ icon("mail", "h-3.5 w-3.5") }} SMTP Configuration
+    </button>
+    <button type="button" class="btn btn-outline btn-sm gap-1.5"
+            hx-get="/email/senders/modal" hx-target="#modal-root" hx-swap="innerHTML" hx-disable="this">
+      {{ icon("plus", "h-3.5 w-3.5") }} Sender Configuration
+    </button>
+    <button type="button" class="btn btn-outline btn-sm gap-1.5"
+            hx-get="/email/recipients/modal" hx-target="#modal-root" hx-swap="innerHTML" hx-disable="this">
+      {{ icon("plus", "h-3.5 w-3.5") }} Recipient Configuration
+    </button>
+  </div>
+</div>
+
+{% include "partials/_notice.html" %}
+
+<section class="overflow-hidden rounded-xl border border-base-300 bg-base-100 shadow-sm">
+  <div class="flex flex-wrap items-center gap-4 p-5">
+    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">{{ icon("mail", "h-4 w-4") }}</span>
+    <div class="min-w-0 flex-1">
+      <div class="flex flex-wrap items-center gap-2">
+        <h2 class="text-sm font-semibold">SMTP Configuration</h2>
+        {% if smtp.missing %}
+        <span class="badge badge-warning badge-soft badge-xs">Not configured</span>
+        {% else %}
+        <span class="badge badge-success badge-soft badge-xs">Configured</span>
+        {% endif %}
+      </div>
+      {% if smtp.host %}
+      <p class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-base-content/60">
+        <span class="font-mono text-base-content/80">{{ smtp.host }}:{{ smtp.port }}</span>
+        <span class="badge badge-ghost badge-xs uppercase">{{ smtp.security }}</span>
+        {% if smtp.username %}
+        <span class="font-mono">{{ smtp.username }}</span>
+        {% else %}
+        <span>No authentication</span>
+        {% endif %}
+        {% if smtp.has_password %}<span>Password saved</span>{% endif %}
+      </p>
+      {% else %}
+      <p class="mt-1 text-xs text-base-content/50">Not configured yet. Use SMTP Configuration in the top right to set host, port, and security.</p>
+      {% endif %}
+    </div>
+    <button type="button" class="btn btn-outline btn-xs gap-1"
+            hx-get="/email/smtp/modal" hx-target="#modal-root" hx-swap="innerHTML" hx-disable="this">
+      {{ icon("pencil", "h-3 w-3") }} Configure
+    </button>
+  </div>
+
+  <div class="flex items-center justify-between border-t border-base-300 bg-base-200/50 px-5 py-2">
+    <span class="text-xs font-semibold uppercase tracking-wide text-base-content/50">Senders</span>
+    <span class="badge badge-ghost badge-xs">{{ senders|length }}</span>
+  </div>
+  {% if senders %}
+  <div class="divide-y divide-base-300">
+    {% for s in senders %}
+    <div class="flex flex-wrap items-center gap-3 px-5 py-3.5 sm:flex-nowrap">
+      <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-base-200 text-xs font-semibold uppercase text-base-content/70">{{ (s.name or s.email)[:1] }}</span>
+      <div class="min-w-0 flex-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="truncate text-sm font-medium">{{ s.name or s.email }}</span>
+          {% if s.is_default %}<span class="badge badge-primary badge-soft badge-xs">Default</span>{% endif %}
+        </div>
+        <p class="truncate font-mono text-xs text-base-content/50">{{ s.email }}</p>
+      </div>
+      <div class="flex flex-wrap items-center justify-end gap-1">
+        <button type="button" class="btn btn-ghost btn-xs gap-1"
+                hx-get="/email/senders/{{ s.id }}/modal" hx-target="#modal-root" hx-swap="innerHTML" hx-disable="this">
+          {{ icon("pencil", "h-3 w-3") }} Edit
+        </button>
+        {% if not s.is_default %}
+        <form method="post" action="/email/senders/{{ s.id }}/default">
+          <button type="submit" class="btn btn-ghost btn-xs">Set as default</button>
+        </form>
+        {% endif %}
+        <form method="post" action="/email/senders/{{ s.id }}/delete">
+          <button type="submit" class="btn btn-ghost btn-xs text-error" onclick="return confirm('Delete this sender?')" aria-label="Delete sender">{{ icon("trash", "h-3 w-3") }}</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="border-t border-base-300 px-5 py-6 text-center text-sm text-base-content/50">
+    No senders yet. Use the Sender Configuration button to add one.
+  </div>
+  {% endif %}
+
+  <div class="flex items-center justify-between border-t border-base-300 bg-base-200/50 px-5 py-2">
+    <span class="text-xs font-semibold uppercase tracking-wide text-base-content/50">Recipients</span>
+    <span class="badge badge-ghost badge-xs">{{ recipients|length }}</span>
+  </div>
+  {% if recipients %}
+  <div class="divide-y divide-base-300">
+    {% for r in recipients %}
+    <div class="flex flex-wrap items-center gap-3 px-5 py-3.5 sm:flex-nowrap">
+      <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-base-200 text-xs font-semibold uppercase text-base-content/70">{{ (r.name or r.email)[:1] }}</span>
+      <div class="min-w-0 flex-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="truncate text-sm font-medium">{{ r.name or r.email }}</span>
+          {% if r.is_default %}<span class="badge badge-primary badge-soft badge-xs">Default</span>{% endif %}
+        </div>
+        <p class="truncate font-mono text-xs text-base-content/50">{{ r.email }}</p>
+      </div>
+      <div class="flex flex-wrap items-center justify-end gap-1">
+        {% if not r.is_default %}
+        <form method="post" action="/email/recipients/{{ r.id }}/default">
+          <button type="submit" class="btn btn-ghost btn-xs">Set as default</button>
+        </form>
+        {% endif %}
+        <button type="button" class="btn btn-ghost btn-xs gap-1"
+                hx-get="/email/recipients/{{ r.id }}/modal" hx-target="#modal-root" hx-swap="innerHTML" hx-disable="this">
+          {{ icon("pencil", "h-3 w-3") }} Edit
+        </button>
+        <form method="post" action="/email/recipients/{{ r.id }}/delete">
+          <button type="submit" class="btn btn-ghost btn-xs text-error" onclick="return confirm('Delete this recipient?')" aria-label="Delete recipient">{{ icon("trash", "h-3 w-3") }}</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="border-t border-base-300 px-5 py-6 text-center text-sm text-base-content/50">
+    No recipients yet. Use the Recipient Configuration button to add one.
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

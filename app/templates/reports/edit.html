@@ -1,0 +1,596 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}{{ report.build_id }} · {% if readonly %}View{% else %}Edit{% endif %}{% endblock %}
+{% block content %}
+<div class="mb-4 flex flex-wrap items-start justify-between gap-3">
+  <div class="min-w-0">
+    {% if readonly %}
+    <a href="/reports" class="link link-hover inline-flex items-center gap-1 text-sm text-base-content/50">
+      {{ icon("arrow-left", "h-3.5 w-3.5") }} Back to Reports
+    </a>
+    {% else %}
+    <a href="/reports/{{ report.id }}?v={{ base_version.version_no }}" class="link link-hover inline-flex items-center gap-1 text-sm text-base-content/50">
+      {{ icon("arrow-left", "h-3.5 w-3.5") }} Back to Report
+    </a>
+    {% endif %}
+    <div class="mt-1 flex flex-wrap items-center gap-2">
+      <h1 id="page-title" class="text-2xl font-bold tracking-tight">{% if readonly %}View Report{% else %}Edit Report{% endif %}</h1>
+      <span id="readonly-badge" class="badge badge-ghost badge-sm {% if not readonly %}hidden{% endif %}">Read-only</span>
+      <span class="badge badge-ghost badge-sm tabular-nums">v{{ base_version.version_no }}</span>
+      {% if base_version.source != "api" %}
+      <span class="badge badge-outline badge-sm">{{ base_version.source|source_label }}</span>
+      {% endif %}
+      {% if base_version.version_no == report.latest_version_no %}
+      <span class="badge badge-primary badge-soft badge-xs">Latest</span>
+      {% endif %}
+    </div>
+    <p class="mt-1 text-sm text-base-content/60">
+      {{ report_title(report.report_type) }}
+      · <span class="font-mono">{{ report.build_id }}</span>
+      · <span class="font-mono">{{ report.branch }}</span>
+      {% if report.jenkins %}· <span class="font-mono">{{ report.jenkins }}</span>{% endif %}
+      {% if report.pipeline %}· <span class="font-mono">{{ report.pipeline }}</span>{% endif %}
+      · {{ base_version.report_date }}
+      {% if base_version.note %}· {{ base_version.note }}{% endif %}
+    </p>
+  </div>
+  <div class="flex flex-wrap items-center gap-2">
+    <span id="dirty-indicator" class="badge badge-warning badge-soft hidden whitespace-nowrap">Unsaved changes</span>
+    <span id="edit-mode-hint" class="badge badge-ghost badge-sm whitespace-nowrap {% if readonly %}hidden{% endif %}">Saves create a new version</span>
+    <a id="enter-edit-btn"
+       href="{% if readonly %}/reports/{{ report.id }}/edit?v={{ base_version.version_no }}{% else %}/reports/{{ report.id }}?v={{ base_version.version_no }}{% endif %}"
+       data-edit-url="/reports/{{ report.id }}/edit?v={{ base_version.version_no }}"
+       data-view-url="/reports/{{ report.id }}?v={{ base_version.version_no }}"
+       data-mode="{{ 'view' if readonly else 'edit' }}"
+       class="btn btn-sm gap-1.5 {% if readonly %}btn-primary{% else %}btn-outline{% endif %}">
+      <span id="enter-edit-icon" class="{% if not readonly %}hidden{% endif %}">{{ icon("pencil", "h-3.5 w-3.5") }}</span>
+      <span id="cancel-edit-icon" class="{% if readonly %}hidden{% endif %}">{{ icon("x", "h-3.5 w-3.5") }}</span>
+      <span id="enter-edit-label">{% if readonly %}Edit{% else %}Cancel Edit{% endif %}</span>
+    </a>
+  </div>
+</div>
+
+{% include "partials/_notice.html" %}
+
+<div class="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-base-300 bg-base-100 p-3 shadow-sm">
+  <form method="get" action="{% if readonly %}/reports/{{ report.id }}{% else %}/reports/{{ report.id }}/edit{% endif %}" class="flex min-w-0 flex-wrap items-center gap-2">
+    <label for="version-select" class="text-xs text-base-content/50">Switch version</label>
+    <select id="version-select" name="v" class="select select-bordered select-sm w-full max-w-sm sm:w-80" onchange="this.form.submit()">
+      {% for v in versions %}
+      <option value="{{ v.version_no }}" {% if v.version_no == base_version.version_no %}selected{% endif %}>
+        v{{ v.version_no }} · {% if v.source != "api" %}{{ v.source|source_label }} · {% endif %}{{ v.created_at|dt }} · {{ v.conclusion }}
+      </option>
+      {% endfor %}
+    </select>
+    <noscript><button type="submit" class="btn btn-sm">Switch</button></noscript>
+  </form>
+  <div class="ml-auto flex flex-wrap items-center gap-2">
+    <a href="/reports/{{ report.id }}/history" class="btn btn-ghost btn-xs gap-1">
+      {{ icon("clock", "h-3 w-3") }} History &amp; Deliveries
+    </a>
+    <button type="button" class="btn btn-outline btn-xs gap-1.5"
+            hx-get="/reports/{{ report.id }}/versions/{{ base_version.version_no }}/send"
+            hx-target="#modal-root" hx-swap="innerHTML" hx-disable="this">
+      {{ icon("mail", "h-3 w-3") }} Send Email
+    </button>
+    <a href="/reports/{{ report.id }}/versions/{{ base_version.version_no }}/download" class="btn btn-ghost btn-xs gap-1.5">
+      {{ icon("download", "h-3 w-3") }} Download HTML
+    </a>
+  </div>
+</div>
+
+<div x-data="{ tab: 'edit' }">
+  <div class="mb-4 flex items-center gap-2 xl:hidden">
+    <button id="tab-form-btn" type="button" class="btn btn-sm" :class="tab === 'edit' ? 'btn-primary' : 'btn-ghost'" @click="tab = 'edit'">{% if readonly %}Report Content{% else %}Edit Content{% endif %}</button>
+    <button type="button" class="btn btn-sm" :class="tab === 'preview' ? 'btn-primary' : 'btn-ghost'" @click="tab = 'preview'">Live Preview</button>
+  </div>
+
+  <div class="grid items-start gap-6 xl:grid-cols-2">
+    <div class="min-w-0" :class="tab === 'edit' ? '' : 'hidden xl:block'">
+      <form id="report-form" method="post" action="{{ save_url }}"
+            hx-post="{{ save_url }}" hx-target="#editor-feedback" hx-swap="innerHTML"
+            hx-disable="#save-btn"
+            hx-on::after:request="window.reportEditor &amp;&amp; window.reportEditor.afterSaveRequest(event)"
+            data-preview-url="{{ preview_url }}"
+            data-readonly="{{ 'true' if readonly else 'false' }}"
+            data-edit-url="/reports/{{ report.id }}/edit?v={{ base_version.version_no }}"
+            data-view-url="/reports/{{ report.id }}?v={{ base_version.version_no }}"
+            class="space-y-5">
+        <fieldset id="editor-fields" class="m-0 min-w-0 space-y-5 border-0 p-0" {% if readonly %}disabled{% endif %}>
+        <div id="save-bar" class="flex flex-wrap items-end gap-3 rounded-xl border border-base-300 bg-base-100 p-4 shadow-sm {% if readonly %}hidden{% endif %}">
+          <div class="min-w-[220px] flex-1">
+            <label for="change_note" class="mb-1.5 block text-sm font-medium">Change note (optional)</label>
+            <input id="change_note" name="change_note" type="text" maxlength="2000" class="input input-bordered input-sm w-full" placeholder="e.g., Update MI100 failed-case mapping">
+          </div>
+          <button id="save-btn" type="submit" class="btn btn-primary btn-sm gap-1.5">
+            <svg class="h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+            Save as New Version
+          </button>
+        </div>
+
+        <div id="editor-feedback" class="empty:hidden">{% if issues is defined and issues %}{% include "partials/editor_feedback.html" %}{% endif %}</div>
+
+        <input type="hidden" name="report_type" value="{{ view.report_type }}">
+        {% if view.has_sanitization_note %}<input type="hidden" name="present.sanitization_note" value="1">{% endif %}
+        {% if view.has_customer_os %}<input type="hidden" name="present.customer_os" value="1">{% endif %}
+
+        <section class="rounded-xl border border-base-300 bg-base-100 p-5 shadow-sm">
+          <div class="mb-4">
+            <h2 class="text-sm font-semibold">1. Build &amp; Basic Info</h2>
+            <p class="mt-0.5 text-xs text-base-content/50">Build ID, branch, and report type identify the report and cannot be changed when editing.</p>
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="build_id" class="mb-1.5 block text-sm font-medium">Build ID</label>
+              <input id="build_id" name="build.build_id" type="text" value="{{ view.build.build_id }}" readonly class="input input-bordered input-sm w-full bg-base-200/60 font-mono text-xs">
+            </div>
+            <div>
+              <label for="branch" class="mb-1.5 block text-sm font-medium">Branch</label>
+              <input id="branch" name="build.branch" type="text" value="{{ view.build.branch }}" readonly class="input input-bordered input-sm w-full bg-base-200/60 font-mono text-xs">
+            </div>
+            <div>
+              <label for="report_date" class="mb-1.5 block text-sm font-medium">Report Date</label>
+              <input id="report_date" name="build.report_date" type="text" value="{{ view.build.report_date }}" class="input input-bordered input-sm w-full">
+            </div>
+            <div>
+              <label for="commit" class="mb-1.5 block text-sm font-medium">Commit</label>
+              <input id="commit" name="build.commit" type="text" value="{{ view.build.commit }}" class="input input-bordered input-sm w-full font-mono text-xs">
+            </div>
+            <div>
+              <label for="commit_url" class="mb-1.5 block text-sm font-medium">Commit URL (optional)</label>
+              <input id="commit_url" name="build.commit_url" type="url" value="{{ view.build.get('commit_url', '') }}" class="input input-bordered input-sm w-full" placeholder="https://…">
+            </div>
+            <div>
+              <label for="jenkins_job_url" class="mb-1.5 block text-sm font-medium">Jenkins Job URL (optional)</label>
+              <input id="jenkins_job_url" name="build.jenkins_job_url" type="url" value="{{ view.build.get('jenkins_job_url', '') }}" class="input input-bordered input-sm w-full" placeholder="https://…">
+            </div>
+          </div>
+          <div class="mt-4 grid gap-4 sm:grid-cols-2">
+            <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-base-300 bg-base-200/30 p-3">
+              <input name="sanitized" type="checkbox" value="1" class="checkbox checkbox-sm mt-0.5" {% if view.sanitized %}checked{% endif %}>
+              <span>
+                <span class="block text-sm font-medium">Data sanitized</span>
+                <span class="mt-0.5 block text-xs text-base-content/50">Maps to the sanitized field in the JSON.</span>
+              </span>
+            </label>
+            <div>
+              <label for="sanitization_note" class="mb-1.5 block text-sm font-medium">Sanitization note (optional)</label>
+              <textarea id="sanitization_note" name="sanitization_note" rows="2" class="textarea textarea-bordered w-full text-sm leading-relaxed">{{ view.sanitization_note }}</textarea>
+            </div>
+          </div>
+        </section>
+
+        <section class="rounded-xl border border-base-300 bg-base-100 p-5 shadow-sm">
+          <div class="mb-4">
+            <h2 class="text-sm font-semibold">2. Test Scope &amp; OS</h2>
+            <p class="mt-0.5 text-xs text-base-content/50">Group standard OS versions by distribution, one version per line; list each customer OS on its own line. Product family scope is derived automatically from the product family results above.</p>
+          </div>
+          <div class="mb-3 flex items-center justify-between gap-3">
+            <h3 class="text-xs font-semibold uppercase tracking-wide text-base-content/50">Standard OS</h3>
+            <button type="button" class="btn btn-outline btn-xs gap-1.5" data-add-row="os_vendor" data-target="rows-os_vendor" data-template="tpl-os_vendor">
+              {{ icon("plus", "h-3 w-3") }} Add Distribution
+            </button>
+          </div>
+          <div id="rows-os_vendor" class="space-y-2">
+            {% for row in view.standard_os %}
+            <div data-row-item class="grid gap-2 rounded-lg border border-base-300 bg-base-200/30 p-3 sm:grid-cols-[12rem_1fr_auto]">
+              <div>
+                <label class="mb-1 block text-xs text-base-content/50">Distribution key</label>
+                <input name="os_vendor.{{ loop.index0 }}.key" type="text" value="{{ row.key }}" class="input input-bordered input-xs w-full font-mono" placeholder="ubuntu">
+              </div>
+              <div>
+                <label class="mb-1 block text-xs text-base-content/50">Versions (one per line)</label>
+                <textarea name="os_vendor.{{ loop.index0 }}.versions" rows="2" class="textarea textarea-bordered textarea-xs w-full font-mono text-xs leading-relaxed">{{ row.versions }}</textarea>
+              </div>
+              <button type="button" class="btn btn-ghost btn-xs self-end text-error" data-remove-row aria-label="Remove distribution">{{ icon("x", "h-3 w-3") }}</button>
+            </div>
+            {% endfor %}
+          </div>
+          <div class="mt-4">
+            <label for="customer_os" class="mb-1.5 block text-sm font-medium">Customer OS (one per line, optional)</label>
+            <textarea id="customer_os" name="customer_os" rows="3" class="textarea textarea-bordered w-full font-mono text-xs leading-relaxed">{{ view.customer_os }}</textarea>
+          </div>
+        </section>
+
+        <section class="rounded-xl border border-base-300 bg-base-100 p-5 shadow-sm">
+          <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-semibold">3. Product Family Results</h2>
+              <p class="mt-0.5 text-xs text-base-content/50">One row per product family. Passed + Failed must equal Executed, and the failed count must match the failed-case details.</p>
+            </div>
+            <button type="button" class="btn btn-outline btn-xs gap-1.5" data-add-row="family" data-target="rows-family" data-template="tpl-family">
+              {{ icon("plus", "h-3 w-3") }} Add Product Family
+            </button>
+          </div>
+          <div class="hidden gap-2 px-1 text-[11px] text-base-content/50 sm:grid sm:grid-cols-[1fr_6rem_6rem_6rem_2rem]">
+            <span>Product Family</span><span>Executed</span><span>Passed</span><span>Failed</span><span></span>
+          </div>
+          <div id="rows-family" class="mt-1 space-y-2">
+            {% for idx, family in view.families %}
+            <div data-row-item class="grid grid-cols-2 gap-2 rounded-lg border border-base-300 bg-base-200/30 p-3 sm:grid-cols-[1fr_6rem_6rem_6rem_2rem] sm:items-center sm:border-0 sm:bg-transparent sm:p-1">
+              <input name="family.{{ idx }}.name" type="text" value="{{ family.product_family }}" class="input input-bordered input-xs col-span-2 w-full font-mono text-xs sm:col-span-1" placeholder="Product family name" aria-label="Product family name">
+              <input name="family.{{ idx }}.executed" type="number" min="0" step="1" value="{{ family.executed }}" class="input input-bordered input-xs w-full text-right tabular-nums" aria-label="Executed count">
+              <input name="family.{{ idx }}.passed" type="number" min="0" step="1" value="{{ family.passed }}" class="input input-bordered input-xs w-full text-right tabular-nums" aria-label="Passed count">
+              <input name="family.{{ idx }}.failed" type="number" min="0" step="1" value="{{ family.failed }}" class="input input-bordered input-xs w-full text-right tabular-nums" aria-label="Failed count">
+              <button type="button" class="btn btn-ghost btn-xs text-error justify-self-end" data-remove-row aria-label="Remove product family">{{ icon("x", "h-3 w-3") }}</button>
+            </div>
+            {% endfor %}
+          </div>
+          <p class="mt-3 text-xs text-base-content/50">Product family scope and expected totals are derived automatically on save/preview: {% for name in view.data.test_scope.product_families %}<span class="badge badge-ghost badge-xs mr-1">{{ name }}</span>{% endfor %}</p>
+        </section>
+
+        <section class="rounded-xl border border-base-300 bg-base-100 p-5 shadow-sm">
+          <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-semibold">4. Failed Cases &amp; Issue Mapping</h2>
+              <p class="mt-0.5 text-xs text-base-content/50">Leave Issue Key blank if unmapped. If the rules require review for unmapped failures, the conclusion cannot be PROMOTABLE.</p>
+            </div>
+            <button type="button" class="btn btn-outline btn-xs gap-1.5" data-add-row="failed_case" data-target="rows-failed_case" data-template="tpl-failed_case">
+              {{ icon("plus", "h-3 w-3") }} Add Failed Case
+            </button>
+          </div>
+          <div id="rows-failed_case" class="space-y-3">
+            {% for row in view.failed_cases %}
+            {% set idx = row.index %}
+            {% set case = row.case %}
+            <div data-row-item class="rounded-lg border border-base-300 bg-base-200/30 p-3">
+              <div class="mb-2 flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-base-content/60">Failed Case #{{ loop.index }}</span>
+                <button type="button" class="btn btn-ghost btn-xs text-error gap-1" data-remove-row>{{ icon("x", "h-3 w-3") }} Remove</button>
+              </div>
+              <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <div>
+                  <label class="mb-1 block text-xs text-base-content/50">ID</label>
+                  <input name="failed_case.{{ idx }}.id" type="text" value="{{ case.id }}" class="input input-bordered input-xs w-full font-mono" placeholder="F01">
+                </div>
+                <div>
+                  <label class="mb-1 block text-xs text-base-content/50">Test Case</label>
+                  <input name="failed_case.{{ idx }}.test_case" type="text" value="{{ case.test_case }}" class="input input-bordered input-xs w-full">
+                </div>
+                <div>
+                  <label class="mb-1 block text-xs text-base-content/50">Product Family</label>
+                  <input name="failed_case.{{ idx }}.product_family" type="text" value="{{ case.product_family }}" list="family-options" class="input input-bordered input-xs w-full font-mono text-xs">
+                </div>
+                <div>
+                  <label class="mb-1 block text-xs text-base-content/50">ASIC</label>
+                  <input name="failed_case.{{ idx }}.asic" type="text" value="{{ case.asic }}" class="input input-bordered input-xs w-full">
+                </div>
+                <div>
+                  <label class="mb-1 block text-xs text-base-content/50">OS</label>
+                  <input name="failed_case.{{ idx }}.os" type="text" value="{{ case.os }}" class="input input-bordered input-xs w-full">
+                </div>
+                <div>
+                  <label class="mb-1 block text-xs text-base-content/50">Mapped Issue Key (optional)</label>
+                  <input name="failed_case.{{ idx }}.issue_key" type="text" value="{{ row.issue_key }}" list="issue-key-options" class="input input-bordered input-xs w-full font-mono text-xs" placeholder="JIRA-1001">
+                </div>
+                <div class="sm:col-span-2 lg:col-span-3">
+                  <label class="mb-1 block text-xs text-base-content/50">Error Summary</label>
+                  <textarea name="failed_case.{{ idx }}.error_summary" rows="2" class="textarea textarea-bordered textarea-xs w-full text-xs leading-relaxed">{{ case.error_summary }}</textarea>
+                </div>
+                <div class="sm:col-span-2 lg:col-span-3">
+                  <label class="mb-1 block text-xs text-base-content/50">Log URL (optional)</label>
+                  <input name="failed_case.{{ idx }}.log_url" type="url" value="{{ case.get('log_url', '') }}" class="input input-bordered input-xs w-full" placeholder="https://…">
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </section>
+
+        <section class="rounded-xl border border-base-300 bg-base-100 p-5 shadow-sm">
+          <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-semibold">5. Open Issues</h2>
+              <p class="mt-0.5 text-xs text-base-content/50">Issue keys must be unique. ASIC supports shorthand such as <span class="font-mono">Navi2x/3x/4x</span>. Leave Triage Assignment blank if unassigned.</p>
+            </div>
+            <button type="button" class="btn btn-outline btn-xs gap-1.5" data-add-row="issue" data-target="rows-issue" data-template="tpl-issue">
+              {{ icon("plus", "h-3 w-3") }} Add Issue
+            </button>
+          </div>
+          <div id="rows-issue" class="space-y-3">
+            {% for idx, issue in view.issues %}
+            <div data-row-item class="rounded-lg border border-base-300 bg-base-200/30 p-3">
+              <div class="mb-2 flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-base-content/60">Open Issue #{{ loop.index }}</span>
+                <button type="button" class="btn btn-ghost btn-xs text-error gap-1" data-remove-row>{{ icon("x", "h-3 w-3") }} Remove</button>
+              </div>
+              <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <div>
+                  <label class="mb-1 block text-xs text-base-content/50">Key</label>
+                  <input name="issue.{{ idx }}.key" type="text" value="{{ issue.key }}" class="input input-bordered input-xs w-full font-mono" placeholder="JIRA-1001">
+                </div>
+                <div>
+                  <label class="mb-1 block text-xs text-base-content/50">Tracker</label>
+                  <select name="issue.{{ idx }}.tracker" class="select select-bordered select-xs w-full">
+                    <option value="jira" {% if issue.tracker == "jira" %}selected{% endif %}>jira</option>
+                    <option value="azure_devops" {% if issue.tracker == "azure_devops" %}selected{% endif %}>azure_devops</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="mb-1 block text-xs text-base-content/50">Priority</label>
+                  <input name="issue.{{ idx }}.priority" type="text" value="{{ issue.priority }}" class="input input-bordered input-xs w-full" placeholder="P2">
+                </div>
+                <div class="sm:col-span-2 lg:col-span-3">
+                  <label class="mb-1 block text-xs text-base-content/50">Summary</label>
+                  <textarea name="issue.{{ idx }}.summary" rows="2" class="textarea textarea-bordered textarea-xs w-full text-xs leading-relaxed">{{ issue.summary }}</textarea>
+                </div>
+                <div>
+                  <label class="mb-1 block text-xs text-base-content/50">Affected Test Cases</label>
+                  <input name="issue.{{ idx }}.affected_test_cases" type="text" value="{{ issue.affected_test_cases }}" class="input input-bordered input-xs w-full">
+                </div>
+                <div>
+                  <label class="mb-1 block text-xs text-base-content/50">ASIC</label>
+                  <input name="issue.{{ idx }}.asic" type="text" value="{{ issue.asic }}" class="input input-bordered input-xs w-full" placeholder="Navi2x/3x/4x">
+                </div>
+                <div>
+                  <label class="mb-1 block text-xs text-base-content/50">Triage Assignment (optional)</label>
+                  <input name="issue.{{ idx }}.triage_assignment" type="text" value="{{ issue.triage_assignment or '' }}" class="input input-bordered input-xs w-full" placeholder="Leave blank if unassigned">
+                </div>
+                <div>
+                  <label class="mb-1 block text-xs text-base-content/50">Assignee</label>
+                  <input name="issue.{{ idx }}.assignee" type="text" value="{{ issue.assignee }}" class="input input-bordered input-xs w-full">
+                </div>
+                <div>
+                  <label class="mb-1 block text-xs text-base-content/50">Reporter</label>
+                  <input name="issue.{{ idx }}.reporter" type="text" value="{{ issue.reporter }}" class="input input-bordered input-xs w-full">
+                </div>
+                <div>
+                  <label class="mb-1 block text-xs text-base-content/50">Created</label>
+                  <input name="issue.{{ idx }}.created" type="date" value="{{ issue.created }}" class="input input-bordered input-xs w-full">
+                </div>
+                <div>
+                  <label class="mb-1 block text-xs text-base-content/50">Open Days</label>
+                  <input name="issue.{{ idx }}.open_days" type="number" min="0" step="any" value="{{ issue.open_days }}" class="input input-bordered input-xs w-full text-right tabular-nums">
+                </div>
+                <div class="sm:col-span-2 lg:col-span-3">
+                  <label class="mb-1 block text-xs text-base-content/50">Issue URL (optional)</label>
+                  <input name="issue.{{ idx }}.url" type="url" value="{{ issue.get('url', '') }}" class="input input-bordered input-xs w-full" placeholder="https://…">
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </section>
+
+        <section class="rounded-xl border border-base-300 bg-base-100 p-5 shadow-sm">
+          <div class="mb-4">
+            <h2 class="text-sm font-semibold">6. Promotion Decision &amp; Report Configuration</h2>
+            <p class="mt-0.5 text-xs text-base-content/50">The promotion conclusion is a manual decision. It is validated against the promotion rules, and saving is blocked if they conflict.</p>
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="conclusion" class="mb-1.5 block text-sm font-medium">Promotion Conclusion</label>
+              <select id="conclusion" name="conclusion" class="select select-bordered select-sm w-full">
+                {% for option in ["PROMOTABLE", "CONDITIONAL", "BLOCKED"] %}
+                <option value="{{ option }}" {% if view.conclusion == option %}selected{% endif %}>{{ option }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label for="contact" class="mb-1.5 block text-sm font-medium">Contact Email (optional)</label>
+              <input id="contact" name="contact" type="email" value="{{ view.contact }}" class="input input-bordered input-sm w-full" placeholder="team-dl@example.com">
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <div class="mb-1.5 text-sm font-medium">Promotion Rules</div>
+            <div class="grid gap-2 sm:grid-cols-2">
+              <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-base-300 bg-base-200/30 p-3">
+                <input name="rule.known_issue_is_blocking" type="checkbox" value="1" class="checkbox checkbox-sm mt-0.5" {% if view.rules.known_issue_is_blocking %}checked{% endif %}>
+                <span>
+                  <span class="block text-sm">Known issues also block promotion</span>
+                  <span class="mt-0.5 block text-xs text-base-content/50">known_issue_is_blocking</span>
+                </span>
+              </label>
+              <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-base-300 bg-base-200/30 p-3">
+                <input name="rule.unmatched_failure_requires_review" type="checkbox" value="1" class="checkbox checkbox-sm mt-0.5" {% if view.rules.unmatched_failure_requires_review %}checked{% endif %}>
+                <span>
+                  <span class="block text-sm">Unmapped failures require review</span>
+                  <span class="mt-0.5 block text-xs text-base-content/50">unmatched_failure_requires_review</span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <label for="blocking_conditions" class="mb-1.5 block text-sm font-medium">Blocking Conditions (one per line, optional)</label>
+            <textarea id="blocking_conditions" name="blocking_conditions" rows="2" class="textarea textarea-bordered w-full text-sm leading-relaxed">{{ view.blocking_conditions }}</textarea>
+          </div>
+
+          <div class="mt-5">
+            <div class="mb-2">
+              <div class="text-sm font-medium">Open Issue Table Columns</div>
+              <div class="mt-0.5 text-xs text-base-content/50">Select the columns to display and enter their order (at least one column is required).</div>
+            </div>
+            <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {% for col in view.columns %}
+              <div class="flex items-center gap-2 rounded-lg border border-base-300 bg-base-200/30 px-3 py-2">
+                <input name="columns.{{ col.slug }}.selected" type="checkbox" value="1" class="checkbox checkbox-sm" {% if col.selected %}checked{% endif %} aria-label="Show {{ col.name }} column">>
+                <span class="flex-1 text-xs">{{ col.name }}</span>
+                <label class="text-[11px] text-base-content/50" for="col-order-{{ col.slug }}">Order</label>
+                <input id="col-order-{{ col.slug }}" name="columns.{{ col.slug }}.order" type="number" min="1" step="1" value="{{ col.order }}" class="input input-bordered input-xs w-14 text-center tabular-nums">
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <label for="notes" class="mb-1.5 block text-sm font-medium">Reading Notes (one per line, optional)</label>
+            <textarea id="notes" name="notes" rows="3" class="textarea textarea-bordered w-full text-sm leading-relaxed">{{ view.notes }}</textarea>
+          </div>
+        </section>
+
+        <datalist id="family-options"></datalist>
+        <datalist id="issue-key-options"></datalist>
+
+        <template id="tpl-os_vendor">
+          <div data-row-item class="grid gap-2 rounded-lg border border-base-300 bg-base-200/30 p-3 sm:grid-cols-[12rem_1fr_auto]">
+            <div>
+              <label class="mb-1 block text-xs text-base-content/50">Distribution key</label>
+              <input name="os_vendor.__i__.key" type="text" value="" class="input input-bordered input-xs w-full font-mono" placeholder="ubuntu">
+            </div>
+            <div>
+              <label class="mb-1 block text-xs text-base-content/50">Versions (one per line)</label>
+              <textarea name="os_vendor.__i__.versions" rows="2" class="textarea textarea-bordered textarea-xs w-full font-mono text-xs leading-relaxed"></textarea>
+            </div>
+            <button type="button" class="btn btn-ghost btn-xs self-end text-error" data-remove-row aria-label="Remove distribution">{{ icon("x", "h-3 w-3") }}</button>
+          </div>
+        </template>
+
+        <template id="tpl-family">
+          <div data-row-item class="grid grid-cols-2 gap-2 rounded-lg border border-base-300 bg-base-200/30 p-3 sm:grid-cols-[1fr_6rem_6rem_6rem_2rem] sm:items-center sm:border-0 sm:bg-transparent sm:p-1">
+            <input name="family.__i__.name" type="text" value="" class="input input-bordered input-xs col-span-2 w-full font-mono text-xs sm:col-span-1" placeholder="Product family name" aria-label="Product family name">
+            <input name="family.__i__.executed" type="number" min="0" step="1" value="0" class="input input-bordered input-xs w-full text-right tabular-nums" aria-label="Executed count">
+            <input name="family.__i__.passed" type="number" min="0" step="1" value="0" class="input input-bordered input-xs w-full text-right tabular-nums" aria-label="Passed count">
+            <input name="family.__i__.failed" type="number" min="0" step="1" value="0" class="input input-bordered input-xs w-full text-right tabular-nums" aria-label="Failed count">
+            <button type="button" class="btn btn-ghost btn-xs text-error justify-self-end" data-remove-row aria-label="Remove product family">{{ icon("x", "h-3 w-3") }}</button>
+          </div>
+        </template>
+
+        <template id="tpl-failed_case">
+          <div data-row-item class="rounded-lg border border-base-300 bg-base-200/30 p-3">
+            <div class="mb-2 flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-base-content/60">Failed Case</span>
+              <button type="button" class="btn btn-ghost btn-xs text-error gap-1" data-remove-row>{{ icon("x", "h-3 w-3") }} Remove</button>
+            </div>
+            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div>
+                <label class="mb-1 block text-xs text-base-content/50">ID</label>
+                <input name="failed_case.__i__.id" type="text" value="" class="input input-bordered input-xs w-full font-mono" placeholder="F01">
+              </div>
+              <div>
+                <label class="mb-1 block text-xs text-base-content/50">Test Case</label>
+                <input name="failed_case.__i__.test_case" type="text" value="" class="input input-bordered input-xs w-full">
+              </div>
+              <div>
+                <label class="mb-1 block text-xs text-base-content/50">Product Family</label>
+                <input name="failed_case.__i__.product_family" type="text" value="" list="family-options" class="input input-bordered input-xs w-full font-mono text-xs">
+              </div>
+              <div>
+                <label class="mb-1 block text-xs text-base-content/50">ASIC</label>
+                <input name="failed_case.__i__.asic" type="text" value="" class="input input-bordered input-xs w-full">
+              </div>
+              <div>
+                <label class="mb-1 block text-xs text-base-content/50">OS</label>
+                <input name="failed_case.__i__.os" type="text" value="" class="input input-bordered input-xs w-full">
+              </div>
+              <div>
+                <label class="mb-1 block text-xs text-base-content/50">Mapped Issue Key (optional)</label>
+                <input name="failed_case.__i__.issue_key" type="text" value="" list="issue-key-options" class="input input-bordered input-xs w-full font-mono text-xs" placeholder="JIRA-1001">
+              </div>
+              <div class="sm:col-span-2 lg:col-span-3">
+                <label class="mb-1 block text-xs text-base-content/50">Error Summary</label>
+                <textarea name="failed_case.__i__.error_summary" rows="2" class="textarea textarea-bordered textarea-xs w-full text-xs leading-relaxed"></textarea>
+              </div>
+              <div class="sm:col-span-2 lg:col-span-3">
+                <label class="mb-1 block text-xs text-base-content/50">Log URL (optional)</label>
+                <input name="failed_case.__i__.log_url" type="url" value="" class="input input-bordered input-xs w-full" placeholder="https://…">
+              </div>
+            </div>
+          </div>
+        </template>
+
+        <template id="tpl-issue">
+          <div data-row-item class="rounded-lg border border-base-300 bg-base-200/30 p-3">
+            <div class="mb-2 flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-base-content/60">Open Issue</span>
+              <button type="button" class="btn btn-ghost btn-xs text-error gap-1" data-remove-row>{{ icon("x", "h-3 w-3") }} Remove</button>
+            </div>
+            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div>
+                <label class="mb-1 block text-xs text-base-content/50">Key</label>
+                <input name="issue.__i__.key" type="text" value="" class="input input-bordered input-xs w-full font-mono" placeholder="JIRA-1001">
+              </div>
+              <div>
+                <label class="mb-1 block text-xs text-base-content/50">Tracker</label>
+                <select name="issue.__i__.tracker" class="select select-bordered select-xs w-full">
+                  <option value="jira" selected>jira</option>
+                  <option value="azure_devops">azure_devops</option>
+                </select>
+              </div>
+              <div>
+                <label class="mb-1 block text-xs text-base-content/50">Priority</label>
+                <input name="issue.__i__.priority" type="text" value="" class="input input-bordered input-xs w-full" placeholder="P2">
+              </div>
+              <div class="sm:col-span-2 lg:col-span-3">
+                <label class="mb-1 block text-xs text-base-content/50">Summary</label>
+                <textarea name="issue.__i__.summary" rows="2" class="textarea textarea-bordered textarea-xs w-full text-xs leading-relaxed"></textarea>
+              </div>
+              <div>
+                <label class="mb-1 block text-xs text-base-content/50">Affected Test Cases</label>
+                <input name="issue.__i__.affected_test_cases" type="text" value="" class="input input-bordered input-xs w-full">
+              </div>
+              <div>
+                <label class="mb-1 block text-xs text-base-content/50">ASIC</label>
+                <input name="issue.__i__.asic" type="text" value="" class="input input-bordered input-xs w-full" placeholder="Navi2x/3x/4x">
+              </div>
+              <div>
+                <label class="mb-1 block text-xs text-base-content/50">Triage Assignment (optional)</label>
+                <input name="issue.__i__.triage_assignment" type="text" value="" class="input input-bordered input-xs w-full" placeholder="Leave blank if unassigned">
+              </div>
+              <div>
+                <label class="mb-1 block text-xs text-base-content/50">Assignee</label>
+                <input name="issue.__i__.assignee" type="text" value="" class="input input-bordered input-xs w-full">
+              </div>
+              <div>
+                <label class="mb-1 block text-xs text-base-content/50">Reporter</label>
+                <input name="issue.__i__.reporter" type="text" value="" class="input input-bordered input-xs w-full">
+              </div>
+              <div>
+                <label class="mb-1 block text-xs text-base-content/50">Created</label>
+                <input name="issue.__i__.created" type="date" value="" class="input input-bordered input-xs w-full">
+              </div>
+              <div>
+                <label class="mb-1 block text-xs text-base-content/50">Open Days</label>
+                <input name="issue.__i__.open_days" type="number" min="0" step="any" value="" placeholder="0" class="input input-bordered input-xs w-full text-right tabular-nums">
+              </div>
+              <div class="sm:col-span-2 lg:col-span-3">
+                <label class="mb-1 block text-xs text-base-content/50">Issue URL (optional)</label>
+                <input name="issue.__i__.url" type="url" value="" class="input input-bordered input-xs w-full" placeholder="https://…">
+              </div>
+            </div>
+          </div>
+        </template>
+        </fieldset>
+      </form>
+    </div>
+
+    <div class="min-w-0 xl:sticky xl:top-20" :class="tab === 'preview' ? '' : 'hidden xl:block'">
+      <div class="flex h-[72vh] flex-col overflow-hidden rounded-xl border border-base-300 bg-base-100 shadow-sm xl:h-[calc(100vh-7rem)]">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-base-300 px-4 py-3">
+          <div class="flex items-center gap-2">
+            <h2 id="preview-heading" class="text-sm font-semibold">{% if readonly %}Report Preview{% else %}Live Preview{% endif %}</h2>
+            <span id="preview-status" class="badge badge-ghost badge-xs whitespace-nowrap">{% if readonly %}Saved version{% else %}Waiting for input{% endif %}</span>
+          </div>
+          <span id="preview-subtitle" class="text-[11px] text-base-content/50">{% if readonly %}Saved version · Unmodified{% else %}Built-in template · preview is not saved{% endif %}</span>
+        </div>
+        <div id="preview-diagnostics" class="hidden max-h-44 overflow-auto border-b border-base-300 p-3"></div>
+        <div class="editor-preview relative min-h-0 flex-1 bg-white">
+          <iframe id="preview-frame" title="Report preview" sandbox="allow-scripts allow-popups" {% if readonly %}src="/reports/{{ report.id }}/versions/{{ base_version.version_no }}/html"{% endif %}></iframe>
+          <div id="preview-empty" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 bg-base-100/90 px-6 text-center text-sm text-base-content/50 {% if readonly %}hidden{% endif %}">
+            <svg class="h-8 w-8 text-base-content/30" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 0 1-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0 1 15 18.257V17.25m6-12V15a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 15V5.25m18 0A2.25 2.25 0 0 0 18.75 3H5.25A2.25 2.25 0 0 0 3 5.25m18 0V12a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 12V5.25"/></svg>
+            <p>Click Edit in the upper right to modify the form on the left; the re-rendered report will appear here.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if readonly %}
+  <div class="mt-6 flex flex-wrap items-center justify-between gap-3 text-xs text-base-content/50">
+    <span>Reports are displayed in a sandboxed iframe and cannot access the application's storage, APIs, or same-origin data.</span>
+    <form method="post" action="/reports/{{ report.id }}/delete"
+          hx-post="/reports/{{ report.id }}/delete" hx-swap="none"
+          hx-confirm="Permanently delete report {{ report.build_id }} ({{ report.branch }}) and all {{ report.latest_version_no }} versions? Delivery records will be kept, but report content cannot be recovered."
+          hx-disable="#delete-report-view">
+      <button id="delete-report-view" type="submit" class="btn btn-ghost btn-xs text-error gap-1">
+        {{ icon("trash", "h-3 w-3") }} Delete Report
+      </button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/editor.js" defer></script>
+{% endblock %}

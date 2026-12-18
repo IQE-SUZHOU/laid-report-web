@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}{{ report.build_id }} · History{% endblock %}
+{% block content %}
+<a href="/reports/{{ report.id }}?v={{ report.latest_version_no }}" class="link link-hover inline-flex items-center gap-1 text-sm text-base-content/50">
+  {{ icon("arrow-left", "h-3.5 w-3.5") }} Back to report
+</a>
+<div class="mb-6 mt-2 flex flex-wrap items-end justify-between gap-3">
+  <div>
+    <h1 class="text-2xl font-bold tracking-tight">Version History and Delivery Records</h1>
+    <p class="mt-1 text-sm text-base-content/60">
+      <span class="font-mono">{{ report.build_id }}</span> · <span class="font-mono">{{ report.branch }}</span>
+      {% if report.jenkins %}· <span class="font-mono">{{ report.jenkins }}</span>{% endif %}
+      {% if report.pipeline %}· <span class="font-mono">{{ report.pipeline }}</span>{% endif %}
+      · Latest v{{ report.latest_version_no }} · {{ versions|length }} immutable version{{ "" if versions|length == 1 else "s" }} in total
+    </p>
+  </div>
+  <a href="/reports/{{ report.id }}/edit" class="btn btn-primary btn-sm gap-1.5">
+    {{ icon("pencil", "h-3.5 w-3.5") }} Edit Latest Version
+  </a>
+</div>
+
+{% include "partials/_notice.html" %}
+
+<h2 class="mb-2 text-sm font-semibold">Version History</h2>
+<div class="mb-6 overflow-x-auto rounded-xl border border-base-300 bg-base-100 shadow-sm">
+  <table class="table table-sm table-zebra">
+    <thead>
+      <tr>
+        <th class="whitespace-nowrap">Version</th>
+        <th class="whitespace-nowrap">Source</th>
+        <th>Note / Base</th>
+        <th class="whitespace-nowrap">Report Date</th>
+        <th class="whitespace-nowrap">Conclusion</th>
+        <th class="whitespace-nowrap text-right">Executed / Passed / Failed</th>
+        <th class="whitespace-nowrap">Created</th>
+        <th class="whitespace-nowrap text-right">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for v in versions %}
+      <tr>
+        <td class="whitespace-nowrap">
+          <a href="/reports/{{ report.id }}?v={{ v.version_no }}" class="link link-primary font-mono text-sm font-medium">v{{ v.version_no }}</a>
+          {% if v.version_no == report.latest_version_no %}
+          <span class="badge badge-primary badge-soft badge-xs ml-1">Latest</span>
+          {% endif %}
+          {% if v.base_version_no %}
+          <div class="text-[11px] text-base-content/50">Based on v{{ v.base_version_no }}</div>
+          {% endif %}
+        </td>
+        <td class="whitespace-nowrap">
+          {% if v.source != "api" %}
+          <span class="badge badge-outline badge-sm">{{ v.source|source_label }}</span>
+                    <span class="text-[11px] text-base-content/50">{% if v.template_version %}Template {{ v.template_version }}{% endif %}</span>
+          {% else %}
+          <span class="text-xs text-base-content/40">—</span>
+          {% endif %}
+        </td>
+        <td class="max-w-xs">
+          <div class="truncate text-sm" title="{{ v.note }}">{{ v.note or "—" }}</div>
+          <div class="font-mono text-[11px] text-base-content/40" title="{{ v.html_sha256 }}">{{ v.html_sha256[:12] }}</div>
+        </td>
+        <td class="whitespace-nowrap text-xs">{{ v.report_date }}</td>
+        <td class="whitespace-nowrap">
+          <span class="badge badge-sm {{ v.conclusion|conclusion_class }} badge-soft">{{ v.conclusion }}</span>
+        </td>
+        <td class="whitespace-nowrap text-right tabular-nums">{{ v.total_executed }} / <span class="text-success">{{ v.total_passed }}</span> / <span class="{% if v.total_failed %}text-error font-medium{% endif %}">{{ v.total_failed }}</span></td>
+        <td class="whitespace-nowrap text-xs text-base-content/60">{{ v.created_at|dt }}</td>
+        <td>
+          <div class="flex flex-wrap items-center justify-end gap-1.5">
+            <a href="/reports/{{ report.id }}?v={{ v.version_no }}" class="btn btn-ghost btn-xs">View</a>
+            <a href="/reports/{{ report.id }}/edit?v={{ v.version_no }}" class="btn btn-ghost btn-xs">Edit</a>
+            <a href="/reports/{{ report.id }}/versions/{{ v.version_no }}/download" class="btn btn-ghost btn-xs">Download</a>
+            <button type="button" class="btn btn-outline btn-xs gap-1"
+                    hx-get="/reports/{{ report.id }}/versions/{{ v.version_no }}/send"
+                    hx-target="#modal-root" hx-swap="innerHTML" hx-disable="this">
+              {{ icon("mail", "h-3 w-3") }} Send
+            </button>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2 class="mb-2 text-sm font-semibold">Delivery History</h2>
+<p class="mb-3 text-xs text-base-content/50">Each send attempt is recorded separately. Delivery audit records are kept even if the report is deleted (the version reference is cleared).</p>
+{% if deliveries %}
+<div class="overflow-x-auto rounded-xl border border-base-300 bg-base-100 shadow-sm">
+  <table class="table table-sm table-zebra">
+    <thead>
+      <tr>
+        <th class="whitespace-nowrap">Time</th>
+        <th class="whitespace-nowrap">Version Snapshot</th>
+        <th>Sender / Recipient / Subject</th>
+        <th class="whitespace-nowrap text-right">Attempt</th>
+        <th class="whitespace-nowrap">Status</th>
+        <th>Error</th>
+        <th class="whitespace-nowrap">Finished</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for d in deliveries %}
+      <tr>
+        <td class="whitespace-nowrap text-xs text-base-content/60">{{ d.created_at|dt }}</td>
+        <td class="whitespace-nowrap">
+          <span class="font-mono text-xs">v{{ d.version_no }}</span>
+          <span class="text-xs text-base-content/50">· {{ d.report_date }}</span>
+          <div class="font-mono text-[11px] text-base-content/40" title="{{ d.html_sha256 }}">{{ d.html_sha256[:12] }}</div>
+        </td>
+        <td class="max-w-sm">
+          <div class="truncate text-xs text-base-content/50" title="{{ d.sender_email }}">Sender: {{ d.sender_email or "—" }}</div>
+          <div class="truncate text-sm" title="{{ d.recipient }}">{{ d.recipient }}</div>
+          <div class="truncate text-xs text-base-content/50" title="{{ d.subject }}">{{ d.subject }}</div>
+          {% if d.message %}<div class="truncate text-xs text-base-content/40" title="{{ d.message }}">{{ d.message }}</div>{% endif %}
+        </td>
+        <td class="text-right tabular-nums">#{{ d.attempt_no }}</td>
+        <td class="whitespace-nowrap">
+          <span class="badge badge-sm {{ d.status|delivery_class }} badge-soft whitespace-nowrap">{{ d.status }}</span>
+        </td>
+        <td class="max-w-xs">
+          {% if d.error %}
+          <span class="block truncate text-xs text-error" title="{{ d.error }}">{{ d.error }}</span>
+          {% else %}
+          <span class="text-base-content/40">—</span>
+          {% endif %}
+        </td>
+        <td class="whitespace-nowrap text-xs text-base-content/60">{{ d.finished_at|dt }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="rounded-xl border-2 border-dashed border-base-300 bg-base-100/50 px-5 py-10 text-center text-sm text-base-content/50">
+  No deliveries yet. Click “Send” on any version to send that version's saved HTML via SMTP.
+</div>
+{% endif %}
+{% endblock %}

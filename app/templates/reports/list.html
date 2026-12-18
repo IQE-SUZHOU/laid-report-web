@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}Report Library{% endblock %}
+{% block content %}
+{% set has_filters = q or conclusion or jenkins is not none or pipeline is not none or report_type is not none %}
+<div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+  <div>
+    <h1 class="text-2xl font-bold tracking-tight">Report Library</h1>
+    <p class="mt-1 text-sm text-base-content/60">Manage test reports submitted by external programs and search across their latest versions. {{ total }} reports in total.</p>
+  </div>
+  <a href="/docs" target="_blank" rel="noopener" class="btn btn-ghost btn-sm gap-1.5">
+    API Documentation
+    {{ icon("arrow-right", "h-3.5 w-3.5") }}
+  </a>
+</div>
+
+<form method="get" action="/reports" class="mb-4 flex flex-wrap items-center gap-3">
+  {% if jenkins is not none %}<input type="hidden" name="jenkins" value="{{ jenkins }}">{% endif %}
+  {% if pipeline is not none %}<input type="hidden" name="pipeline" value="{{ pipeline }}">{% endif %}
+  {% if report_type is not none %}<input type="hidden" name="report_type" value="{{ report_type }}">{% endif %}
+  <label class="input input-bordered input-sm flex w-full max-w-md items-center gap-2">
+    {{ icon("search", "h-4 w-4 text-base-content/40") }}
+    <input type="search" name="q" value="{{ q }}" placeholder="Search Jenkins, build ID, branch, product family, failed case, issue key, or summary…" class="grow">
+  </label>
+  <select name="conclusion" class="select select-bordered select-sm w-44" onchange="this.form.submit()" aria-label="Filter by conclusion">
+    <option value="" {% if not conclusion %}selected{% endif %}>All conclusions</option>
+    <option value="PROMOTABLE" {% if conclusion == "PROMOTABLE" %}selected{% endif %}>PROMOTABLE</option>
+    <option value="CONDITIONAL" {% if conclusion == "CONDITIONAL" %}selected{% endif %}>CONDITIONAL</option>
+    <option value="BLOCKED" {% if conclusion == "BLOCKED" %}selected{% endif %}>BLOCKED</option>
+  </select>
+  <button type="submit" class="btn btn-primary btn-sm gap-1.5">Search</button>
+  <noscript><button type="submit" class="btn btn-sm">Filter</button></noscript>
+  {% if has_filters %}
+  <a href="/reports" class="btn btn-ghost btn-sm">Clear</a>
+  {% endif %}
+  <span class="ml-auto text-xs text-base-content/50">Search matches latest versions only</span>
+</form>
+
+{% if jenkins is not none or pipeline is not none or report_type is not none %}
+<div class="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-base-300 bg-base-100 px-4 py-3 text-xs shadow-sm">
+  <span class="font-medium text-base-content/50">Filtered scope</span>
+  {% if jenkins is not none %}
+  <span class="badge badge-primary badge-soft badge-sm">Jenkins: {{ jenkins or "Default Jenkins" }}</span>
+  {% endif %}
+  {% if pipeline is not none %}
+  <span class="badge badge-primary badge-soft badge-sm">Pipeline: {{ pipeline or "Default pipeline" }}</span>
+  {% endif %}
+  {% if report_type is not none %}
+  <span class="badge badge-ghost badge-sm">{{ report_title(report_type) }}</span>
+  {% endif %}
+  <a href="/reports" class="btn btn-ghost btn-xs ml-auto">Clear scope</a>
+</div>
+{% endif %}
+
+{% if reports %}
+<div class="overflow-x-auto rounded-xl border border-base-300 bg-base-100 shadow-sm">
+  <table class="table table-sm table-zebra">
+    <thead>
+      <tr>
+        <th class="whitespace-nowrap">Build</th>
+        <th class="whitespace-nowrap">Branch / Date</th>
+        <th class="whitespace-nowrap">Conclusion</th>
+        <th class="whitespace-nowrap text-right">Executed</th>
+        <th class="whitespace-nowrap text-right">Passed</th>
+        <th class="whitespace-nowrap text-right">Failed</th>
+        <th class="whitespace-nowrap text-right">Issues</th>
+        <th class="whitespace-nowrap text-right">Latest Version</th>
+        <th class="whitespace-nowrap">Updated</th>
+        <th class="whitespace-nowrap text-right">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in reports %}
+      <tr>
+        <td>
+          <a href="/reports/{{ r.id }}" class="link link-primary font-mono text-sm font-medium">{{ r.build_id }}</a>
+          <div class="text-[11px] text-base-content/50">{% if r.jenkins %}<span class="font-mono">{{ r.jenkins }}</span> · {% endif %}{% if r.pipeline %}<span class="font-mono">{{ r.pipeline }}</span> · {% endif %}{{ report_title(r.report_type) }}</div>
+        </td>
+        <td>
+          <span class="font-mono text-xs">{{ r.branch }}</span>
+          <div class="text-xs text-base-content/50">{{ r.report_date }}</div>
+        </td>
+        <td>
+          <span class="badge badge-sm {{ r.conclusion|conclusion_class }} badge-soft whitespace-nowrap">{{ r.conclusion }}</span>
+        </td>
+        <td class="text-right tabular-nums">{{ r.total_executed }}</td>
+        <td class="text-right tabular-nums text-success">{{ r.total_passed }}</td>
+        <td class="text-right tabular-nums {% if r.total_failed %}font-medium text-error{% endif %}">{{ r.total_failed }}</td>
+        <td class="text-right tabular-nums">{{ r.issue_count }}</td>
+        <td class="text-right">
+          <span class="badge badge-ghost badge-sm tabular-nums whitespace-nowrap">v{{ r.latest_version_no }}</span>
+        </td>
+        <td class="whitespace-nowrap text-xs text-base-content/60">{{ r.updated_at|dt }}</td>
+        <td>
+          <div class="flex items-center justify-end gap-1.5">
+            <a href="/reports/{{ r.id }}" class="btn btn-ghost btn-xs">View</a>
+            <a href="/reports/{{ r.id }}/history" class="btn btn-ghost btn-xs">History</a>
+            <form method="post" action="/reports/{{ r.id }}/delete"
+                  hx-post="/reports/{{ r.id }}/delete" hx-swap="none"
+                  hx-confirm="Permanently delete report {{ r.build_id }} ({{ r.branch }}) and all {{ r.latest_version_no }} versions? Delivery records will be kept, but report content cannot be recovered."
+                  hx-disable="#delete-report-{{ r.id }}">
+              <button id="delete-report-{{ r.id }}" type="submit" class="btn btn-ghost btn-xs text-error" aria-label="Delete report {{ r.build_id }}">
+                {{ icon("trash", "h-3 w-3") }}
+              </button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+  <span class="text-xs text-base-content/50">Page {{ page }} of {{ pages }} · {{ total }} total</span>
+  <div class="join">
+    {% if page > 1 %}
+    <a class="btn btn-sm join-item" href="?q={{ q|urlencode }}&conclusion={{ conclusion|urlencode }}{% if jenkins is not none %}&jenkins={{ jenkins|urlencode }}{% endif %}{% if pipeline is not none %}&pipeline={{ pipeline|urlencode }}{% endif %}{% if report_type is not none %}&report_type={{ report_type|urlencode }}{% endif %}&page={{ page - 1 }}">Previous</a>
+    {% else %}
+    <span class="btn btn-sm join-item btn-disabled">Previous</span>
+    {% endif %}
+    {% if page < pages %}
+    <a class="btn btn-sm join-item" href="?q={{ q|urlencode }}&conclusion={{ conclusion|urlencode }}{% if jenkins is not none %}&jenkins={{ jenkins|urlencode }}{% endif %}{% if pipeline is not none %}&pipeline={{ pipeline|urlencode }}{% endif %}{% if report_type is not none %}&report_type={{ report_type|urlencode }}{% endif %}&page={{ page + 1 }}">Next</a>
+    {% else %}
+    <span class="btn btn-sm join-item btn-disabled">Next</span>
+    {% endif %}
+  </div>
+</div>
+{% else %}
+<div class="rounded-xl border-2 border-dashed border-base-300 bg-base-100/50 px-6 py-16 text-center">
+  <svg class="mx-auto h-10 w-10 text-base-content/30" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 13.5h3.86a2.25 2.25 0 0 1 2.012 1.244l.256.512a2.25 2.25 0 0 0 2.013 1.244h3.218a2.25 2.25 0 0 0 2.013-1.244l.256-.512a2.25 2.25 0 0 1 2.013-1.244h3.859m-19.5.338V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18v-4.162c0-.224-.034-.447-.1-.661L19.24 5.338a2.25 2.25 0 0 0-2.15-1.588H6.911a2.25 2.25 0 0 0-2.15 1.588L2.35 13.177a2.25 2.25 0 0 0-.1.661Z"/></svg>
+  {% if has_filters %}
+  <p class="mt-3 text-sm text-base-content/60">No matching reports. Try adjusting your search or filters.</p>
+  <a href="/reports" class="btn btn-outline btn-sm mt-4">Clear filters</a>
+  {% else %}
+  <p class="mt-3 text-sm text-base-content/60">No reports yet. Reports will appear here after they are submitted via <code class="font-mono text-xs">POST /api/v1/reports</code>.</p>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

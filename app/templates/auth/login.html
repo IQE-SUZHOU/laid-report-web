@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Sign In{% endblock %}
+{% block content %}
+<div class="mx-auto w-full max-w-sm pt-12">
+  <div class="rounded-xl border border-base-300 bg-base-100 p-6 shadow-sm">
+    <h1 class="text-xl font-bold tracking-tight">Sign in</h1>
+    <p class="mt-1 text-sm text-base-content/60">Use your LDAP account to access Report Hub.</p>
+    {% if error %}
+    <div class="alert alert-error mt-4 text-sm" role="alert">
+      <span>{{ error }}</span>
+    </div>
+    {% endif %}
+    <form method="post" action="/login" class="mt-5 space-y-4">
+      <input type="hidden" name="next" value="{{ next_url }}">
+      <div>
+        <label for="login-username" class="mb-1 block text-xs font-medium text-base-content/70">Username</label>
+        <input id="login-username" type="text" name="username" value="{{ username }}" autocomplete="username" autofocus required class="input input-bordered input-sm w-full">
+      </div>
+      <div>
+        <label for="login-password" class="mb-1 block text-xs font-medium text-base-content/70">Password</label>
+        <input id="login-password" type="password" name="password" autocomplete="current-password" required class="input input-bordered input-sm w-full">
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm w-full">Sign in</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

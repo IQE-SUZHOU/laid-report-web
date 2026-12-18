@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+  <section class="rounded-2xl border border-base-300 bg-base-100 p-5 shadow-sm">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <p class="text-xs font-medium uppercase tracking-wide text-base-content/45">Total reports</p>
+        <p class="mt-2 text-3xl font-bold tracking-tight tabular-nums">{{ total_reports }}</p>
+      </div>
+      <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+        {{ icon("document", "h-5 w-5") }}
+      </span>
+    </div>
+    <div class="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-base-content/50">
+      <span>{{ total_versions }} version{{ "" if total_versions == 1 else "s" }}</span>
+      <span aria-hidden="true">·</span>
+      <span>{{ branch_count }} branch{{ "" if branch_count == 1 else "es" }}</span>
+      {% if updated_recent %}
+      <span class="badge badge-primary badge-soft badge-xs">{{ updated_recent }} updated this week</span>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="rounded-2xl border border-base-300 bg-base-100 p-5 shadow-sm">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <p class="text-xs font-medium uppercase tracking-wide text-base-content/45">Pass rate</p>
+        <p class="mt-2 text-3xl font-bold tracking-tight tabular-nums">
+          {% if pass_rate is not none %}{{ pass_rate }}%{% else %}—{% endif %}
+        </p>
+      </div>
+      <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-success/10 text-success">
+        {{ icon("check", "h-5 w-5") }}
+      </span>
+    </div>
+    <p class="mt-3 text-xs text-base-content/50">
+      {% if total_executed %}{{ total_passed }} passed / {{ total_executed }} executed{% else %}No test data yet{% endif %}
+    </p>
+    <progress class="progress progress-success mt-2 h-1.5 w-full" value="{{ pass_rate or 0 }}" max="100"></progress>
+  </section>
+
+  <section class="rounded-2xl border border-base-300 bg-base-100 p-5 shadow-sm">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <p class="text-xs font-medium uppercase tracking-wide text-base-content/45">Failed tests</p>
+        <p class="mt-2 text-3xl font-bold tracking-tight tabular-nums {% if total_failed %}text-error{% endif %}">{{ total_failed }}</p>
+      </div>
+      <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-error/10 text-error">
+        {{ icon("warning", "h-5 w-5") }}
+      </span>
+    </div>
+    <p class="mt-3 text-xs text-base-content/50">
+      {{ failed_case_count }} failed case{{ "" if failed_case_count == 1 else "s" }}
+      · {{ issue_count }} open issue{{ "" if issue_count == 1 else "s" }}
+    </p>
+  </section>
+
+  <section class="rounded-2xl border border-base-300 bg-base-100 p-5 shadow-sm">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <p class="text-xs font-medium uppercase tracking-wide text-base-content/45">Email deliveries</p>
+        <p class="mt-2 text-3xl font-bold tracking-tight tabular-nums">{{ delivery_total }}</p>
+      </div>
+      <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-info/10 text-info">
+        {{ icon("mail", "h-5 w-5") }}
+      </span>
+    </div>
+    <p class="mt-3 text-xs text-base-content/50">
+      {% if delivery_total %}
+      <span class="text-success">{{ delivery_sent }} sent</span>
+      · <span class="{% if delivery_failed %}text-error{% endif %}">{{ delivery_failed }} failed</span>
+      {% if delivery_pending %}· {{ delivery_pending }} pending{% endif %}
+      {% else %}No deliveries yet{% endif %}
+    </p>
+  </section>
+</div>
+
+<section class="mt-8">
+  <div class="mb-4">
+    <h2 class="text-lg font-semibold tracking-tight">Jenkins pipelines</h2>
+    <p class="mt-1 text-sm text-base-content/55">Browse reports by Jenkins instance and pipeline, then open a build report directly.</p>
+  </div>
+  {% if jenkins_groups %}
+  <div class="space-y-5">
+    {% for j in jenkins_groups %}
+    <div class="overflow-hidden rounded-2xl border border-base-300 bg-base-100 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-base-300 bg-base-200/35 px-5 py-4">
+        <div class="flex min-w-0 items-center gap-3">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            {{ icon("server", "h-5 w-5") }}
+          </span>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-[11px] font-semibold uppercase tracking-[0.16em] text-base-content/40">Jenkins</span>
+              <h3 class="truncate text-base font-semibold">{{ j.name }}</h3>
+            </div>
+            <p class="mt-0.5 text-xs text-base-content/50">
+              {{ j.pipelines|length }} pipeline{{ "" if j.pipelines|length == 1 else "s" }}
+              · {{ j.report_count }} report{{ "" if j.report_count == 1 else "s" }}
+            </p>
+          </div>
+        </div>
+        <a href="{{ j.reports_url }}" class="btn btn-ghost btn-xs gap-1">
+          All reports {{ icon("arrow-right", "h-3 w-3") }}
+        </a>
+      </div>
+      <div class="divide-y divide-base-300/70">
+        {% for p in j.pipelines %}
+        <div class="px-5 py-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <a href="{{ p.reports_url }}" class="link link-hover text-sm font-semibold">{{ p.name }}</a>
+                <span class="text-xs text-base-content/45">{{ p.type_label }}</span>
+                <span class="badge badge-ghost badge-xs">{{ p.report_count }} report{{ "" if p.report_count == 1 else "s" }}</span>
+              </div>
+              <div class="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-base-content/55">
+                {% if p.promotable %}
+                <span class="badge badge-success badge-soft badge-xs">{{ p.promotable }} promotable</span>
+                {% endif %}
+                {% if p.conditional %}
+                <span class="badge badge-warning badge-soft badge-xs">{{ p.conditional }} conditional</span>
+                {% endif %}
+                {% if p.blocked %}
+                <span class="badge badge-error badge-soft badge-xs">{{ p.blocked }} blocked</span>
+                {% endif %}
+                <span class="inline-flex items-center gap-1 text-base-content/40">
+                  {{ icon("clock", "h-3 w-3") }} {{ p.updated_at|dt }}
+                </span>
+              </div>
+            </div>
+            <a href="{{ p.reports_url }}" class="btn btn-outline btn-xs gap-1">
+              View report list {{ icon("arrow-right", "h-3 w-3") }}
+            </a>
+          </div>
+          {% if p.recent %}
+          <div class="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+            {% for r in p.recent %}
+            <a href="/reports/{{ r.id }}" class="group rounded-xl border border-base-300 bg-base-200/25 p-3 transition hover:border-primary/40 hover:bg-base-200/60">
+              <div class="flex items-center justify-between gap-2">
+                <span class="truncate font-mono text-xs font-semibold group-hover:text-primary">{{ r.build_id }}</span>
+                <span class="badge badge-xs {{ r.conclusion|conclusion_class }} badge-soft">{{ r.conclusion }}</span>
+              </div>
+              <div class="mt-1.5 flex items-center justify-between gap-2 text-[11px] text-base-content/45">
+                <span class="truncate font-mono">{{ r.branch }}</span>
+                <span class="whitespace-nowrap">v{{ r.latest_version_no }} · {{ r.report_date }}</span>
+              </div>
+            </a>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="rounded-2xl border-2 border-dashed border-base-300 bg-base-100/50 px-6 py-12 text-center">
+    <span class="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-base-200 text-base-content/40">
+      {{ icon("server", "h-5 w-5") }}
+    </span>
+    <p class="mt-3 text-sm text-base-content/60">No reports yet. Reports will appear here after they are submitted via <code class="font-mono text-xs">POST /api/v1/reports</code>.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

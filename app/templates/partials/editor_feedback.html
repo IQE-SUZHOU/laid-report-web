@@ -1,0 +1,15 @@
+{% from "_macros.html" import icon %}
+<div class="alert alert-error items-start text-sm">
+  {{ icon("warning", "mt-0.5 h-4 w-4 shrink-0") }}
+  <div class="min-w-0">
+    <p class="font-semibold">Unable to save. Please fix the following {{ issues|length }} issue{{ "" if issues|length == 1 else "s" }}:</p>
+    <ul class="mt-1 list-disc space-y-1 pl-4">
+      {% for issue in issues %}
+      <li>
+        {% if issue.path %}<code class="mr-1 rounded bg-base-100/50 px-1 py-0.5 font-mono text-xs">{{ issue.path }}</code>{% endif %}
+        <span>{{ issue.message }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>

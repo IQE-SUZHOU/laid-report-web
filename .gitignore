@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+.env
+data/*.db
+data/*.db-wal
+data/*.db-shm
+!data/.gitkeep
+skills/offline-report-html/.venv/

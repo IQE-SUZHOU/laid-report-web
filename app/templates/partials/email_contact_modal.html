@@ -1,0 +1,50 @@
+{% from "_macros.html" import icon %}
+<div class="modal modal-open" data-email-modal role="dialog" aria-modal="true" aria-labelledby="email-contact-modal-title">
+  <div class="modal-box max-w-md">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <h3 id="email-contact-modal-title" class="text-lg font-bold">{{ title }}</h3>
+        <p class="mt-0.5 text-xs text-base-content/50">{{ subtitle }}</p>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm btn-square" aria-label="Close" onclick="this.closest('[data-email-modal]').remove()">
+        {{ icon("x", "h-4 w-4") }}
+      </button>
+    </div>
+
+    {% if error %}
+    <div class="alert alert-error mt-4 items-start text-sm">
+      {{ icon("warning", "mt-0.5 h-4 w-4 shrink-0") }}
+      <span>{{ error }}</span>
+    </div>
+    {% endif %}
+
+    <form method="post" action="{{ action }}"
+          hx-post="{{ action }}" hx-target="#modal-root" hx-swap="innerHTML"
+          hx-disable="#email-modal-save" class="mt-4 space-y-4">
+      <div>
+        <label for="contact-name" class="mb-1 block text-xs font-medium text-base-content/70">Display name <span class="font-normal text-base-content/40">(optional)</span></label>
+        <input id="contact-name" name="name" type="text" maxlength="200" value="{{ name_value }}"
+               class="input input-bordered input-sm w-full"
+               placeholder="{% if kind == 'sender' %}Test Reports Team{% else %}Jane Doe / Test Team{% endif %}">
+      </div>
+      <div>
+        <label for="contact-email" class="mb-1 block text-xs font-medium text-base-content/70">Email address</label>
+        <input id="contact-email" name="email" type="email" maxlength="512" required value="{{ email_value }}"
+               class="input input-bordered input-sm w-full font-mono"
+               placeholder="{% if kind == 'sender' %}reports@example.com{% else %}someone@example.com{% endif %}">
+      </div>
+      {% if kind == "sender" or kind == "recipient" %}
+      <label class="flex cursor-pointer items-center gap-2 text-xs text-base-content/70">
+        <input name="make_default" type="checkbox" value="1" class="checkbox checkbox-sm" {% if make_default %}checked{% endif %}>
+        {{ default_label }}
+      </label>
+      <p class="-mt-2 text-xs text-base-content/50">{{ default_hint }}</p>
+      {% endif %}
+      <div class="modal-action">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="this.closest('[data-email-modal]').remove()">Cancel</button>
+        <button id="email-modal-save" type="submit" class="btn btn-primary btn-sm">{% if is_edit %}Save Changes{% else %}Save{% endif %}</button>
+      </div>
+    </form>
+  </div>
+  <div class="modal-backdrop bg-black/40" onclick="this.closest('[data-email-modal]').remove()"></div>
+</div>
