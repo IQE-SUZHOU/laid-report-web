@@ -1,0 +1,809 @@
+<!-- build: template v3.0.0 | data sha256:e2bc170b41 | 2026-12-16 14:53 -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Offline proof: block all network requests; styles and scripts must be inline. Removing this line still works, but "offline" would no longer be verifiable. -->
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="generator" content="report-template v3.0.0">
+<title>Linux DKMS Staging Daily Test Report · 2026-01-15</title>
+<style>
+:root{
+  --navy:#1f3a5f; --ink:#1f2937; --ink-2:#374151; --muted:#5b6b7c; --faint:#8a97a6;
+  --line:#c9d8e8; --line-2:#e4ecf5; --header-bg:#dbe8f5; --label-bg:#eef4fa; --bg:#eef2f6;
+  --paper:#fff; --accent:#1a5fb4; --link:#1a5fb4;
+  --pass:#188038; --fail:#c5221f; --warn:#b54708;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--ink);font-size:13.5px;line-height:1.6;
+  font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,"Noto Sans",sans-serif;
+  -webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;
+}
+.report{max-width:1220px;margin:28px auto;background:var(--paper);border-radius:10px;
+  box-shadow:0 1px 2px rgba(16,24,40,.06),0 12px 32px rgba(16,24,40,.08);padding-bottom:30px}
+.content{padding:0 34px}
+
+/* ---------- Top title bar ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:18px 34px;margin-bottom:14px;border-radius:10px 10px 0 0;
+  background:linear-gradient(90deg,#dbe8f5,#eaf2fb);border-bottom:1px solid #c6d8ea}
+.topbar h1{margin:0;font-size:21px;font-weight:700;color:var(--navy);letter-spacing:-.01em}
+.topbar-date{font-size:15px;color:var(--navy);white-space:nowrap}
+.notice{margin:0 0 4px;color:#9a5b00;font-size:13px}
+
+/* ---------- Section headings ---------- */
+h2.sec-title{font-size:15px;font-weight:700;color:var(--navy);margin:24px 0 9px}
+.sec-head-row{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.sec-head-row h2.sec-title{margin-right:0}
+.sec-meta{margin-left:auto;font-size:12px;color:var(--muted)}
+
+/* ---------- Build Summary key/value table ---------- */
+table.kv{width:100%;border-collapse:collapse;font-size:13.5px}
+table.kv th,table.kv td{border:1px solid var(--line);padding:10px 14px;vertical-align:top;text-align:left}
+table.kv th{width:240px;background:var(--label-bg);color:var(--navy);font-weight:500}
+table.kv td{background:#fff;color:var(--ink)}
+.os-group h3{margin:0 0 3px;font-size:13.5px;font-weight:700;color:var(--navy)}
+.os-group h3:not(:first-child){margin-top:11px}
+.os-list{margin:0;padding-left:20px}
+.os-list li{margin:1px 0;line-height:1.55}
+.os-list strong{font-weight:600}
+.totals .pass{color:var(--pass);font-weight:700}
+.totals .fail{color:var(--fail);font-weight:700}
+a{color:var(--link)}
+
+/* ---------- Promotion banner ---------- */
+.banner{padding:11px 16px;text-align:center;font-size:15px;font-weight:700;letter-spacing:.05em;
+  border:1px solid transparent;border-radius:3px}
+.banner-promotable{background:#e7f5ea;border-color:#b7dfc3;color:#1b7a34}
+.banner-conditional{background:#fff6e5;border-color:#f0cf98;color:#9a5b00}
+.banner-blocked{background:#fdecea;border-color:#f0b8b5;color:#b42318}
+
+/* ---------- Tables ---------- */
+.table-wrap{overflow-x:auto}
+table.data-table{width:100%;border-collapse:collapse;font-size:13px}
+table.data-table th,table.data-table td{border:1px solid #d5e1ee;padding:7px 10px;vertical-align:top;text-align:left}
+table.data-table thead th{background:var(--header-bg);color:#16395f;font-weight:600;white-space:nowrap;padding:0}
+table.data-table thead th[data-type=num]{text-align:right}
+.sort-btn{display:flex;align-items:center;gap:4px;width:100%;padding:8px 10px;border:0;background:none;
+  font:inherit;color:inherit;cursor:pointer;white-space:nowrap;text-align:left}
+th[data-type=num] .sort-btn{justify-content:flex-end}
+.sort-btn:hover{color:#0b2545}
+.arrow{font-size:9px;opacity:.3;line-height:1}
+th[aria-sort] .arrow{opacity:1;color:var(--accent)}
+table.data-table tbody tr:hover{background:#f8fbff}
+table.data-table tbody tr[hidden]{display:none}
+table.data-table td.pass{color:var(--pass);font-weight:600}
+table.data-table td.fail{color:var(--fail);font-weight:600}
+table.data-table tfoot td{background:#f5f9fc;font-weight:700;border:1px solid #d5e1ee}
+table.issues{font-size:12.5px}
+table.issues td{white-space:nowrap}
+table.issues td.wrap{white-space:normal;min-width:210px;line-height:1.5}
+table.issues td.summary-cell{min-width:230px}
+table.issues td.key-cell a{color:var(--link);text-decoration:underline;text-underline-offset:2px;font-weight:600}
+table.issues td.num{text-align:right}
+td.age-warn{color:var(--warn);font-weight:600}
+td.age-critical{color:var(--fail);font-weight:700}
+
+/* ---------- Toolbar / filters ---------- */
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 10px}
+.toolbar input[type=search],.toolbar select{padding:7px 10px;border:1px solid var(--line);border-radius:5px;
+  font:inherit;font-size:13px;color:var(--ink);background:#fff}
+.toolbar input[type=search]{min-width:250px;flex:0 1 280px}
+.btn{padding:7px 14px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--ink-2);
+  font:inherit;font-size:13px;cursor:pointer}
+.btn:hover{border-color:#9db7d3;background:#f6f9fc}
+.btn-link{border-color:transparent;background:none;color:var(--link);text-decoration:underline;padding-left:4px;padding-right:4px}
+.count{margin-left:auto;font-size:12.5px;color:var(--muted)}
+.aging-chips{display:flex;gap:10px;flex-wrap:wrap;margin:2px 0 4px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border:1px solid var(--line);
+  border-radius:999px;background:#f7fafd;font-size:12px;color:var(--ink-2)}
+.chip i{display:inline-block;width:8px;height:8px;border-radius:50%}
+.chip b{font-weight:700;color:var(--navy)}
+.empty{display:none;margin-top:12px;padding:24px;border:1px dashed var(--line);border-radius:8px;
+  text-align:center;font-size:13px;color:var(--faint)}
+.empty.show{display:block}
+
+/* ---------- Captions ---------- */
+.caption{margin:6px 0 0;font-size:12px;color:var(--muted)}
+
+/* ---------- Reading This Report ---------- */
+.reading{margin-top:24px;padding:15px 18px;background:var(--label-bg);border:1px solid var(--line);border-radius:4px}
+.reading h2{margin:0 0 7px;font-size:14px;font-weight:700;color:var(--navy)}
+.reading p{margin:5px 0;font-size:13px;color:var(--ink)}
+.reading a{color:var(--link);text-decoration:underline;text-underline-offset:2px}
+
+/* ---------- Footer ---------- */
+.foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:20px;padding-top:11px;
+  border-top:1px solid var(--line-2);font-size:11px;color:var(--faint)}
+
+/* Screen only: A4 print width is about 700px, so omitting `screen` would falsely trigger the mobile single-column layout */
+@media screen and (max-width:820px){
+  .report{margin:0;padding-bottom:22px;border-radius:0}
+  .topbar{padding:14px 16px;border-radius:0;flex-wrap:wrap}
+  .content{padding:0 16px}
+  table.kv th{width:150px}
+  .count{margin-left:0;width:100%}
+}
+
+@media print{
+  @page{size:A4;margin:11mm 10mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#fff;font-size:11.5px}
+  .report{max-width:none;margin:0;padding:0;border-radius:0;box-shadow:none}
+  .topbar{border-radius:0;padding:13px 18px;margin-bottom:10px}
+  .content{padding:0 6px}
+  .no-print{display:none!important}
+  h2.sec-title{margin-top:16px;margin-bottom:7px;break-after:avoid}
+  .table-wrap{overflow:visible}
+  .banner,.reading,tr,.kpi{break-inside:avoid}
+  table.kv th,table.kv td{padding:7px 10px}
+  table.data-table th,table.data-table td{padding:6px 8px}
+  table.data-table thead{display:table-header-group}
+  table.data-table tfoot{display:table-row-group}
+  .sort-btn{padding:7px 8px}
+  .page-break{break-before:page}
+}
+</style>
+</head>
+<body>
+<main class="report">
+
+  <header class="topbar">
+    <h1>Linux DKMS Staging Daily Test Report</h1>
+    <span class="topbar-date">2026-01-15</span>
+  </header>
+
+  <div class="content">
+    <p class="notice">Build data, issue keys, names, summaries, test cases, customer OS, links, and dates are placeholders. Failed-case details and their issue mapping are synthetic.</p>
+
+    <!-- Build Summary: every value comes from build-time aggregation; the template hardcodes no numbers -->
+    <section>
+      <h2 class="sec-title">Build Summary</h2>
+      <table class="kv">
+        <tbody>
+          <tr><th>Build ID</th><td>BUILD-0001</td></tr>
+          <tr><th>Commit</th><td>
+<a href="https://example.com/commit/abc1234" target="_blank" rel="noopener">abc1234</a>          </td></tr>
+          <tr><th>Report Date</th><td>2026-01-15</td></tr>
+          <tr><th>Branch</th><td>dev/dkms-x.y</td></tr>
+          <tr><th>Jenkins Job</th><td><a href="https://example.com/jenkins/job/dkms-staging/0001/" target="_blank" rel="noopener">View Jenkins job</a></td></tr>
+          <tr>
+            <th>OS</th>
+            <td>
+              <div class="os-group">
+                <h3>Standard OS</h3>
+                <ul class="os-list">
+                  <li><strong>Ubuntu:</strong> ubuntu22.04-ga / ubuntu22.04-hwe-updates / ubuntu22.04-proposed / ubuntu24.04-ga / ubuntu24.04-hwe-updates / ubuntu24.04-proposed / ubuntu26.04-ga / ubuntu26.04-hwe-updates / ubuntu26.04-proposed</li>
+                  <li><strong>RHEL:</strong> rhel8.10 / rhel9.4 / rhel9.6 / rhel9.7 / rhel9.8 / rhel9.9 / rhel10.0 / rhel10.1 / rhel10.2 / rhel10.3</li>
+                  <li><strong>Debian:</strong> debian12 / debian13</li>
+                  <li><strong>SLES:</strong> sle_15_sp6 / sle_15_sp7 / sles16.0 / sles16.1</li>
+                </ul>
+                <h3>Customer OS</h3>
+                <ul class="os-list">
+                  <li>customer-os-01 / customer-os-02 / customer-os-03 / customer-os-04 / customer-os-05 / customer-os-06 / customer-os-07 / customer-os-08</li>
+                </ul>
+              </div>
+            </td>
+          </tr>
+          <tr><th>Product Family</th><td>Navi1x / Navi2x / Navi3x / Navi4x / MI100 / MI200 / MI3xx</td></tr>
+          <tr>
+            <th>Executed / Passed / Failed</th>
+            <td class="totals">248 / <span class="pass">236</span> / <span class="fail">12</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2 class="sec-title">Promotion Conclusion</h2>
+      <div class="banner banner-promotable">PROMOTABLE</div>
+      <p class="caption">Known issues are not blocking; Unmatched failures require review. Blocking conditions: failure related to KCL/Autoconf; new failure not matched to an open issue.</p>
+    </section>
+
+    <section>
+      <div class="sec-head-row">
+        <h2 class="sec-title">Failed Cases</h2>
+        <span class="sec-meta">12 failed cases</span>
+      </div>
+      <div class="table-wrap">
+        <table id="failed-table" class="data-table issues">
+          <thead>
+            <tr>
+              <th data-type="text"><button type="button" class="sort-btn">ID<span class="arrow"></span></button></th>
+              <th data-type="text"><button type="button" class="sort-btn">Test Case<span class="arrow"></span></button></th>
+              <th data-type="text"><button type="button" class="sort-btn">Product Family<span class="arrow"></span></button></th>
+              <th data-type="text"><button type="button" class="sort-btn">ASIC<span class="arrow"></span></button></th>
+              <th data-type="text"><button type="button" class="sort-btn">OS<span class="arrow"></span></button></th>
+              <th data-type="text"><button type="button" class="sort-btn">Error Summary<span class="arrow"></span></button></th>
+              <th data-type="text"><button type="button" class="sort-btn">Mapped Issue<span class="arrow"></span></button></th>
+              <th data-type="text"><button type="button" class="sort-btn">Log<span class="arrow"></span></button></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-idx="0">
+              <td data-v="F01">F01</td>
+              <td data-v="test-case-02">test-case-02</td>
+              <td data-v="Navi1x">Navi1x</td>
+              <td data-v="ASIC-B">ASIC-B</td>
+              <td data-v="ubuntu24.04-ga">ubuntu24.04-ga</td>
+              <td data-v="Firmware load failure during GPU reload" class="wrap summary-cell">Firmware load failure during GPU reload</td>
+              <td data-v="JIRA-1002" class="key-cell"><a href="https://example.com/browse/JIRA-1002" target="_blank" rel="noopener">JIRA-1002</a></td>
+              <td data-v="https://example.com/logs/F01.log"><a href="https://example.com/logs/F01.log" target="_blank" rel="noopener">Log</a></td>
+            </tr>
+            <tr data-idx="1">
+              <td data-v="F02">F02</td>
+              <td data-v="test-case-01">test-case-01</td>
+              <td data-v="Navi2x">Navi2x</td>
+              <td data-v="ASIC-A">ASIC-A</td>
+              <td data-v="rhel9.8">rhel9.8</td>
+              <td data-v="Data check failed after a reported successful read" class="wrap summary-cell">Data check failed after a reported successful read</td>
+              <td data-v="JIRA-1001" class="key-cell"><a href="https://example.com/browse/JIRA-1001" target="_blank" rel="noopener">JIRA-1001</a></td>
+              <td data-v="https://example.com/logs/F02.log"><a href="https://example.com/logs/F02.log" target="_blank" rel="noopener">Log</a></td>
+            </tr>
+            <tr data-idx="2">
+              <td data-v="F03">F03</td>
+              <td data-v="test-case-04">test-case-04</td>
+              <td data-v="Navi3x">Navi3x</td>
+              <td data-v="ASIC-D">ASIC-D</td>
+              <td data-v="ubuntu24.04-ga">ubuntu24.04-ga</td>
+              <td data-v="Sync subcase failed" class="wrap summary-cell">Sync subcase failed</td>
+              <td data-v="JIRA-1005" class="key-cell"><a href="https://example.com/browse/JIRA-1005" target="_blank" rel="noopener">JIRA-1005</a></td>
+              <td data-v="https://example.com/logs/F03.log"><a href="https://example.com/logs/F03.log" target="_blank" rel="noopener">Log</a></td>
+            </tr>
+            <tr data-idx="3">
+              <td data-v="F04">F04</td>
+              <td data-v="test-case-05">test-case-05</td>
+              <td data-v="Navi4x">Navi4x</td>
+              <td data-v="ASIC-E">ASIC-E</td>
+              <td data-v="ubuntu24.04-ga">ubuntu24.04-ga</td>
+              <td data-v="Profiler subcase failed" class="wrap summary-cell">Profiler subcase failed</td>
+              <td data-v="JIRA-1006" class="key-cell"><a href="https://example.com/browse/JIRA-1006" target="_blank" rel="noopener">JIRA-1006</a></td>
+              <td data-v="https://example.com/logs/F04.log"><a href="https://example.com/logs/F04.log" target="_blank" rel="noopener">Log</a></td>
+            </tr>
+            <tr data-idx="4">
+              <td data-v="F05">F05</td>
+              <td data-v="test-case-07">test-case-07</td>
+              <td data-v="MI100">MI100</td>
+              <td data-v="ASIC-F">ASIC-F</td>
+              <td data-v="ubuntu22.04-ga">ubuntu22.04-ga</td>
+              <td data-v="Debugger test exited without stopping on signal" class="wrap summary-cell">Debugger test exited without stopping on signal</td>
+              <td data-v="JIRA-1010" class="key-cell"><a href="https://example.com/browse/JIRA-1010" target="_blank" rel="noopener">JIRA-1010</a></td>
+              <td data-v="https://example.com/logs/F05.log"><a href="https://example.com/logs/F05.log" target="_blank" rel="noopener">Log</a></td>
+            </tr>
+            <tr data-idx="5">
+              <td data-v="F06">F06</td>
+              <td data-v="test-case-08">test-case-08</td>
+              <td data-v="MI100">MI100</td>
+              <td data-v="ASIC-F">ASIC-F</td>
+              <td data-v="ubuntu22.04-ga">ubuntu22.04-ga</td>
+              <td data-v="Framework unit tests failed" class="wrap summary-cell">Framework unit tests failed</td>
+              <td data-v="BUG 2001" class="key-cell"><a href="https://example.com/workitems/2001" target="_blank" rel="noopener">BUG 2001</a></td>
+              <td data-v="https://example.com/logs/F06.log"><a href="https://example.com/logs/F06.log" target="_blank" rel="noopener">Log</a></td>
+            </tr>
+            <tr data-idx="6">
+              <td data-v="F07">F07</td>
+              <td data-v="test-case-09">test-case-09</td>
+              <td data-v="MI100">MI100</td>
+              <td data-v="ASIC-F">ASIC-F</td>
+              <td data-v="ubuntu22.04-ga">ubuntu22.04-ga</td>
+              <td data-v="Memory access fault in benchmark" class="wrap summary-cell">Memory access fault in benchmark</td>
+              <td data-v="BUG 2002" class="key-cell"><a href="https://example.com/workitems/2002" target="_blank" rel="noopener">BUG 2002</a></td>
+              <td data-v="https://example.com/logs/F07.log"><a href="https://example.com/logs/F07.log" target="_blank" rel="noopener">Log</a></td>
+            </tr>
+            <tr data-idx="7">
+              <td data-v="F08">F08</td>
+              <td data-v="test-case-10">test-case-10</td>
+              <td data-v="MI100">MI100</td>
+              <td data-v="ASIC-F">ASIC-F</td>
+              <td data-v="ubuntu22.04-ga">ubuntu22.04-ga</td>
+              <td data-v="Test setup failed due to missing dependency" class="wrap summary-cell">Test setup failed due to missing dependency</td>
+              <td data-v="BUG 2003" class="key-cell"><a href="https://example.com/workitems/2003" target="_blank" rel="noopener">BUG 2003</a></td>
+              <td data-v="https://example.com/logs/F08.log"><a href="https://example.com/logs/F08.log" target="_blank" rel="noopener">Log</a></td>
+            </tr>
+            <tr data-idx="8">
+              <td data-v="F09">F09</td>
+              <td data-v="test-case-07">test-case-07</td>
+              <td data-v="MI200">MI200</td>
+              <td data-v="ASIC-H">ASIC-H</td>
+              <td data-v="ubuntu22.04-ga">ubuntu22.04-ga</td>
+              <td data-v="Debugger subtest failed (subtest 1)" class="wrap summary-cell">Debugger subtest failed (subtest 1)</td>
+              <td data-v="JIRA-1012" class="key-cell"><a href="https://example.com/browse/JIRA-1012" target="_blank" rel="noopener">JIRA-1012</a></td>
+              <td data-v="https://example.com/logs/F09.log"><a href="https://example.com/logs/F09.log" target="_blank" rel="noopener">Log</a></td>
+            </tr>
+            <tr data-idx="9">
+              <td data-v="F10">F10</td>
+              <td data-v="test-case-07">test-case-07</td>
+              <td data-v="MI200">MI200</td>
+              <td data-v="ASIC-H">ASIC-H</td>
+              <td data-v="rhel9.6">rhel9.6</td>
+              <td data-v="Debugger subtest failed (subtest 2)" class="wrap summary-cell">Debugger subtest failed (subtest 2)</td>
+              <td data-v="JIRA-1012" class="key-cell"><a href="https://example.com/browse/JIRA-1012" target="_blank" rel="noopener">JIRA-1012</a></td>
+              <td data-v="https://example.com/logs/F10.log"><a href="https://example.com/logs/F10.log" target="_blank" rel="noopener">Log</a></td>
+            </tr>
+            <tr data-idx="10">
+              <td data-v="F11">F11</td>
+              <td data-v="test-case-07">test-case-07</td>
+              <td data-v="MI200">MI200</td>
+              <td data-v="ASIC-H">ASIC-H</td>
+              <td data-v="sles16.0">sles16.0</td>
+              <td data-v="Debugger subtest failed (subtest 3)" class="wrap summary-cell">Debugger subtest failed (subtest 3)</td>
+              <td data-v="JIRA-1012" class="key-cell"><a href="https://example.com/browse/JIRA-1012" target="_blank" rel="noopener">JIRA-1012</a></td>
+              <td data-v="https://example.com/logs/F11.log"><a href="https://example.com/logs/F11.log" target="_blank" rel="noopener">Log</a></td>
+            </tr>
+            <tr data-idx="11">
+              <td data-v="F12">F12</td>
+              <td data-v="test-case-11">test-case-11</td>
+              <td data-v="MI3xx">MI3xx</td>
+              <td data-v="ASIC-G">ASIC-G</td>
+              <td data-v="ubuntu24.04-ga">ubuntu24.04-ga</td>
+              <td data-v="Error injection triggered on both ends of the link" class="wrap summary-cell">Error injection triggered on both ends of the link</td>
+              <td data-v="JIRA-1011" class="key-cell"><a href="https://example.com/browse/JIRA-1011" target="_blank" rel="noopener">JIRA-1011</a></td>
+              <td data-v="https://example.com/logs/F12.log"><a href="https://example.com/logs/F12.log" target="_blank" rel="noopener">Log</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="caption">Each failed case is linked to the open issue defined in the failure-issue mapping. Click a column header to sort.</p>
+    </section>
+
+    <section>
+      <h2 class="sec-title">Per-Product Family Results</h2>
+      <div class="table-wrap">
+        <table id="family-table" class="data-table">
+          <thead>
+            <tr>
+              <th data-type="text"><button type="button" class="sort-btn">Product Family<span class="arrow"></span></button></th>
+              <th data-type="num"><button type="button" class="sort-btn">Executed<span class="arrow"></span></button></th>
+              <th data-type="num"><button type="button" class="sort-btn">Passed<span class="arrow"></span></button></th>
+              <th data-type="num"><button type="button" class="sort-btn">Failed<span class="arrow"></span></button></th>
+              <th data-type="num"><button type="button" class="sort-btn">Pass Rate<span class="arrow"></span></button></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-idx="0">
+              <td data-v="Navi1x">Navi1x</td>
+              <td data-v="21" style="text-align:right">21</td>
+              <td data-v="20" class="pass" style="text-align:right">20</td>
+              <td data-v="1" class="fail" style="text-align:right">1</td>
+              <td data-v="95.23809523809523" style="text-align:right">95.2%</td>
+            </tr>
+            <tr data-idx="1">
+              <td data-v="Navi2x">Navi2x</td>
+              <td data-v="22" style="text-align:right">22</td>
+              <td data-v="21" class="pass" style="text-align:right">21</td>
+              <td data-v="1" class="fail" style="text-align:right">1</td>
+              <td data-v="95.45454545454545" style="text-align:right">95.5%</td>
+            </tr>
+            <tr data-idx="2">
+              <td data-v="Navi3x">Navi3x</td>
+              <td data-v="48" style="text-align:right">48</td>
+              <td data-v="47" class="pass" style="text-align:right">47</td>
+              <td data-v="1" class="fail" style="text-align:right">1</td>
+              <td data-v="97.91666666666666" style="text-align:right">97.9%</td>
+            </tr>
+            <tr data-idx="3">
+              <td data-v="Navi4x">Navi4x</td>
+              <td data-v="64" style="text-align:right">64</td>
+              <td data-v="63" class="pass" style="text-align:right">63</td>
+              <td data-v="1" class="fail" style="text-align:right">1</td>
+              <td data-v="98.4375" style="text-align:right">98.4%</td>
+            </tr>
+            <tr data-idx="4">
+              <td data-v="MI100">MI100</td>
+              <td data-v="22" style="text-align:right">22</td>
+              <td data-v="18" class="pass" style="text-align:right">18</td>
+              <td data-v="4" class="fail" style="text-align:right">4</td>
+              <td data-v="81.81818181818183" style="text-align:right">81.8%</td>
+            </tr>
+            <tr data-idx="5">
+              <td data-v="MI200">MI200</td>
+              <td data-v="18" style="text-align:right">18</td>
+              <td data-v="15" class="pass" style="text-align:right">15</td>
+              <td data-v="3" class="fail" style="text-align:right">3</td>
+              <td data-v="83.33333333333334" style="text-align:right">83.3%</td>
+            </tr>
+            <tr data-idx="6">
+              <td data-v="MI3xx">MI3xx</td>
+              <td data-v="53" style="text-align:right">53</td>
+              <td data-v="52" class="pass" style="text-align:right">52</td>
+              <td data-v="1" class="fail" style="text-align:right">1</td>
+              <td data-v="98.11320754716981" style="text-align:right">98.1%</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td>Total</td>
+              <td style="text-align:right">248</td>
+              <td class="pass" style="text-align:right">236</td>
+              <td class="fail" style="text-align:right">12</td>
+              <td style="text-align:right">95.2%</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head-row">
+        <h2 class="sec-title">Open Issue List</h2>
+        <span class="sec-meta">15 open · 6 open ≥ 90 days</span>
+      </div>
+
+      <div class="aging-chips no-print">
+        <span class="chip"><i style="background:#2bb39a"></i>0-7d<b>3</b></span>
+        <span class="chip"><i style="background:#2f6fed"></i>8-30d<b>5</b></span>
+        <span class="chip"><i style="background:#f0a92e"></i>31-89d<b>1</b></span>
+        <span class="chip"><i style="background:#d92d20"></i>90d+<b>6</b></span>
+      </div>
+
+      <div class="toolbar no-print">
+        <input type="search" id="q" placeholder="Search key, summary, ASIC, assignee…" aria-label="Search issues">
+        <select id="priority" aria-label="Filter by priority">
+          <option value="">All priorities</option>
+<option value="P2">P2</option><option value="P3">P3</option>        </select>
+        <select id="asic" aria-label="Filter by ASIC">
+          <option value="">All ASICs</option>
+<option value="Navi2x">Navi2x</option><option value="Navi3x">Navi3x</option><option value="Navi4x">Navi4x</option><option value="Navi1x">Navi1x</option><option value="Navi3x passthrough">Navi3x passthrough</option><option value="MI100">MI100</option><option value="MI3xx">MI3xx</option><option value="MI200">MI200</option>        </select>
+        <button type="button" class="btn btn-link" id="reset" hidden>Reset</button>
+        <span class="count" id="count">Showing 15 / 15</span>
+        <button type="button" class="btn" id="print">Print / Export PDF</button>
+      </div>
+
+      <div class="table-wrap">
+        <table id="issue-table" class="data-table issues">
+          <thead>
+            <tr>
+              <th data-type="text"><button type="button" class="sort-btn">Key<span class="arrow"></span></button></th>
+              <th data-type="text"><button type="button" class="sort-btn">Summary<span class="arrow"></span></button></th>
+              <th data-type="text"><button type="button" class="sort-btn">Affected Test Cases<span class="arrow"></span></button></th>
+              <th data-type="text"><button type="button" class="sort-btn">ASIC<span class="arrow"></span></button></th>
+              <th data-type="text"><button type="button" class="sort-btn">Priority<span class="arrow"></span></button></th>
+              <th data-type="text"><button type="button" class="sort-btn">Triage Assignment<span class="arrow"></span></button></th>
+              <th data-type="text"><button type="button" class="sort-btn">Assignee<span class="arrow"></span></button></th>
+              <th data-type="text"><button type="button" class="sort-btn">Reporter<span class="arrow"></span></button></th>
+              <th data-type="num"><button type="button" class="sort-btn">Open Days<span class="arrow"></span></button></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-idx="0" data-priority="P2" data-asic="Navi2x|Navi3x|Navi4x"
+                data-search="jira-1001 jira [asic-a][feature-x] test reports success but returns incorrect data test-case-01 navi2x/3x/4x navi2x navi3x navi4x p2 kernel engineer a engineer b 2025-10-15">
+              <td data-v="JIRA-1001" class="key-cell"><a href="https://example.com/browse/JIRA-1001" target="_blank" rel="noopener">JIRA-1001</a></td>
+              <td data-v="[ASIC-A][Feature-X] Test reports success but returns incorrect data" class="wrap summary-cell">[ASIC-A][Feature-X] Test reports success but returns incorrect data</td>
+              <td data-v="test-case-01">test-case-01</td>
+              <td data-v="Navi2x/Navi3x/Navi4x">Navi2x/Navi3x/Navi4x</td>
+              <td data-v="P2">P2</td>
+              <td data-v="Kernel" class="wrap">Kernel</td>
+              <td data-v="Engineer A">Engineer A</td>
+              <td data-v="Engineer B">Engineer B</td>
+              <td data-v="92" class="num age-critical">92</td>
+            </tr>
+            <tr data-idx="1" data-priority="P3" data-asic="Navi1x"
+                data-search="jira-1002 jira [asic-b] gpu reload fails because firmware does not load test-case-02 navi1x navi1x p3 firmware engineer c engineer d 2025-12-31">
+              <td data-v="JIRA-1002" class="key-cell"><a href="https://example.com/browse/JIRA-1002" target="_blank" rel="noopener">JIRA-1002</a></td>
+              <td data-v="[ASIC-B] GPU reload fails because firmware does not load" class="wrap summary-cell">[ASIC-B] GPU reload fails because firmware does not load</td>
+              <td data-v="test-case-02">test-case-02</td>
+              <td data-v="Navi1x">Navi1x</td>
+              <td data-v="P3">P3</td>
+              <td data-v="Firmware" class="wrap">Firmware</td>
+              <td data-v="Engineer C">Engineer C</td>
+              <td data-v="Engineer D">Engineer D</td>
+              <td data-v="15" class="num ">15</td>
+            </tr>
+            <tr data-idx="2" data-priority="P2" data-asic="Navi3x passthrough"
+                data-search="jira-1003 jira [asic-c passthrough] timestamp subtest fails on runtime test test-case-03 navi3x passthrough navi3x passthrough p2 runtime engineer e engineer b 2026-01-13">
+              <td data-v="JIRA-1003" class="key-cell"><a href="https://example.com/browse/JIRA-1003" target="_blank" rel="noopener">JIRA-1003</a></td>
+              <td data-v="[ASIC-C passthrough] Timestamp subtest fails on runtime test" class="wrap summary-cell">[ASIC-C passthrough] Timestamp subtest fails on runtime test</td>
+              <td data-v="test-case-03">test-case-03</td>
+              <td data-v="Navi3x passthrough">Navi3x passthrough</td>
+              <td data-v="P2">P2</td>
+              <td data-v="Runtime" class="wrap">Runtime</td>
+              <td data-v="Engineer E">Engineer E</td>
+              <td data-v="Engineer B">Engineer B</td>
+              <td data-v="2" class="num ">2</td>
+            </tr>
+            <tr data-idx="3" data-priority="P2" data-asic="Navi3x passthrough"
+                data-search="jira-1004 jira regression: shutdown call raises floating-point exception test-case-03 navi3x passthrough navi3x passthrough p2 runtime engineer e engineer f 2026-01-02">
+              <td data-v="JIRA-1004" class="key-cell"><a href="https://example.com/browse/JIRA-1004" target="_blank" rel="noopener">JIRA-1004</a></td>
+              <td data-v="Regression: shutdown call raises floating-point exception" class="wrap summary-cell">Regression: shutdown call raises floating-point exception</td>
+              <td data-v="test-case-03">test-case-03</td>
+              <td data-v="Navi3x passthrough">Navi3x passthrough</td>
+              <td data-v="P2">P2</td>
+              <td data-v="Runtime" class="wrap">Runtime</td>
+              <td data-v="Engineer E">Engineer E</td>
+              <td data-v="Engineer F">Engineer F</td>
+              <td data-v="13" class="num ">13</td>
+            </tr>
+            <tr data-idx="4" data-priority="P2" data-asic="Navi3x"
+                data-search="jira-1005 jira [asic-d][library-x] sync subcase fails test-case-04 navi3x navi3x p2 library engineer g engineer h 2026-01-08">
+              <td data-v="JIRA-1005" class="key-cell"><a href="https://example.com/browse/JIRA-1005" target="_blank" rel="noopener">JIRA-1005</a></td>
+              <td data-v="[ASIC-D][Library-X] Sync subcase fails" class="wrap summary-cell">[ASIC-D][Library-X] Sync subcase fails</td>
+              <td data-v="test-case-04">test-case-04</td>
+              <td data-v="Navi3x">Navi3x</td>
+              <td data-v="P2">P2</td>
+              <td data-v="Library" class="wrap">Library</td>
+              <td data-v="Engineer G">Engineer G</td>
+              <td data-v="Engineer H">Engineer H</td>
+              <td data-v="7" class="num ">7</td>
+            </tr>
+            <tr data-idx="5" data-priority="P2" data-asic="Navi3x|Navi4x"
+                data-search="jira-1006 jira [asic-e] profiler fails on some subcases test-case-05 navi3x/4x navi3x navi4x p2 tools - profiler engineer i engineer h 2025-10-16">
+              <td data-v="JIRA-1006" class="key-cell"><a href="https://example.com/browse/JIRA-1006" target="_blank" rel="noopener">JIRA-1006</a></td>
+              <td data-v="[ASIC-E] Profiler fails on some subcases" class="wrap summary-cell">[ASIC-E] Profiler fails on some subcases</td>
+              <td data-v="test-case-05">test-case-05</td>
+              <td data-v="Navi3x/Navi4x">Navi3x/Navi4x</td>
+              <td data-v="P2">P2</td>
+              <td data-v="Tools - Profiler" class="wrap">Tools - Profiler</td>
+              <td data-v="Engineer I">Engineer I</td>
+              <td data-v="Engineer H">Engineer H</td>
+              <td data-v="91" class="num age-critical">91</td>
+            </tr>
+            <tr data-idx="6" data-priority="P2" data-asic="Navi3x"
+                data-search="jira-1007 jira [asic-d] cooperative kernel launch test hangs until timeout test-case-06 navi3x navi3x p2 kernel engineer j engineer h 2025-10-14">
+              <td data-v="JIRA-1007" class="key-cell"><a href="https://example.com/browse/JIRA-1007" target="_blank" rel="noopener">JIRA-1007</a></td>
+              <td data-v="[ASIC-D] Cooperative kernel launch test hangs until timeout" class="wrap summary-cell">[ASIC-D] Cooperative kernel launch test hangs until timeout</td>
+              <td data-v="test-case-06">test-case-06</td>
+              <td data-v="Navi3x">Navi3x</td>
+              <td data-v="P2">P2</td>
+              <td data-v="Kernel" class="wrap">Kernel</td>
+              <td data-v="Engineer J">Engineer J</td>
+              <td data-v="Engineer H">Engineer H</td>
+              <td data-v="93" class="num age-critical">93</td>
+            </tr>
+            <tr data-idx="7" data-priority="P2" data-asic="Navi3x|Navi4x"
+                data-search="jira-1008 jira debugger watchpoint is not triggered test-case-07 navi3x/4x navi3x navi4x p2 - unassigned engineer k engineer k 2025-05-01">
+              <td data-v="JIRA-1008" class="key-cell"><a href="https://example.com/browse/JIRA-1008" target="_blank" rel="noopener">JIRA-1008</a></td>
+              <td data-v="Debugger watchpoint is not triggered" class="wrap summary-cell">Debugger watchpoint is not triggered</td>
+              <td data-v="test-case-07">test-case-07</td>
+              <td data-v="Navi3x/Navi4x">Navi3x/Navi4x</td>
+              <td data-v="P2">P2</td>
+              <td data-v="-" class="wrap">-</td>
+              <td data-v="Engineer K">Engineer K</td>
+              <td data-v="Engineer K">Engineer K</td>
+              <td data-v="259" class="num age-critical">259</td>
+            </tr>
+            <tr data-idx="8" data-priority="P2" data-asic="Navi3x"
+                data-search="jira-1009 jira fp16 reduction wrong-code regression test-case-04 navi3x navi3x p2 compiler engineer l engineer m 2025-12-10">
+              <td data-v="JIRA-1009" class="key-cell"><a href="https://example.com/browse/JIRA-1009" target="_blank" rel="noopener">JIRA-1009</a></td>
+              <td data-v="FP16 reduction wrong-code regression" class="wrap summary-cell">FP16 reduction wrong-code regression</td>
+              <td data-v="test-case-04">test-case-04</td>
+              <td data-v="Navi3x">Navi3x</td>
+              <td data-v="P2">P2</td>
+              <td data-v="Compiler" class="wrap">Compiler</td>
+              <td data-v="Engineer L">Engineer L</td>
+              <td data-v="Engineer M">Engineer M</td>
+              <td data-v="36" class="num age-warn">36</td>
+            </tr>
+            <tr data-idx="9" data-priority="P2" data-asic="MI100"
+                data-search="jira-1010 jira debugger test exits normally instead of stopping on signal test-case-07 mi100 mi100 p2 tools - debugger engineer n engineer n 2025-10-02">
+              <td data-v="JIRA-1010" class="key-cell"><a href="https://example.com/browse/JIRA-1010" target="_blank" rel="noopener">JIRA-1010</a></td>
+              <td data-v="Debugger test exits normally instead of stopping on signal" class="wrap summary-cell">Debugger test exits normally instead of stopping on signal</td>
+              <td data-v="test-case-07">test-case-07</td>
+              <td data-v="MI100">MI100</td>
+              <td data-v="P2">P2</td>
+              <td data-v="Tools - Debugger" class="wrap">Tools - Debugger</td>
+              <td data-v="Engineer N">Engineer N</td>
+              <td data-v="Engineer N">Engineer N</td>
+              <td data-v="105" class="num age-critical">105</td>
+            </tr>
+            <tr data-idx="10" data-priority="P2" data-asic="MI100"
+                data-search="bug 2001 azure_devops [asic-f] framework unit tests fail on new image test-case-08 mi100 mi100 p2 rocm engineer o engineer p 2026-01-06">
+              <td data-v="BUG 2001" class="key-cell"><a href="https://example.com/workitems/2001" target="_blank" rel="noopener">BUG 2001</a></td>
+              <td data-v="[ASIC-F] Framework unit tests fail on new image" class="wrap summary-cell">[ASIC-F] Framework unit tests fail on new image</td>
+              <td data-v="test-case-08">test-case-08</td>
+              <td data-v="MI100">MI100</td>
+              <td data-v="P2">P2</td>
+              <td data-v="ROCm" class="wrap">ROCm</td>
+              <td data-v="Engineer O">Engineer O</td>
+              <td data-v="Engineer P">Engineer P</td>
+              <td data-v="9" class="num ">9</td>
+            </tr>
+            <tr data-idx="11" data-priority="P2" data-asic="MI100"
+                data-search="bug 2002 azure_devops [asic-f] benchmark memory access fault test-case-09 mi100 mi100 p2 script issue engineer o engineer p 2026-01-06">
+              <td data-v="BUG 2002" class="key-cell"><a href="https://example.com/workitems/2002" target="_blank" rel="noopener">BUG 2002</a></td>
+              <td data-v="[ASIC-F] Benchmark memory access fault" class="wrap summary-cell">[ASIC-F] Benchmark memory access fault</td>
+              <td data-v="test-case-09">test-case-09</td>
+              <td data-v="MI100">MI100</td>
+              <td data-v="P2">P2</td>
+              <td data-v="Script issue" class="wrap">Script issue</td>
+              <td data-v="Engineer O">Engineer O</td>
+              <td data-v="Engineer P">Engineer P</td>
+              <td data-v="9" class="num ">9</td>
+            </tr>
+            <tr data-idx="12" data-priority="P2" data-asic="MI100"
+                data-search="bug 2003 azure_devops [asic-f] test setup fails due to missing dependency test-case-10 mi100 mi100 p2 script issue engineer o engineer p 2026-01-13">
+              <td data-v="BUG 2003" class="key-cell"><a href="https://example.com/workitems/2003" target="_blank" rel="noopener">BUG 2003</a></td>
+              <td data-v="[ASIC-F] Test setup fails due to missing dependency" class="wrap summary-cell">[ASIC-F] Test setup fails due to missing dependency</td>
+              <td data-v="test-case-10">test-case-10</td>
+              <td data-v="MI100">MI100</td>
+              <td data-v="P2">P2</td>
+              <td data-v="Script issue" class="wrap">Script issue</td>
+              <td data-v="Engineer O">Engineer O</td>
+              <td data-v="Engineer P">Engineer P</td>
+              <td data-v="2" class="num ">2</td>
+            </tr>
+            <tr data-idx="13" data-priority="P2" data-asic="MI3xx"
+                data-search="jira-1011 jira [asic-g][ras] error injection is triggered on both ends of the link test-case-11 mi3xx mi3xx p2 bkc release engineer q engineer r 2026-01-06">
+              <td data-v="JIRA-1011" class="key-cell"><a href="https://example.com/browse/JIRA-1011" target="_blank" rel="noopener">JIRA-1011</a></td>
+              <td data-v="[ASIC-G][RAS] Error injection is triggered on both ends of the link" class="wrap summary-cell">[ASIC-G][RAS] Error injection is triggered on both ends of the link</td>
+              <td data-v="test-case-11">test-case-11</td>
+              <td data-v="MI3xx">MI3xx</td>
+              <td data-v="P2">P2</td>
+              <td data-v="BKC Release" class="wrap">BKC Release</td>
+              <td data-v="Engineer Q">Engineer Q</td>
+              <td data-v="Engineer R">Engineer R</td>
+              <td data-v="9" class="num ">9</td>
+            </tr>
+            <tr data-idx="14" data-priority="P2" data-asic="MI200"
+                data-search="jira-1012 jira [asic-h] debugger subtest fails test-case-07 mi200 mi200 p2 tools - debugger engineer s engineer r 2025-07-08">
+              <td data-v="JIRA-1012" class="key-cell"><a href="https://example.com/browse/JIRA-1012" target="_blank" rel="noopener">JIRA-1012</a></td>
+              <td data-v="[ASIC-H] Debugger subtest fails" class="wrap summary-cell">[ASIC-H] Debugger subtest fails</td>
+              <td data-v="test-case-07">test-case-07</td>
+              <td data-v="MI200">MI200</td>
+              <td data-v="P2">P2</td>
+              <td data-v="Tools - Debugger" class="wrap">Tools - Debugger</td>
+              <td data-v="Engineer S">Engineer S</td>
+              <td data-v="Engineer R">Engineer R</td>
+              <td data-v="191" class="num age-critical">191</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="empty" id="empty">No matching issues. Try clearing the search or filters.</div>
+      <p class="caption">Click a column header to sort. Search, filters and sorting run locally in the browser and never change the report data. Open Days ≥ 30 are highlighted amber, ≥ 90 red.</p>
+    </section>
+
+    <section class="reading">
+      <h2>Reading This Report</h2>
+      <p>Failed logs are read with AI assistance.</p>
+      <p>Linux IQE may further analyze the results.</p>
+      <p>Contact: <a href="mailto:team-dl@example.com">team-dl@example.com</a></p>
+    </section>
+
+    <footer class="foot">
+      <span>Linux DKMS Staging Daily Test Report</span>
+      <span>Template v3.0.0 · Data e2bc170b41 · Built 2026-12-16 14:53</span>
+    </footer>
+  </div>
+</main>
+
+<script>
+/* Note: content is baked into the DOM at build time; this script only enhances it.
+   With JS disabled the report remains fully readable (tables scroll, all rows visible). */
+(function () {
+  'use strict';
+
+  /* ---------- Table sorting (shared by #family-table, #failed-table, and #issue-table) ---------- */
+  function initSortable(table, onChange) {
+    var tbody = table.tBodies[0];
+    var headCells = Array.prototype.slice.call(table.tHead.rows[0].cells);
+    var rows = Array.prototype.slice.call(tbody.rows);
+    var state = { col: -1, dir: 1 };
+
+    function clearArrows() {
+      headCells.forEach(function (th) {
+        th.removeAttribute('aria-sort');
+        var a = th.querySelector('.arrow');
+        if (a) { a.textContent = ''; }
+      });
+    }
+
+    function sortBy(col, dir) {
+      var type = headCells[col].dataset.type || 'text';
+      rows.sort(function (a, b) {
+        var av = a.cells[col].dataset.v, bv = b.cells[col].dataset.v, r;
+        if (type === 'num') {
+          r = parseFloat(av) - parseFloat(bv);
+        } else {
+          r = String(av).localeCompare(String(bv), 'en');
+        }
+        return (r * dir) || (Number(a.dataset.idx) - Number(b.dataset.idx));
+      });
+      rows.forEach(function (tr) { tbody.appendChild(tr); });
+    }
+
+    headCells.forEach(function (th) {
+      var btn = th.querySelector('.sort-btn');
+      if (!btn) { return; }
+      btn.addEventListener('click', function () {
+        var col = th.cellIndex;
+        /* First click sorts numeric columns descending (e.g. Open Days shows the oldest first) and text columns ascending; click again to reverse */
+        var dir = (state.col === col) ? -state.dir : (th.dataset.type === 'num' ? -1 : 1);
+        state.col = col;
+        state.dir = dir;
+        clearArrows();
+        th.setAttribute('aria-sort', dir === 1 ? 'ascending' : 'descending');
+        btn.querySelector('.arrow').textContent = dir === 1 ? '▲' : '▼';
+        sortBy(col, dir);
+        if (onChange) { onChange(); }
+      });
+    });
+
+    return {
+      reset: function () {
+        state.col = -1;
+        state.dir = 1;
+        clearArrows();
+        rows.sort(function (a, b) { return Number(a.dataset.idx) - Number(b.dataset.idx); });
+        rows.forEach(function (tr) { tbody.appendChild(tr); });
+        if (onChange) { onChange(); }
+      }
+    };
+  }
+
+  var familyTable = document.getElementById('family-table');
+  if (familyTable) { initSortable(familyTable); }
+
+  var failedTable = document.getElementById('failed-table');
+  if (failedTable) { initSortable(failedTable); }
+
+  /* ---------- Open Issue List: search / filter / sort ---------- */
+  var issueTable = document.getElementById('issue-table');
+  if (issueTable) {
+    var tbody = issueTable.tBodies[0];
+    var rows = Array.prototype.slice.call(tbody.rows);
+    var input = document.getElementById('q');
+    var prioritySel = document.getElementById('priority');
+    var asicSel = document.getElementById('asic');
+    var resetBtn = document.getElementById('reset');
+    var countEl = document.getElementById('count');
+    var emptyEl = document.getElementById('empty');
+    var filterState = { q: '', priority: '', asic: '' };
+
+    function apply() {
+      var shown = 0;
+      rows.forEach(function (tr) {
+        var ok = (!filterState.q || tr.dataset.search.indexOf(filterState.q) !== -1) &&
+                 (!filterState.priority || tr.dataset.priority === filterState.priority) &&
+                 (!filterState.asic || ('|' + tr.dataset.asic + '|').indexOf('|' + filterState.asic + '|') !== -1);
+        tr.hidden = !ok;
+        if (ok) { shown++; }
+      });
+      countEl.textContent = 'Showing ' + shown + ' / ' + rows.length;
+      emptyEl.classList.toggle('show', shown === 0);
+      var sorted = !!(issueTable.tHead && issueTable.tHead.querySelector('th[aria-sort]'));
+      resetBtn.hidden = !(filterState.q || filterState.priority || filterState.asic || sorted);
+    }
+
+    var sorter = initSortable(issueTable, apply);
+
+    input.addEventListener('input', function () {
+      filterState.q = input.value.trim().toLowerCase();
+      apply();
+    });
+
+    prioritySel.addEventListener('change', function () {
+      filterState.priority = prioritySel.value;
+      apply();
+    });
+
+    asicSel.addEventListener('change', function () {
+      filterState.asic = asicSel.value;
+      apply();
+    });
+
+    resetBtn.addEventListener('click', function () {
+      input.value = '';
+      prioritySel.value = '';
+      asicSel.value = '';
+      filterState.q = '';
+      filterState.priority = '';
+      filterState.asic = '';
+      sorter.reset();
+      apply();
+    });
+
+    apply();
+  }
+
+  /* ---------- Print ---------- */
+  var printBtn = document.getElementById('print');
+  if (printBtn) {
+    printBtn.addEventListener('click', function () { window.print(); });
+  }
+})();
+</script>
+</body>
+</html>

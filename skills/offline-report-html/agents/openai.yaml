@@ -1,0 +1,4 @@
+interface:
+  display_name: "Offline HTML Report"
+  short_description: "Render schema_version 1.0 JSON test data into a single-file, offline, print-ready HTML daily test report."
+  default_prompt: "Use $offline-report-html to render my Linux DKMS staging test data into a single-file offline HTML report (build summary, promotion conclusion, failed cases with issue mapping, product-family results, open issues, A4 print-ready)."
