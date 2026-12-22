@@ -17,8 +17,8 @@ For the machine-readable version see [`references/data.schema.json`](data.schema
 |---|---|---|
 | Top level | `schema_version: "1.0"`, `expected` required | `schema_version: "1.1"`, `report_title` required (const `Linux DKMS Staging Daily Test Report`), no `expected` |
 | `test_results` | `per_product_family` + `failed_cases` | `per_product_family` + `totals` + `promotion_conclusion`; no `failed_cases` |
-| `open_issues[]` | key/tracker/url/summary/affected_test_cases/asic/priority/triage_assignment/assignee/reporter/created/open_days | key/tracker/url/summary/priority/triage_assignment/assignee/open_days (no affected_test_cases/asic/reporter/created) |
-| `report_config` | `promotion_rules` + 9 allowed columns + `notes` + optional `contact` | `open_issue_columns` (6 allowed columns) + `notes` + optional `contact`; no `promotion_rules` |
+| `open_issues[]` | key/tracker/url/summary/affected_test_cases/asic/priority/triage_assignment/assignee/reporter/created/open_days | key/tracker/url/summary/priority/triage_assignment/assignee/reporter/open_days (no affected_test_cases/asic/created) |
+| `report_config` | `promotion_rules` + 9 allowed columns + `notes` + optional `contact` | `open_issue_columns` (7 allowed columns) + `notes` + optional `contact`; no `promotion_rules` |
 | Rendered report | Includes Failed Cases section and promotion-rules caption | Failed Cases section omitted; promotion conclusion comes from `test_results.promotion_conclusion` |
 
 ## 1. data.json structure
@@ -109,7 +109,7 @@ Cross-check in 1.0 also requires that `failed_cases` lists exactly `per_product_
 | `open_days` | number | ✓ | Days open, ≥ 0; ≥ 30 highlighted amber, ≥ 90 red |
 | `affected_test_cases` | string | 1.0 only | Affected test cases; displayed verbatim |
 | `asic` | string | 1.0 only | Affected ASICs, possibly abbreviated with `/` (e.g. `Navi2x/3x/4x`); expanded at build time for display and filtering |
-| `reporter` | string | 1.0 only | Reporter |
+| `reporter` | string | ✓ | Reporter |
 | `created` | string | 1.0 only | Creation date `YYYY-MM-DD`; must be a real calendar date |
 
 ### `report_config`
@@ -123,7 +123,7 @@ Shared:
 | `contact` | string | | Optional contact email; rendered as a `mailto:` link |
 
 - 1.0 `open_issue_columns` allowed values: `Key`, `Summary`, `Affected Test Cases`, `ASIC`, `Priority`, `Triage Assignment`, `Assignee`, `Reporter`, `Open Days`.
-- 1.1 `open_issue_columns` allowed values: `Key`, `Summary`, `Priority`, `Triage Assignment`, `Assignee`, `Open Days`.
+- 1.1 `open_issue_columns` allowed values: `Key`, `Summary`, `Priority`, `Triage Assignment`, `Assignee`, `reporter`, `Open Days`. Note the 1.1 reporter column name is lowercase `reporter`, matching the issue field name; 1.0 uses `Reporter`.
 
 1.0 only:
 

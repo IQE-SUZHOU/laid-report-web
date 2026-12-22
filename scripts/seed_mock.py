@@ -95,6 +95,7 @@ DEFAULT_COLUMNS = [
     "Priority",
     "Triage Assignment",
     "Assignee",
+    "reporter",
     "Open Days",
 ]
 
@@ -189,6 +190,7 @@ def _make_issue(
         "priority": priority,
         "triage_assignment": triage,
         "assignee": rng.choice(ENGINEERS),
+        "reporter": rng.choice(ENGINEERS),
         "open_days": open_days,
     }
     return issue

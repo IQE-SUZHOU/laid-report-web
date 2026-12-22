@@ -14,7 +14,7 @@ Renders JSON data (schema_version `1.0` or `1.1`; canonical 1.1 sample `assets/d
 3. Promotion Conclusion: PROMOTABLE / CONDITIONAL / BLOCKED banner; 1.0 also shows the promotion-rules caption
 4. Failed Cases (1.0 only): sortable detail table (ID, Test Case, Product Family, ASIC, OS, Error Summary, Mapped Issue, Log); omitted for 1.1
 5. Per-Product Family Results: sortable detail table (Executed / Passed / Failed / Pass Rate, with totals)
-6. Open Issue List: configurable columns (1.1 default Key / Summary / Priority / Triage Assignment / Assignee / Open Days; 1.0 can also include Affected Test Cases / ASIC / Reporter) with search, priority filter, column sorting, and aging highlights; 1.0 also has an ASIC filter
+6. Open Issue List: configurable columns (1.1 default Key / Summary / Priority / Triage Assignment / Assignee / reporter / Open Days; 1.0 can also include Affected Test Cases / ASIC / Reporter) with search, priority filter, column sorting, and aging highlights; 1.0 also has an ASIC filter
 7. Reading This Report: notes, contact, and follow-up analysis remark
 
 ## When to use

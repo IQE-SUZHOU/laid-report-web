@@ -351,6 +351,8 @@ td.age-critical{color:var(--fail);font-weight:700}
               <td data-v="{{ it.assignee }}">{{ it.assignee }}</td>
               {% elif col.name == 'Reporter' %}
               <td data-v="{{ it.reporter }}">{{ it.reporter }}</td>
+              {% elif col.name == 'reporter' %}
+              <td data-v="{{ it.reporter }}">{{ it.reporter }}</td>
               {% elif col.name == 'Open Days' %}
               <td data-v="{{ it.open_days }}" class="num {{ it.aging }}">{{ it.open_days|int_fmt }}</td>
               {% endif %}

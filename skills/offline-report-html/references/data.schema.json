@@ -188,6 +188,7 @@
         "priority",
         "triage_assignment",
         "assignee",
+        "reporter",
         "open_days"
       ],
       "additionalProperties": false,
@@ -208,6 +209,7 @@
           "description": "Triage team, or null when unassigned (displayed as \"-\")."
         },
         "assignee": { "$ref": "#/$defs/nonEmptyString" },
+        "reporter": { "$ref": "#/$defs/nonEmptyString" },
         "open_days": {
           "type": "number",
           "minimum": 0,
@@ -286,6 +288,7 @@
               "Priority",
               "Triage Assignment",
               "Assignee",
+              "reporter",
               "Open Days"
             ]
           },

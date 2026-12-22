@@ -58,6 +58,7 @@ ISSUE_COLUMN_TYPES = {
     "Triage Assignment": "text",
     "Assignee": "text",
     "Reporter": "text",
+    "reporter": "text",
     "Open Days": "num",
 }
 

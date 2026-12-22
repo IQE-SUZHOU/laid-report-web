@@ -80,6 +80,14 @@ def test_v11_example_data_valid(sample_data_v11):
     assert report_engine.validate_report(sample_data_v11) == []
 
 
+def test_v11_requires_reporter(data_copy_v11):
+    del data_copy_v11["open_issues"][0]["reporter"]
+    issues = report_engine.validate_report(data_copy_v11)
+    assert any(
+        i.path == "open_issues[0]" and "reporter" in i.message for i in issues
+    )
+
+
 def test_v11_totals_mismatch_diagnostic(data_copy_v11):
     data_copy_v11["test_results"]["per_product_family"][2]["passed"] += 1
     issues = report_engine.validate_report(data_copy_v11)
@@ -142,4 +150,6 @@ def test_v11_render_uses_totals_and_hides_failed_case_details(sample_data_v11):
     assert "PROMOTABLE" in rendered.html
     assert "Failed Cases" not in rendered.html
     assert 'id="asic"' not in rendered.html
+    assert ">reporter<" in rendered.html
+    assert "Engineer F" in rendered.html
     assert f"data sha256:{rendered.data_digest[:10]}" in rendered.html.splitlines()[0]

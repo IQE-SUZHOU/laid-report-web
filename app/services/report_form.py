@@ -24,6 +24,7 @@ ISSUE_COLUMNS_V11: list[tuple[str, str]] = [
     ("Priority", "priority"),
     ("Triage Assignment", "triage_assignment"),
     ("Assignee", "assignee"),
+    ("reporter", "reporter"),
     ("Open Days", "open_days"),
 ]
 
@@ -172,13 +173,13 @@ def parse_form(pairs) -> FormResult:
             "priority",
             "triage_assignment",
             "assignee",
+            "reporter",
             "open_days",
         )
         if not is_v11:
             business_fields = business_fields + (
                 "affected_test_cases",
                 "asic",
-                "reporter",
                 "created",
             )
         if not any(row.get(name, "").strip() for name in business_fields):
@@ -193,6 +194,7 @@ def parse_form(pairs) -> FormResult:
             "priority": row.get("priority", "").strip(),
             "triage_assignment": triage if triage else None,
             "assignee": row.get("assignee", "").strip(),
+            "reporter": row.get("reporter", "").strip(),
             "open_days": _number(
                 row.get("open_days", ""), f"{base}.open_days", issues
             ),
@@ -200,7 +202,6 @@ def parse_form(pairs) -> FormResult:
         if not is_v11:
             item["affected_test_cases"] = row.get("affected_test_cases", "").strip()
             item["asic"] = row.get("asic", "").strip()
-            item["reporter"] = row.get("reporter", "").strip()
             item["created"] = row.get("created", "").strip()
         url = row.get("url", "").strip()
         if url:

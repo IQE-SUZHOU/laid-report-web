@@ -357,11 +357,11 @@
                   <label class="mb-1 block text-xs text-base-content/50">Assignee</label>
                   <input name="issue.{{ idx }}.assignee" type="text" value="{{ issue.assignee }}" class="input input-bordered input-xs w-full">
                 </div>
-                {% if not view.is_v11 %}
                 <div>
                   <label class="mb-1 block text-xs text-base-content/50">Reporter</label>
-                  <input name="issue.{{ idx }}.reporter" type="text" value="{{ issue.reporter }}" class="input input-bordered input-xs w-full">
+                  <input name="issue.{{ idx }}.reporter" type="text" value="{{ issue.get('reporter', '') }}" class="input input-bordered input-xs w-full">
                 </div>
+                {% if not view.is_v11 %}
                 <div>
                   <label class="mb-1 block text-xs text-base-content/50">Created</label>
                   <input name="issue.{{ idx }}.created" type="date" value="{{ issue.created }}" class="input input-bordered input-xs w-full">
@@ -570,11 +570,11 @@
                 <label class="mb-1 block text-xs text-base-content/50">Assignee</label>
                 <input name="issue.__i__.assignee" type="text" value="" class="input input-bordered input-xs w-full">
               </div>
-              {% if not view.is_v11 %}
               <div>
                 <label class="mb-1 block text-xs text-base-content/50">Reporter</label>
                 <input name="issue.__i__.reporter" type="text" value="" class="input input-bordered input-xs w-full">
               </div>
+              {% if not view.is_v11 %}
               <div>
                 <label class="mb-1 block text-xs text-base-content/50">Created</label>
                 <input name="issue.__i__.created" type="date" value="" class="input input-bordered input-xs w-full">

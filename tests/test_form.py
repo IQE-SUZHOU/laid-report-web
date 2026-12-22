@@ -398,6 +398,7 @@ async def test_v11_form_roundtrip_hides_failed_case_fields(
     pairs = await _get_form_pairs(client, report_id)
     assert ("schema_version", "1.1") in pairs
     assert ("report_title", sample_data_v11["report_title"]) in pairs
+    assert ("issue.0.reporter", "Engineer F") in pairs
     assert not any(key.startswith("failed_case.") for key, _ in pairs)
     assert not any(key.startswith("rule.") for key, _ in pairs)
     assert not any(key == "blocking_conditions" for key, _ in pairs)
@@ -407,6 +408,7 @@ async def test_v11_form_roundtrip_hides_failed_case_fields(
         "columns.priority.selected",
         "columns.triage_assignment.selected",
         "columns.assignee.selected",
+        "columns.reporter.selected",
         "columns.open_days.selected",
     ]
     result = parse_form(pairs)

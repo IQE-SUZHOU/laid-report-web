@@ -32,7 +32,7 @@ When you need a new derived value (e.g. "average issue age"), compute it in `bui
 
 ## 4. Add a column / filter to the issue table
 
-The issue table columns are driven by `report_config.open_issue_columns`, limited to the supported column names in the schema and `ISSUE_COLUMN_TYPES`. Schema 1.1 allows `Key`, `Summary`, `Priority`, `Triage Assignment`, `Assignee`, `Open Days`; schema 1.0 additionally allows `Affected Test Cases`, `ASIC`, `Reporter`.
+The issue table columns are driven by `report_config.open_issue_columns`, limited to the supported column names in the schema and `ISSUE_COLUMN_TYPES`. Schema 1.1 allows `Key`, `Summary`, `Priority`, `Triage Assignment`, `Assignee`, `reporter`, `Open Days`; schema 1.0 additionally allows `Affected Test Cases`, `ASIC`, and uses `Reporter` (capitalized).
 
 Adding a column:
 1. Add the new column name to the `open_issue_columns` enum in `references/data.schema.json`, add its sort type to `ISSUE_COLUMN_TYPES` in `build.py`, and list it in `report_config.open_issue_columns` in `data.json`;
