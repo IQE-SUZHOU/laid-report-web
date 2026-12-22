@@ -101,7 +101,7 @@ def extract_facts(data: dict) -> ReportFacts:
         ctx["promotion"]["conclusion"],
         *data["test_scope"]["product_families"],
     ]
-    for fc in data["test_results"]["failed_cases"]:
+    for fc in ctx["failed_cases"]:
         parts.extend(
             [
                 fc["id"],
@@ -119,8 +119,9 @@ def extract_facts(data: dict) -> ReportFacts:
                 str(issue["open_days"]),
             ]
         )
-    rules = data["report_config"]["promotion_rules"]
-    parts.extend(rules["blocking_conditions"])
+    rules = data["report_config"].get("promotion_rules")
+    if rules:
+        parts.extend(rules["blocking_conditions"])
     parts.extend(data["report_config"]["notes"])
     if data["report_config"].get("contact"):
         parts.append(data["report_config"]["contact"])

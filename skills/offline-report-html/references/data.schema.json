@@ -2,48 +2,32 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://example.com/schemas/offline-report-html/data.schema.json",
   "title": "Linux DKMS Staging Daily Test Report — data.json",
-  "description": "Input contract (schema_version 1.0) for scripts/build.py, based on assets/data.1.example.json (see references/data-schema.md). Structural constraints are expressed here; cross-field rules such as passed + failed == executed, uniqueness of issue keys and failed case ids, failed-case count consistency, and expected-value checks are enforced by validate() and cross_check() in scripts/build.py.",
+  "description": "Input contract for scripts/build.py. Supports schema_version 1.0 and 1.1. Structural constraints are expressed here; cross-field rules such as passed + failed == executed, uniqueness of issue keys and failed case ids, failed-case count consistency, and expected-value checks are enforced by validate() and cross_check() in scripts/build.py.",
   "type": "object",
-  "required": [
-    "schema_version",
-    "report_type",
-    "sanitized",
-    "build",
-    "test_scope",
-    "test_results",
-    "open_issues",
-    "report_config",
-    "expected"
-  ],
-  "additionalProperties": false,
+  "required": ["schema_version"],
   "properties": {
     "schema_version": {
-      "const": "1.0",
-      "description": "Input data contract version."
-    },
-    "report_type": {
-      "const": "dkms_staging_daily_test",
-      "description": "Report type; determines the report title."
-    },
-    "sanitized": {
-      "type": "boolean",
-      "description": "Whether the data has been sanitized."
-    },
-    "sanitization_note": {
       "type": "string",
-      "description": "Optional notice shown under the title bar; hidden when empty or omitted."
-    },
-    "build": { "$ref": "#/$defs/build" },
-    "test_scope": { "$ref": "#/$defs/testScope" },
-    "test_results": { "$ref": "#/$defs/testResults" },
-    "open_issues": {
-      "type": "array",
-      "items": { "$ref": "#/$defs/openIssue" },
-      "$comment": "May be empty. open_issues[].key must be unique (enforced in build.py cross_check)."
-    },
-    "report_config": { "$ref": "#/$defs/reportConfig" },
-    "expected": { "$ref": "#/$defs/expected" }
+      "enum": ["1.0", "1.1"],
+      "description": "Input data contract version."
+    }
   },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "schema_version": { "const": "1.0" } },
+        "required": ["schema_version"]
+      },
+      "then": { "$ref": "#/$defs/v10Root" }
+    },
+    {
+      "if": {
+        "properties": { "schema_version": { "const": "1.1" } },
+        "required": ["schema_version"]
+      },
+      "then": { "$ref": "#/$defs/v11Root" }
+    }
+  ],
   "$defs": {
     "nonEmptyString": {
       "type": "string",
@@ -101,22 +85,6 @@
         }
       }
     },
-    "testResults": {
-      "type": "object",
-      "required": ["per_product_family", "failed_cases"],
-      "additionalProperties": false,
-      "properties": {
-        "per_product_family": {
-          "type": "array",
-          "minItems": 1,
-          "items": { "$ref": "#/$defs/productFamilyResult" }
-        },
-        "failed_cases": {
-          "type": "array",
-          "items": { "$ref": "#/$defs/failedCase" }
-        }
-      }
-    },
     "productFamilyResult": {
       "type": "object",
       "required": ["product_family", "executed", "passed", "failed"],
@@ -127,7 +95,27 @@
         "passed": { "$ref": "#/$defs/count" },
         "failed": { "$ref": "#/$defs/count" }
       },
-      "$comment": "Cross-field rules (build.py cross_check): product_family unique, passed + failed == executed, failed count matches failed_cases."
+      "$comment": "Cross-field rules (build.py cross_check): product_family unique, passed + failed == executed, failed count matches failed_cases (v1.0 only)."
+    },
+    "totals": {
+      "type": "object",
+      "required": ["executed", "passed", "failed"],
+      "additionalProperties": false,
+      "properties": {
+        "executed": { "$ref": "#/$defs/count" },
+        "passed": { "$ref": "#/$defs/count" },
+        "failed": { "$ref": "#/$defs/count" }
+      }
+    },
+    "promotionConclusion": {
+      "type": "string",
+      "enum": ["PROMOTABLE", "CONDITIONAL", "BLOCKED"],
+      "description": "Banner text; also drives banner color."
+    },
+    "contact": {
+      "type": "string",
+      "pattern": "^[^@\\s]+@[^@\\s]+$",
+      "description": "Optional contact email; rendered as a mailto: link."
     },
     "failedCase": {
       "type": "object",
@@ -143,7 +131,7 @@
         "log_url": { "$ref": "#/$defs/httpUrl", "description": "Optional; only http:// or https:// allowed. Rendered as a Log link when present." }
       }
     },
-    "openIssue": {
+    "openIssue10": {
       "type": "object",
       "required": [
         "key",
@@ -191,7 +179,63 @@
         }
       }
     },
-    "reportConfig": {
+    "openIssue11": {
+      "type": "object",
+      "required": [
+        "key",
+        "tracker",
+        "summary",
+        "priority",
+        "triage_assignment",
+        "assignee",
+        "open_days"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "key": { "$ref": "#/$defs/nonEmptyString", "description": "Issue key (e.g. JIRA-1001 or BUG 2001); globally unique." },
+        "tracker": {
+          "type": "string",
+          "enum": ["jira", "azure_devops"],
+          "description": "Tracking system."
+        },
+        "url": { "$ref": "#/$defs/httpUrl", "description": "Optional; only http:// or https:// allowed. Key renders as a link when present." },
+        "summary": { "$ref": "#/$defs/nonEmptyString" },
+        "priority": { "$ref": "#/$defs/nonEmptyString", "description": "Priority such as P0/P1/P2/P3; used as filter options." },
+        "triage_assignment": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "pattern": "\\S",
+          "description": "Triage team, or null when unassigned (displayed as \"-\")."
+        },
+        "assignee": { "$ref": "#/$defs/nonEmptyString" },
+        "open_days": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Days open; >=30 highlighted amber, >=90 red."
+        }
+      }
+    },
+    "promotionRules": {
+      "type": "object",
+      "required": ["known_issue_is_blocking", "unmatched_failure_requires_review", "blocking_conditions"],
+      "additionalProperties": false,
+      "properties": {
+        "known_issue_is_blocking": {
+          "type": "boolean",
+          "description": "When true, failures matched to known issues block promotion."
+        },
+        "unmatched_failure_requires_review": {
+          "type": "boolean",
+          "description": "When true, failed cases without a mapped open issue require review and cannot be PROMOTABLE."
+        },
+        "blocking_conditions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/nonEmptyString" },
+          "description": "Human-readable blocking conditions; displayed under the promotion banner."
+        }
+      }
+    },
+    "reportConfig10": {
       "type": "object",
       "required": ["promotion_rules", "open_issue_columns", "notes"],
       "additionalProperties": false,
@@ -222,59 +266,149 @@
           "items": { "$ref": "#/$defs/nonEmptyString" },
           "description": "Lines rendered in the Reading This Report section (may be empty)."
         },
-        "contact": {
-          "type": "string",
-          "pattern": "^[^@\\s]+@[^@\\s]+$",
-          "description": "Optional contact email; rendered as a mailto: link."
-        }
+        "contact": { "$ref": "#/$defs/contact" }
       }
     },
-    "promotionRules": {
+    "reportConfig11": {
       "type": "object",
-      "required": ["known_issue_is_blocking", "unmatched_failure_requires_review", "blocking_conditions"],
+      "required": ["open_issue_columns", "notes"],
       "additionalProperties": false,
       "properties": {
-        "known_issue_is_blocking": {
-          "type": "boolean",
-          "description": "When true, failures matched to known issues block promotion."
+        "open_issue_columns": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "Key",
+              "Summary",
+              "Priority",
+              "Triage Assignment",
+              "Assignee",
+              "Open Days"
+            ]
+          },
+          "description": "Ordered columns shown in the Open Issue List table."
         },
-        "unmatched_failure_requires_review": {
-          "type": "boolean",
-          "description": "When true, failed cases without a mapped open issue require review and cannot be PROMOTABLE."
-        },
-        "blocking_conditions": {
+        "notes": {
           "type": "array",
           "items": { "$ref": "#/$defs/nonEmptyString" },
-          "description": "Human-readable blocking conditions; displayed under the promotion banner."
+          "description": "Lines rendered in the Reading This Report section (may be empty)."
+        },
+        "contact": { "$ref": "#/$defs/contact" }
+      }
+    },
+    "v10Root": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "report_type",
+        "sanitized",
+        "build",
+        "test_scope",
+        "test_results",
+        "open_issues",
+        "report_config",
+        "expected"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": { "const": "1.0", "description": "Input data contract version." },
+        "report_type": { "const": "dkms_staging_daily_test", "description": "Report type; determines the report title." },
+        "sanitized": { "type": "boolean", "description": "Whether the data has been sanitized." },
+        "sanitization_note": { "type": "string", "description": "Optional notice shown under the title bar; hidden when empty or omitted." },
+        "build": { "$ref": "#/$defs/build" },
+        "test_scope": { "$ref": "#/$defs/testScope" },
+        "test_results": {
+          "type": "object",
+          "required": ["per_product_family", "failed_cases"],
+          "additionalProperties": false,
+          "properties": {
+            "per_product_family": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/productFamilyResult" }
+            },
+            "failed_cases": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/failedCase" }
+            }
+          }
+        },
+        "open_issues": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/openIssue10" },
+          "$comment": "May be empty. open_issues[].key must be unique (enforced in build.py cross_check)."
+        },
+        "report_config": { "$ref": "#/$defs/reportConfig10" },
+        "expected": {
+          "type": "object",
+          "required": ["totals", "promotion_conclusion", "failure_issue_mapping"],
+          "additionalProperties": false,
+          "properties": {
+            "totals": {
+              "allOf": [{ "$ref": "#/$defs/totals" }],
+              "description": "Expected totals; build.py cross_check verifies they match the sums of per_product_family counts."
+            },
+            "promotion_conclusion": { "$ref": "#/$defs/promotionConclusion" },
+            "failure_issue_mapping": {
+              "type": "object",
+              "additionalProperties": { "$ref": "#/$defs/nonEmptyString" },
+              "description": "Map of failed case id to open issue key; displayed in the Failed Cases table."
+            }
+          }
         }
       }
     },
-    "expected": {
+    "v11Root": {
       "type": "object",
-      "required": ["totals", "promotion_conclusion", "failure_issue_mapping"],
+      "required": [
+        "schema_version",
+        "report_type",
+        "report_title",
+        "sanitized",
+        "build",
+        "test_scope",
+        "test_results",
+        "open_issues",
+        "report_config"
+      ],
       "additionalProperties": false,
       "properties": {
-        "totals": {
+        "schema_version": { "const": "1.1", "description": "Input data contract version." },
+        "report_type": { "const": "dkms_staging_daily_test", "description": "Report type." },
+        "report_title": {
+          "const": "Linux DKMS Staging Daily Test Report",
+          "description": "Report title shown in the top bar."
+        },
+        "sanitized": { "type": "boolean", "description": "Whether the data has been sanitized." },
+        "sanitization_note": { "type": "string", "description": "Optional notice shown under the title bar; hidden when empty or omitted." },
+        "build": { "$ref": "#/$defs/build" },
+        "test_scope": { "$ref": "#/$defs/testScope" },
+        "test_results": {
           "type": "object",
-          "required": ["executed", "passed", "failed"],
+          "required": ["totals", "promotion_conclusion", "per_product_family"],
           "additionalProperties": false,
           "properties": {
-            "executed": { "$ref": "#/$defs/count" },
-            "passed": { "$ref": "#/$defs/count" },
-            "failed": { "$ref": "#/$defs/count" }
-          },
-          "description": "Expected totals; build.py cross_check verifies they match the sums of per_product_family counts."
+            "totals": {
+              "allOf": [{ "$ref": "#/$defs/totals" }],
+              "description": "Expected totals; build.py cross_check verifies they match the sums of per_product_family counts."
+            },
+            "promotion_conclusion": { "$ref": "#/$defs/promotionConclusion" },
+            "per_product_family": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/productFamilyResult" }
+            }
+          }
         },
-        "promotion_conclusion": {
-          "type": "string",
-          "enum": ["PROMOTABLE", "CONDITIONAL", "BLOCKED"],
-          "description": "Banner text; also drives banner color."
+        "open_issues": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/openIssue11" },
+          "$comment": "May be empty. open_issues[].key must be unique (enforced in build.py cross_check)."
         },
-        "failure_issue_mapping": {
-          "type": "object",
-          "additionalProperties": { "$ref": "#/$defs/nonEmptyString" },
-          "description": "Map of failed case id to open issue key; displayed in the Failed Cases table."
-        }
+        "report_config": { "$ref": "#/$defs/reportConfig11" }
       }
     }
   }

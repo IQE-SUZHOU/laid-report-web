@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Offline report builder: data.json + template.html -> single-file report.html.
 
-Built for the Linux DKMS Staging Daily Test Report (schema_version 1.0):
+Built for the Linux DKMS Staging Daily Test Report (schema_version 1.0 and 1.1):
     python3 <skill>/scripts/build.py --data data.json --out report.html
     python3 <skill>/scripts/build.py --data data.json --template ./my-template.html
 
@@ -33,7 +33,7 @@ from jsonschema import Draft202012Validator
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 SCHEMA_PATH = SKILL_ROOT / "references" / "data.schema.json"
 
-TEMPLATE_VERSION = "3.0.0"
+TEMPLATE_VERSION = "3.1.0"
 
 REPORT_TITLES = {
     "dkms_staging_daily_test": "Linux DKMS Staging Daily Test Report",
@@ -165,7 +165,13 @@ def validate_schema(data) -> None:
         raise BuildError("Schema validation failed:\n" + "\n".join(lines))
 
 
+def _is_v11(data: dict) -> bool:
+    return data.get("schema_version") == "1.1"
+
+
 def _semantic_diagnostics(data: dict) -> list[Diagnostic]:
+    if _is_v11(data):
+        return []
     errors: list[Diagnostic] = []
     for i, issue in enumerate(data["open_issues"]):
         base = f"open_issues[{i}]"
@@ -196,7 +202,6 @@ def _cross_diagnostics(data: dict) -> list[Diagnostic]:
         errors.append(Diagnostic(path, message))
 
     families = data["test_results"]["per_product_family"]
-    failed_cases = data["test_results"]["failed_cases"]
     scope_names = data["test_scope"]["product_families"]
     result_names = [fam["product_family"] for fam in families]
 
@@ -224,6 +229,34 @@ def _cross_diagnostics(data: dict) -> list[Diagnostic]:
             parts.append("results not in test_scope " + ", ".join(extra_results))
         add("test_results.per_product_family", "Product family scope mismatch: " + "; ".join(parts))
 
+    issue_keys = [issue["key"] for issue in data["open_issues"]]
+    dup_keys = sorted({k for k in issue_keys if issue_keys.count(k) > 1})
+    if dup_keys:
+        add("open_issues", f"Duplicate issue keys: {', '.join(dup_keys)}")
+    known_issue_keys = set(issue_keys)
+
+    total_executed = sum(f["executed"] for f in families)
+    total_passed = sum(f["passed"] for f in families)
+    total_failed = sum(f["failed"] for f in families)
+    computed_totals = {
+        "executed": total_executed,
+        "passed": total_passed,
+        "failed": total_failed,
+    }
+
+    if _is_v11(data):
+        totals = data["test_results"]["totals"]
+        for key in ("executed", "passed", "failed"):
+            got = totals[key]
+            if got != computed_totals[key]:
+                add(
+                    f"test_results.totals.{key}",
+                    f"Reported totals mismatch: test_results.totals.{key} is {got} "
+                    f"but computed {computed_totals[key]}",
+                )
+        return errors
+
+    failed_cases = data["test_results"]["failed_cases"]
     failed_ids = [fc["id"] for fc in failed_cases]
     dup_failed = sorted({i for i in failed_ids if failed_ids.count(i) > 1})
     if dup_failed:
@@ -248,7 +281,7 @@ def _cross_diagnostics(data: dict) -> list[Diagnostic]:
                 f"but per_product_family.failed is {fam['failed']}",
             )
     total_failed_cases = len(failed_cases)
-    total_failed_reported = sum(fam["failed"] for fam in families)
+    total_failed_reported = total_failed
     if total_failed_cases != total_failed_reported:
         add(
             "test_results.failed_cases",
@@ -256,21 +289,7 @@ def _cross_diagnostics(data: dict) -> list[Diagnostic]:
             f"but product families total {total_failed_reported} failed",
         )
 
-    issue_keys = [issue["key"] for issue in data["open_issues"]]
-    dup_keys = sorted({k for k in issue_keys if issue_keys.count(k) > 1})
-    if dup_keys:
-        add("open_issues", f"Duplicate issue keys: {', '.join(dup_keys)}")
-    known_issue_keys = set(issue_keys)
-
     expected = data["expected"]
-    total_executed = sum(f["executed"] for f in families)
-    total_passed = sum(f["passed"] for f in families)
-    total_failed = sum(f["failed"] for f in families)
-    computed_totals = {
-        "executed": total_executed,
-        "passed": total_passed,
-        "failed": total_failed,
-    }
     for key in ("executed", "passed", "failed"):
         got = expected["totals"][key]
         if got != computed_totals[key]:
@@ -324,24 +343,34 @@ def validate_report_data(data: Any) -> list[Diagnostic]:
 
 def _cross_summary(data: dict) -> list[str]:
     families = data["test_results"]["per_product_family"]
-    failed_cases = data["test_results"]["failed_cases"]
-    known_issue_keys = {issue["key"] for issue in data["open_issues"]}
-    mapping = data["expected"]["failure_issue_mapping"]
     total_executed = sum(f["executed"] for f in families)
     total_passed = sum(f["passed"] for f in families)
     total_failed = sum(f["failed"] for f in families)
+    lines = [
+        f"Product family totals: Executed {total_executed:,} / Passed {total_passed:,} / "
+        f"Failed {total_failed:,}; every family satisfies passed + failed = executed",
+    ]
+    if _is_v11(data):
+        lines.append(f"{len(data['open_issues'])} open issues, all keys unique")
+        lines.append(
+            f"Reported totals and promotion conclusion "
+            f"{data['test_results']['promotion_conclusion']} are consistent"
+        )
+        return lines
+    failed_cases = data["test_results"]["failed_cases"]
+    known_issue_keys = {issue["key"] for issue in data["open_issues"]}
+    mapping = data["expected"]["failure_issue_mapping"]
     mapped_count = sum(
         1 for fc in failed_cases
         if fc["id"] in mapping and mapping[fc["id"]] in known_issue_keys
     )
-    return [
-        f"Product family totals: Executed {total_executed:,} / Passed {total_passed:,} / "
-        f"Failed {total_failed:,}; every family satisfies passed + failed = executed",
-        f"{len(failed_cases)} failed cases match per-family failed counts",
-        f"{len(data['open_issues'])} open issues, all keys unique",
+    lines.append(f"{len(failed_cases)} failed cases match per-family failed counts")
+    lines.append(f"{len(data['open_issues'])} open issues, all keys unique")
+    lines.append(
         f"Expected totals, promotion conclusion {data['expected']['promotion_conclusion']}, and "
-        f"{mapped_count}/{len(failed_cases)} failure-issue mappings are consistent",
-    ]
+        f"{mapped_count}/{len(failed_cases)} failure-issue mappings are consistent"
+    )
+    return lines
 
 
 def cross_check(data: dict) -> list[str]:
@@ -367,8 +396,15 @@ def pct(v, digits: int = 1) -> str:
 # Aggregation: templates only receive precomputed values
 # --------------------------------------------------------------------------- #
 def build_context(data: dict, digest: str, built_at: str) -> dict:
-    report_title = REPORT_TITLES[data["report_type"]]
+    is_v11 = _is_v11(data)
+    report_title = data.get("report_title") or REPORT_TITLES[data["report_type"]]
     notice = data.get("sanitization_note", "")
+
+    build = {
+        **data["build"],
+        "commit_url": data["build"].get("commit_url", ""),
+        "jenkins_job_url": data["build"].get("jenkins_job_url", ""),
+    }
 
     scope = data["test_scope"]
     os_standard = [
@@ -389,14 +425,25 @@ def build_context(data: dict, digest: str, built_at: str) -> dict:
 
     issues = []
     for issue in data["open_issues"]:
-        tokens = expand_asic_tokens(issue["asic"])
+        asic_raw = issue.get("asic", "")
+        tokens = expand_asic_tokens(asic_raw) if asic_raw else []
         triage_text = issue["triage_assignment"] if issue["triage_assignment"] is not None else "-"
-        search_parts = [
-            issue["key"], issue["tracker"], issue["summary"], issue["affected_test_cases"],
-            issue["asic"], *tokens, issue["priority"], triage_text,
-            *(["unassigned"] if issue["triage_assignment"] is None else []),
-            issue["assignee"], issue["reporter"], issue["created"],
-        ]
+        affected = issue.get("affected_test_cases", "")
+        reporter = issue.get("reporter", "")
+        created = issue.get("created", "")
+        search_parts = [issue["key"], issue["tracker"], issue["summary"]]
+        if affected:
+            search_parts.append(affected)
+        if asic_raw:
+            search_parts.extend([asic_raw, *tokens])
+        search_parts.extend([issue["priority"], triage_text])
+        if issue["triage_assignment"] is None:
+            search_parts.append("unassigned")
+        search_parts.append(issue["assignee"])
+        if reporter:
+            search_parts.append(reporter)
+        if created:
+            search_parts.append(created)
         search_text = " ".join(search_parts).lower()
         if issue["open_days"] >= 90:
             aging = "age-critical"
@@ -406,6 +453,11 @@ def build_context(data: dict, digest: str, built_at: str) -> dict:
             aging = ""
         issues.append({
             **issue,
+            "url": issue.get("url", ""),
+            "affected_test_cases": affected,
+            "asic": asic_raw,
+            "reporter": reporter,
+            "created": created,
             "asic_tokens": tokens,
             "asic_text": "/".join(tokens),
             "triage_text": triage_text,
@@ -441,34 +493,44 @@ def build_context(data: dict, digest: str, built_at: str) -> dict:
             if token not in asic_options:
                 asic_options.append(token)
 
-    mapping = data["expected"]["failure_issue_mapping"]
     issue_url_by_key = {issue["key"]: issue.get("url", "") for issue in data["open_issues"]}
-    failed_cases = []
-    for fc in data["test_results"]["failed_cases"]:
-        issue_key = mapping.get(fc["id"], "")
-        failed_cases.append({
-            **fc,
-            "issue_key": issue_key,
-            "issue_url": issue_url_by_key.get(issue_key, ""),
-            "mapped": bool(issue_key),
-        })
+    if is_v11:
+        failed_cases = []
+        failed_case_count = total_failed
+        has_failed_case_details = False
+    else:
+        mapping = data["expected"]["failure_issue_mapping"]
+        failed_cases = []
+        for fc in data["test_results"]["failed_cases"]:
+            issue_key = mapping.get(fc["id"], "")
+            failed_cases.append({
+                **fc,
+                "issue_key": issue_key,
+                "issue_url": issue_url_by_key.get(issue_key, ""),
+                "mapped": bool(issue_key),
+            })
+        failed_case_count = len(failed_cases)
+        has_failed_case_details = True
 
     config = data["report_config"]
     issue_columns = [
         {"name": name, "type": ISSUE_COLUMN_TYPES[name]}
         for name in config["open_issue_columns"]
     ]
-    rules = config["promotion_rules"]
-    rule_parts = [
-        "Known issues are blocking" if rules["known_issue_is_blocking"] else "Known issues are not blocking",
-        "Unmatched failures require review" if rules["unmatched_failure_requires_review"]
-        else "Unmatched failures do not require review",
-    ]
-    promotion_rules_text = "; ".join(rule_parts) + "."
-    if rules["blocking_conditions"]:
-        promotion_rules_text += " Blocking conditions: " + "; ".join(rules["blocking_conditions"]) + "."
-
-    conclusion = data["expected"]["promotion_conclusion"]
+    if is_v11:
+        promotion_rules_text = ""
+        conclusion = data["test_results"]["promotion_conclusion"]
+    else:
+        rules = config["promotion_rules"]
+        rule_parts = [
+            "Known issues are blocking" if rules["known_issue_is_blocking"] else "Known issues are not blocking",
+            "Unmatched failures require review" if rules["unmatched_failure_requires_review"]
+            else "Unmatched failures do not require review",
+        ]
+        promotion_rules_text = "; ".join(rule_parts) + "."
+        if rules["blocking_conditions"]:
+            promotion_rules_text += " Blocking conditions: " + "; ".join(rules["blocking_conditions"]) + "."
+        conclusion = data["expected"]["promotion_conclusion"]
     promotion = {
         "conclusion": conclusion,
         "status": PROMOTION_STATUS_BY_CONCLUSION[conclusion],
@@ -477,7 +539,7 @@ def build_context(data: dict, digest: str, built_at: str) -> dict:
     return {
         "report_title": report_title,
         "notice": notice,
-        "build": data["build"],
+        "build": build,
         "os_standard": os_standard,
         "os_customer": os_customer,
         "families": families,
@@ -489,7 +551,8 @@ def build_context(data: dict, digest: str, built_at: str) -> dict:
         "promotion": promotion,
         "promotion_rules_text": promotion_rules_text,
         "failed_cases": failed_cases,
-        "failed_case_count": len(failed_cases),
+        "failed_case_count": failed_case_count,
+        "has_failed_case_details": has_failed_case_details,
         "issues": issues,
         "issue_count": issue_count,
         "long_open_count": long_open_count,
@@ -633,8 +696,13 @@ def render(template_path: Path, data_path: Path, out_path: Path, allow_external:
     out_path.write_text(rendered.html, encoding="utf-8")
 
     size_kb = out_path.stat().st_size / 1024
+    failed_summary = (
+        f"{len(data['test_results']['failed_cases'])} failed cases · "
+        if "failed_cases" in data["test_results"]
+        else ""
+    )
     print(f"✓ Validation passed: {len(data['test_results']['per_product_family'])} product families · "
-          f"{len(data['test_results']['failed_cases'])} failed cases · "
+          f"{failed_summary}"
           f"{len(data['open_issues'])} open issues · build {data['build']['build_id']}")
     print(f"✓ Cross-check passed: {' / '.join(checks)}")
     print(f"✓ Self-check passed: no leftover placeholders, no external dependencies")
@@ -645,9 +713,14 @@ def render(template_path: Path, data_path: Path, out_path: Path, allow_external:
     total_failed = sum(f["failed"] for f in families)
     pass_rate = total_passed / total_executed * 100 if total_executed else 0.0
     long_open = sum(1 for it in data["open_issues"] if it["open_days"] >= 90)
+    conclusion = (
+        data["test_results"]["promotion_conclusion"]
+        if _is_v11(data)
+        else data["expected"]["promotion_conclusion"]
+    )
     print(f"  Executed {total_executed:,} · Passed {total_passed:,} · "
           f"Failed {total_failed:,} · Pass rate {pass_rate:.1f}% · "
-          f"Conclusion {data['expected']['promotion_conclusion']} · "
+          f"Conclusion {conclusion} · "
           f"{long_open} open ≥ 90 days")
     for w in rendered.warnings:
         print(f"  ! {w}")

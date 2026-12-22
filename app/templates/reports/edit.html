@@ -117,6 +117,8 @@
         <div id="editor-feedback" class="empty:hidden">{% if issues is defined and issues %}{% include "partials/editor_feedback.html" %}{% endif %}</div>
 
         <input type="hidden" name="report_type" value="{{ view.report_type }}">
+        <input type="hidden" name="schema_version" value="{{ view.schema_version }}">
+        {% if view.is_v11 %}<input type="hidden" name="report_title" value="{{ view.report_title }}">{% endif %}
         {% if view.has_sanitization_note %}<input type="hidden" name="present.sanitization_note" value="1">{% endif %}
         {% if view.has_customer_os %}<input type="hidden" name="present.customer_os" value="1">{% endif %}
 
@@ -210,7 +212,7 @@
               <span class="step-badge">3</span>
               <div>
                 <h2 class="text-[0.95rem] font-bold tracking-tight text-slate-900">Product Family Results</h2>
-                <p class="mt-0.5 text-xs text-slate-400">One row per product family. Passed + Failed must equal Executed, and the failed count must match the failed-case details.</p>
+                <p class="mt-0.5 text-xs text-slate-400">One row per product family. Passed + Failed must equal Executed{% if not view.is_v11 %}, and the failed count must match the failed-case details{% endif %}.</p>
               </div>
             </div>
             <button type="button" class="btn btn-outline btn-xs gap-1.5 !rounded-lg" data-add-row="family" data-target="rows-family" data-template="tpl-family">
@@ -234,6 +236,7 @@
           <p class="mt-3 text-xs text-base-content/50">Product family scope and expected totals are derived automatically on save/preview: {% for name in view.data.test_scope.product_families %}<span class="badge badge-ghost badge-xs mr-1">{{ name }}</span>{% endfor %}</p>
         </section>
 
+        {% if not view.is_v11 %}
         <section class="form-section">
           <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
             <div class="form-section-head !mb-0">
@@ -294,14 +297,15 @@
             {% endfor %}
           </div>
         </section>
+        {% endif %}
 
         <section class="form-section">
           <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
             <div class="form-section-head !mb-0">
-              <span class="step-badge">5</span>
+              <span class="step-badge">{% if view.is_v11 %}4{% else %}5{% endif %}</span>
               <div>
                 <h2 class="text-[0.95rem] font-bold tracking-tight text-slate-900">Open Issues</h2>
-                <p class="mt-0.5 text-xs text-slate-400">Issue keys must be unique. ASIC supports shorthand such as <span class="font-mono">Navi2x/3x/4x</span>. Leave Triage Assignment blank if unassigned.</p>
+                <p class="mt-0.5 text-xs text-slate-400">Issue keys must be unique.{% if not view.is_v11 %} ASIC supports shorthand such as <span class="font-mono">Navi2x/3x/4x</span>.{% endif %} Leave Triage Assignment blank if unassigned.</p>
               </div>
             </div>
             <button type="button" class="btn btn-outline btn-xs gap-1.5 !rounded-lg" data-add-row="issue" data-target="rows-issue" data-template="tpl-issue">
@@ -335,6 +339,7 @@
                   <label class="mb-1 block text-xs text-base-content/50">Summary</label>
                   <textarea name="issue.{{ idx }}.summary" rows="2" class="textarea textarea-bordered textarea-xs w-full text-xs leading-relaxed">{{ issue.summary }}</textarea>
                 </div>
+                {% if not view.is_v11 %}
                 <div>
                   <label class="mb-1 block text-xs text-base-content/50">Affected Test Cases</label>
                   <input name="issue.{{ idx }}.affected_test_cases" type="text" value="{{ issue.affected_test_cases }}" class="input input-bordered input-xs w-full">
@@ -343,6 +348,7 @@
                   <label class="mb-1 block text-xs text-base-content/50">ASIC</label>
                   <input name="issue.{{ idx }}.asic" type="text" value="{{ issue.asic }}" class="input input-bordered input-xs w-full" placeholder="Navi2x/3x/4x">
                 </div>
+                {% endif %}
                 <div>
                   <label class="mb-1 block text-xs text-base-content/50">Triage Assignment (optional)</label>
                   <input name="issue.{{ idx }}.triage_assignment" type="text" value="{{ issue.triage_assignment or '' }}" class="input input-bordered input-xs w-full" placeholder="Leave blank if unassigned">
@@ -351,6 +357,7 @@
                   <label class="mb-1 block text-xs text-base-content/50">Assignee</label>
                   <input name="issue.{{ idx }}.assignee" type="text" value="{{ issue.assignee }}" class="input input-bordered input-xs w-full">
                 </div>
+                {% if not view.is_v11 %}
                 <div>
                   <label class="mb-1 block text-xs text-base-content/50">Reporter</label>
                   <input name="issue.{{ idx }}.reporter" type="text" value="{{ issue.reporter }}" class="input input-bordered input-xs w-full">
@@ -359,6 +366,7 @@
                   <label class="mb-1 block text-xs text-base-content/50">Created</label>
                   <input name="issue.{{ idx }}.created" type="date" value="{{ issue.created }}" class="input input-bordered input-xs w-full">
                 </div>
+                {% endif %}
                 <div>
                   <label class="mb-1 block text-xs text-base-content/50">Open Days</label>
                   <input name="issue.{{ idx }}.open_days" type="number" min="0" step="any" value="{{ issue.open_days }}" class="input input-bordered input-xs w-full text-right tabular-nums">
@@ -375,10 +383,10 @@
 
         <section class="form-section">
           <div class="form-section-head">
-            <span class="step-badge">6</span>
+            <span class="step-badge">{% if view.is_v11 %}5{% else %}6{% endif %}</span>
             <div>
               <h2 class="text-[0.95rem] font-bold tracking-tight text-slate-900">Promotion Decision &amp; Report Configuration</h2>
-              <p class="mt-0.5 text-xs text-slate-400">The promotion conclusion is a manual decision. It is validated against the promotion rules, and saving is blocked if they conflict.</p>
+              <p class="mt-0.5 text-xs text-slate-400">The promotion conclusion is a manual decision.{% if not view.is_v11 %} It is validated against the promotion rules, and saving is blocked if they conflict.{% endif %}</p>
             </div>
           </div>
           <div class="grid gap-4 sm:grid-cols-2">
@@ -396,6 +404,7 @@
             </div>
           </div>
 
+          {% if not view.is_v11 %}
           <div class="mt-4">
             <div class="mb-1.5 text-sm font-medium">Promotion Rules</div>
             <div class="grid gap-2 sm:grid-cols-2">
@@ -420,6 +429,7 @@
             <label for="blocking_conditions" class="mb-1.5 block text-sm font-medium">Blocking Conditions (one per line, optional)</label>
             <textarea id="blocking_conditions" name="blocking_conditions" rows="2" class="textarea textarea-bordered w-full text-sm leading-relaxed">{{ view.blocking_conditions }}</textarea>
           </div>
+          {% endif %}
 
           <div class="mt-5">
             <div class="mb-2">
@@ -471,6 +481,7 @@
           </div>
         </template>
 
+        {% if not view.is_v11 %}
         <template id="tpl-failed_case">
           <div data-row-item class="rounded-lg border border-base-300 bg-base-200/30 p-3">
             <div class="mb-2 flex items-center justify-between gap-2">
@@ -513,6 +524,7 @@
             </div>
           </div>
         </template>
+        {% endif %}
 
         <template id="tpl-issue">
           <div data-row-item class="rounded-lg border border-base-300 bg-base-200/30 p-3">
@@ -540,6 +552,7 @@
                 <label class="mb-1 block text-xs text-base-content/50">Summary</label>
                 <textarea name="issue.__i__.summary" rows="2" class="textarea textarea-bordered textarea-xs w-full text-xs leading-relaxed"></textarea>
               </div>
+              {% if not view.is_v11 %}
               <div>
                 <label class="mb-1 block text-xs text-base-content/50">Affected Test Cases</label>
                 <input name="issue.__i__.affected_test_cases" type="text" value="" class="input input-bordered input-xs w-full">
@@ -548,6 +561,7 @@
                 <label class="mb-1 block text-xs text-base-content/50">ASIC</label>
                 <input name="issue.__i__.asic" type="text" value="" class="input input-bordered input-xs w-full" placeholder="Navi2x/3x/4x">
               </div>
+              {% endif %}
               <div>
                 <label class="mb-1 block text-xs text-base-content/50">Triage Assignment (optional)</label>
                 <input name="issue.__i__.triage_assignment" type="text" value="" class="input input-bordered input-xs w-full" placeholder="Leave blank if unassigned">
@@ -556,6 +570,7 @@
                 <label class="mb-1 block text-xs text-base-content/50">Assignee</label>
                 <input name="issue.__i__.assignee" type="text" value="" class="input input-bordered input-xs w-full">
               </div>
+              {% if not view.is_v11 %}
               <div>
                 <label class="mb-1 block text-xs text-base-content/50">Reporter</label>
                 <input name="issue.__i__.reporter" type="text" value="" class="input input-bordered input-xs w-full">
@@ -564,6 +579,7 @@
                 <label class="mb-1 block text-xs text-base-content/50">Created</label>
                 <input name="issue.__i__.created" type="date" value="" class="input input-bordered input-xs w-full">
               </div>
+              {% endif %}
               <div>
                 <label class="mb-1 block text-xs text-base-content/50">Open Days</label>
                 <input name="issue.__i__.open_days" type="number" min="0" step="any" value="" placeholder="0" class="input input-bordered input-xs w-full text-right tabular-nums">

@@ -16,7 +16,8 @@ from app.services import report_engine
 from app.services.mail import MailSendError
 
 ROOT = Path(__file__).resolve().parents[1]
-EXAMPLE_PATH = ROOT / "skills" / "offline-report-html" / "assets" / "data.1.example.json"
+EXAMPLE_PATH = ROOT / "skills" / "offline-report-html" / "assets" / "data.1.0.example.json"
+EXAMPLE_V11_PATH = ROOT / "skills" / "offline-report-html" / "assets" / "data.1.example.json"
 FIXED_BUILT_AT = datetime(2026, 1, 2, 3, 4, 5)
 
 
@@ -43,9 +44,24 @@ def sample_html(sample_data: dict) -> str:
     return report_engine.render(sample_data, built_at=FIXED_BUILT_AT).html
 
 
+@pytest.fixture(scope="session")
+def sample_data_v11() -> dict:
+    return json.loads(EXAMPLE_V11_PATH.read_text(encoding="utf-8"))
+
+
+@pytest.fixture(scope="session")
+def sample_html_v11(sample_data_v11: dict) -> str:
+    return report_engine.render(sample_data_v11, built_at=FIXED_BUILT_AT).html
+
+
 @pytest.fixture
 def data_copy(sample_data: dict) -> dict:
     return copy.deepcopy(sample_data)
+
+
+@pytest.fixture
+def data_copy_v11(sample_data_v11: dict) -> dict:
+    return copy.deepcopy(sample_data_v11)
 
 
 @pytest.fixture

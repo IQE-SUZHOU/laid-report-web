@@ -8,7 +8,7 @@ Report Hub (package name `reportweb`) is a server-rendered web application for t
 
 - **Report library** — browse and search reports, filter by Jenkins instance, pipeline, report type, and conclusion; dashboard with activity overview and score trends.
 - **Versioned ingestion API** — `POST /api/v1/reports` accepts report JSON plus pre-rendered HTML. Each upload for the same build identity appends a new immutable version; older versions keep their original JSON and HTML.
-- **Validation** — submitted `data` is validated against the `offline-report-html` v1.0 JSON schema plus semantic and cross-check rules; submitted `html` must be a complete, self-contained document (no external scripts, stylesheets, imports, or resource loads).
+- **Validation** — submitted `data` is validated against the `offline-report-html` JSON schema (schema_version 1.0 and 1.1) plus semantic and cross-check rules; submitted `html` must be a complete, self-contained document (no external scripts, stylesheets, imports, or resource loads).
 - **In-app editing** — edit report JSON in a form editor and re-render HTML with the built-in renderer.
 - **Email delivery** — configure SMTP servers, senders, and recipients in the UI; send a report version as an HTML email with delivery tracking.
 - **Authentication** — optional LDAP login for management pages with signed session cookies; the upload API uses its own Bearer token.
@@ -100,7 +100,8 @@ uv run python skills/offline-report-html/scripts/build.py \
 
 - Schema reference: `skills/offline-report-html/references/data.schema.json`
 - Field documentation: `skills/offline-report-html/references/data-schema.md`
-- Sample data: `skills/offline-report-html/assets/data.1.example.json`
+- Sample data (schema 1.1): `skills/offline-report-html/assets/data.1.example.json`
+- Sample data (legacy schema 1.0): `skills/offline-report-html/assets/data.1.0.example.json`
 
 ## Testing
 

@@ -1,4 +1,4 @@
-<!-- build: template v3.0.0 | data sha256:e2bc170b41 | 2026-12-16 14:53 -->
+<!-- build: template v3.1.0 | data sha256:cc17f34ce1 | 2026-12-22 13:34 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,7 +7,7 @@
 <!-- Offline proof: block all network requests; styles and scripts must be inline. Removing this line still works, but "offline" would no longer be verifiable. -->
 <meta http-equiv="Content-Security-Policy"
       content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<meta name="generator" content="report-template v3.0.0">
+<meta name="generator" content="report-template v3.1.0">
 <title>Linux DKMS Staging Daily Test Report · 2026-01-15</title>
 <style>
 :root{
@@ -157,7 +157,7 @@ td.age-critical{color:var(--fail);font-weight:700}
   </header>
 
   <div class="content">
-    <p class="notice">Build data, issue keys, names, summaries, test cases, customer OS, links, and dates are placeholders. Failed-case details and their issue mapping are synthetic.</p>
+    <p class="notice">Build data, issue keys, names, summaries, customer OS, links, and dates are placeholders.</p>
 
     <!-- Build Summary: every value comes from build-time aggregation; the template hardcodes no numbers -->
     <section>
@@ -200,154 +200,8 @@ td.age-critical{color:var(--fail);font-weight:700}
     <section>
       <h2 class="sec-title">Promotion Conclusion</h2>
       <div class="banner banner-promotable">PROMOTABLE</div>
-      <p class="caption">Known issues are not blocking; Unmatched failures require review. Blocking conditions: failure related to KCL/Autoconf; new failure not matched to an open issue.</p>
     </section>
 
-    <section>
-      <div class="sec-head-row">
-        <h2 class="sec-title">Failed Cases</h2>
-        <span class="sec-meta">12 failed cases</span>
-      </div>
-      <div class="table-wrap">
-        <table id="failed-table" class="data-table issues">
-          <thead>
-            <tr>
-              <th data-type="text"><button type="button" class="sort-btn">ID<span class="arrow"></span></button></th>
-              <th data-type="text"><button type="button" class="sort-btn">Test Case<span class="arrow"></span></button></th>
-              <th data-type="text"><button type="button" class="sort-btn">Product Family<span class="arrow"></span></button></th>
-              <th data-type="text"><button type="button" class="sort-btn">ASIC<span class="arrow"></span></button></th>
-              <th data-type="text"><button type="button" class="sort-btn">OS<span class="arrow"></span></button></th>
-              <th data-type="text"><button type="button" class="sort-btn">Error Summary<span class="arrow"></span></button></th>
-              <th data-type="text"><button type="button" class="sort-btn">Mapped Issue<span class="arrow"></span></button></th>
-              <th data-type="text"><button type="button" class="sort-btn">Log<span class="arrow"></span></button></th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr data-idx="0">
-              <td data-v="F01">F01</td>
-              <td data-v="test-case-02">test-case-02</td>
-              <td data-v="Navi1x">Navi1x</td>
-              <td data-v="ASIC-B">ASIC-B</td>
-              <td data-v="ubuntu24.04-ga">ubuntu24.04-ga</td>
-              <td data-v="Firmware load failure during GPU reload" class="wrap summary-cell">Firmware load failure during GPU reload</td>
-              <td data-v="JIRA-1002" class="key-cell"><a href="https://example.com/browse/JIRA-1002" target="_blank" rel="noopener">JIRA-1002</a></td>
-              <td data-v="https://example.com/logs/F01.log"><a href="https://example.com/logs/F01.log" target="_blank" rel="noopener">Log</a></td>
-            </tr>
-            <tr data-idx="1">
-              <td data-v="F02">F02</td>
-              <td data-v="test-case-01">test-case-01</td>
-              <td data-v="Navi2x">Navi2x</td>
-              <td data-v="ASIC-A">ASIC-A</td>
-              <td data-v="rhel9.8">rhel9.8</td>
-              <td data-v="Data check failed after a reported successful read" class="wrap summary-cell">Data check failed after a reported successful read</td>
-              <td data-v="JIRA-1001" class="key-cell"><a href="https://example.com/browse/JIRA-1001" target="_blank" rel="noopener">JIRA-1001</a></td>
-              <td data-v="https://example.com/logs/F02.log"><a href="https://example.com/logs/F02.log" target="_blank" rel="noopener">Log</a></td>
-            </tr>
-            <tr data-idx="2">
-              <td data-v="F03">F03</td>
-              <td data-v="test-case-04">test-case-04</td>
-              <td data-v="Navi3x">Navi3x</td>
-              <td data-v="ASIC-D">ASIC-D</td>
-              <td data-v="ubuntu24.04-ga">ubuntu24.04-ga</td>
-              <td data-v="Sync subcase failed" class="wrap summary-cell">Sync subcase failed</td>
-              <td data-v="JIRA-1005" class="key-cell"><a href="https://example.com/browse/JIRA-1005" target="_blank" rel="noopener">JIRA-1005</a></td>
-              <td data-v="https://example.com/logs/F03.log"><a href="https://example.com/logs/F03.log" target="_blank" rel="noopener">Log</a></td>
-            </tr>
-            <tr data-idx="3">
-              <td data-v="F04">F04</td>
-              <td data-v="test-case-05">test-case-05</td>
-              <td data-v="Navi4x">Navi4x</td>
-              <td data-v="ASIC-E">ASIC-E</td>
-              <td data-v="ubuntu24.04-ga">ubuntu24.04-ga</td>
-              <td data-v="Profiler subcase failed" class="wrap summary-cell">Profiler subcase failed</td>
-              <td data-v="JIRA-1006" class="key-cell"><a href="https://example.com/browse/JIRA-1006" target="_blank" rel="noopener">JIRA-1006</a></td>
-              <td data-v="https://example.com/logs/F04.log"><a href="https://example.com/logs/F04.log" target="_blank" rel="noopener">Log</a></td>
-            </tr>
-            <tr data-idx="4">
-              <td data-v="F05">F05</td>
-              <td data-v="test-case-07">test-case-07</td>
-              <td data-v="MI100">MI100</td>
-              <td data-v="ASIC-F">ASIC-F</td>
-              <td data-v="ubuntu22.04-ga">ubuntu22.04-ga</td>
-              <td data-v="Debugger test exited without stopping on signal" class="wrap summary-cell">Debugger test exited without stopping on signal</td>
-              <td data-v="JIRA-1010" class="key-cell"><a href="https://example.com/browse/JIRA-1010" target="_blank" rel="noopener">JIRA-1010</a></td>
-              <td data-v="https://example.com/logs/F05.log"><a href="https://example.com/logs/F05.log" target="_blank" rel="noopener">Log</a></td>
-            </tr>
-            <tr data-idx="5">
-              <td data-v="F06">F06</td>
-              <td data-v="test-case-08">test-case-08</td>
-              <td data-v="MI100">MI100</td>
-              <td data-v="ASIC-F">ASIC-F</td>
-              <td data-v="ubuntu22.04-ga">ubuntu22.04-ga</td>
-              <td data-v="Framework unit tests failed" class="wrap summary-cell">Framework unit tests failed</td>
-              <td data-v="BUG 2001" class="key-cell"><a href="https://example.com/workitems/2001" target="_blank" rel="noopener">BUG 2001</a></td>
-              <td data-v="https://example.com/logs/F06.log"><a href="https://example.com/logs/F06.log" target="_blank" rel="noopener">Log</a></td>
-            </tr>
-            <tr data-idx="6">
-              <td data-v="F07">F07</td>
-              <td data-v="test-case-09">test-case-09</td>
-              <td data-v="MI100">MI100</td>
-              <td data-v="ASIC-F">ASIC-F</td>
-              <td data-v="ubuntu22.04-ga">ubuntu22.04-ga</td>
-              <td data-v="Memory access fault in benchmark" class="wrap summary-cell">Memory access fault in benchmark</td>
-              <td data-v="BUG 2002" class="key-cell"><a href="https://example.com/workitems/2002" target="_blank" rel="noopener">BUG 2002</a></td>
-              <td data-v="https://example.com/logs/F07.log"><a href="https://example.com/logs/F07.log" target="_blank" rel="noopener">Log</a></td>
-            </tr>
-            <tr data-idx="7">
-              <td data-v="F08">F08</td>
-              <td data-v="test-case-10">test-case-10</td>
-              <td data-v="MI100">MI100</td>
-              <td data-v="ASIC-F">ASIC-F</td>
-              <td data-v="ubuntu22.04-ga">ubuntu22.04-ga</td>
-              <td data-v="Test setup failed due to missing dependency" class="wrap summary-cell">Test setup failed due to missing dependency</td>
-              <td data-v="BUG 2003" class="key-cell"><a href="https://example.com/workitems/2003" target="_blank" rel="noopener">BUG 2003</a></td>
-              <td data-v="https://example.com/logs/F08.log"><a href="https://example.com/logs/F08.log" target="_blank" rel="noopener">Log</a></td>
-            </tr>
-            <tr data-idx="8">
-              <td data-v="F09">F09</td>
-              <td data-v="test-case-07">test-case-07</td>
-              <td data-v="MI200">MI200</td>
-              <td data-v="ASIC-H">ASIC-H</td>
-              <td data-v="ubuntu22.04-ga">ubuntu22.04-ga</td>
-              <td data-v="Debugger subtest failed (subtest 1)" class="wrap summary-cell">Debugger subtest failed (subtest 1)</td>
-              <td data-v="JIRA-1012" class="key-cell"><a href="https://example.com/browse/JIRA-1012" target="_blank" rel="noopener">JIRA-1012</a></td>
-              <td data-v="https://example.com/logs/F09.log"><a href="https://example.com/logs/F09.log" target="_blank" rel="noopener">Log</a></td>
-            </tr>
-            <tr data-idx="9">
-              <td data-v="F10">F10</td>
-              <td data-v="test-case-07">test-case-07</td>
-              <td data-v="MI200">MI200</td>
-              <td data-v="ASIC-H">ASIC-H</td>
-              <td data-v="rhel9.6">rhel9.6</td>
-              <td data-v="Debugger subtest failed (subtest 2)" class="wrap summary-cell">Debugger subtest failed (subtest 2)</td>
-              <td data-v="JIRA-1012" class="key-cell"><a href="https://example.com/browse/JIRA-1012" target="_blank" rel="noopener">JIRA-1012</a></td>
-              <td data-v="https://example.com/logs/F10.log"><a href="https://example.com/logs/F10.log" target="_blank" rel="noopener">Log</a></td>
-            </tr>
-            <tr data-idx="10">
-              <td data-v="F11">F11</td>
-              <td data-v="test-case-07">test-case-07</td>
-              <td data-v="MI200">MI200</td>
-              <td data-v="ASIC-H">ASIC-H</td>
-              <td data-v="sles16.0">sles16.0</td>
-              <td data-v="Debugger subtest failed (subtest 3)" class="wrap summary-cell">Debugger subtest failed (subtest 3)</td>
-              <td data-v="JIRA-1012" class="key-cell"><a href="https://example.com/browse/JIRA-1012" target="_blank" rel="noopener">JIRA-1012</a></td>
-              <td data-v="https://example.com/logs/F11.log"><a href="https://example.com/logs/F11.log" target="_blank" rel="noopener">Log</a></td>
-            </tr>
-            <tr data-idx="11">
-              <td data-v="F12">F12</td>
-              <td data-v="test-case-11">test-case-11</td>
-              <td data-v="MI3xx">MI3xx</td>
-              <td data-v="ASIC-G">ASIC-G</td>
-              <td data-v="ubuntu24.04-ga">ubuntu24.04-ga</td>
-              <td data-v="Error injection triggered on both ends of the link" class="wrap summary-cell">Error injection triggered on both ends of the link</td>
-              <td data-v="JIRA-1011" class="key-cell"><a href="https://example.com/browse/JIRA-1011" target="_blank" rel="noopener">JIRA-1011</a></td>
-              <td data-v="https://example.com/logs/F12.log"><a href="https://example.com/logs/F12.log" target="_blank" rel="noopener">Log</a></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="caption">Each failed case is linked to the open issue defined in the failure-issue mapping. Click a column header to sort.</p>
-    </section>
 
     <section>
       <h2 class="sec-title">Per-Product Family Results</h2>
@@ -440,13 +294,10 @@ td.age-critical{color:var(--fail);font-weight:700}
       </div>
 
       <div class="toolbar no-print">
-        <input type="search" id="q" placeholder="Search key, summary, ASIC, assignee…" aria-label="Search issues">
+        <input type="search" id="q" placeholder="Search key, summary, assignee…" aria-label="Search issues">
         <select id="priority" aria-label="Filter by priority">
           <option value="">All priorities</option>
 <option value="P2">P2</option><option value="P3">P3</option>        </select>
-        <select id="asic" aria-label="Filter by ASIC">
-          <option value="">All ASICs</option>
-<option value="Navi2x">Navi2x</option><option value="Navi3x">Navi3x</option><option value="Navi4x">Navi4x</option><option value="Navi1x">Navi1x</option><option value="Navi3x passthrough">Navi3x passthrough</option><option value="MI100">MI100</option><option value="MI3xx">MI3xx</option><option value="MI200">MI200</option>        </select>
         <button type="button" class="btn btn-link" id="reset" hidden>Reset</button>
         <span class="count" id="count">Showing 15 / 15</span>
         <button type="button" class="btn" id="print">Print / Export PDF</button>
@@ -458,194 +309,146 @@ td.age-critical{color:var(--fail);font-weight:700}
             <tr>
               <th data-type="text"><button type="button" class="sort-btn">Key<span class="arrow"></span></button></th>
               <th data-type="text"><button type="button" class="sort-btn">Summary<span class="arrow"></span></button></th>
-              <th data-type="text"><button type="button" class="sort-btn">Affected Test Cases<span class="arrow"></span></button></th>
-              <th data-type="text"><button type="button" class="sort-btn">ASIC<span class="arrow"></span></button></th>
               <th data-type="text"><button type="button" class="sort-btn">Priority<span class="arrow"></span></button></th>
               <th data-type="text"><button type="button" class="sort-btn">Triage Assignment<span class="arrow"></span></button></th>
               <th data-type="text"><button type="button" class="sort-btn">Assignee<span class="arrow"></span></button></th>
-              <th data-type="text"><button type="button" class="sort-btn">Reporter<span class="arrow"></span></button></th>
               <th data-type="num"><button type="button" class="sort-btn">Open Days<span class="arrow"></span></button></th>
             </tr>
           </thead>
           <tbody>
-            <tr data-idx="0" data-priority="P2" data-asic="Navi2x|Navi3x|Navi4x"
-                data-search="jira-1001 jira [asic-a][feature-x] test reports success but returns incorrect data test-case-01 navi2x/3x/4x navi2x navi3x navi4x p2 kernel engineer a engineer b 2025-10-15">
+            <tr data-idx="0" data-priority="P2" data-asic=""
+                data-search="jira-1001 jira [asic-a][feature-x] test reports success but returns incorrect data p2 kernel engineer a">
               <td data-v="JIRA-1001" class="key-cell"><a href="https://example.com/browse/JIRA-1001" target="_blank" rel="noopener">JIRA-1001</a></td>
               <td data-v="[ASIC-A][Feature-X] Test reports success but returns incorrect data" class="wrap summary-cell">[ASIC-A][Feature-X] Test reports success but returns incorrect data</td>
-              <td data-v="test-case-01">test-case-01</td>
-              <td data-v="Navi2x/Navi3x/Navi4x">Navi2x/Navi3x/Navi4x</td>
               <td data-v="P2">P2</td>
               <td data-v="Kernel" class="wrap">Kernel</td>
               <td data-v="Engineer A">Engineer A</td>
-              <td data-v="Engineer B">Engineer B</td>
               <td data-v="92" class="num age-critical">92</td>
             </tr>
-            <tr data-idx="1" data-priority="P3" data-asic="Navi1x"
-                data-search="jira-1002 jira [asic-b] gpu reload fails because firmware does not load test-case-02 navi1x navi1x p3 firmware engineer c engineer d 2025-12-31">
+            <tr data-idx="1" data-priority="P3" data-asic=""
+                data-search="jira-1002 jira [asic-b] gpu reload fails because firmware does not load p3 firmware engineer c">
               <td data-v="JIRA-1002" class="key-cell"><a href="https://example.com/browse/JIRA-1002" target="_blank" rel="noopener">JIRA-1002</a></td>
               <td data-v="[ASIC-B] GPU reload fails because firmware does not load" class="wrap summary-cell">[ASIC-B] GPU reload fails because firmware does not load</td>
-              <td data-v="test-case-02">test-case-02</td>
-              <td data-v="Navi1x">Navi1x</td>
               <td data-v="P3">P3</td>
               <td data-v="Firmware" class="wrap">Firmware</td>
               <td data-v="Engineer C">Engineer C</td>
-              <td data-v="Engineer D">Engineer D</td>
               <td data-v="15" class="num ">15</td>
             </tr>
-            <tr data-idx="2" data-priority="P2" data-asic="Navi3x passthrough"
-                data-search="jira-1003 jira [asic-c passthrough] timestamp subtest fails on runtime test test-case-03 navi3x passthrough navi3x passthrough p2 runtime engineer e engineer b 2026-01-13">
+            <tr data-idx="2" data-priority="P2" data-asic=""
+                data-search="jira-1003 jira [asic-c passthrough] timestamp subtest fails on runtime test p2 runtime engineer e">
               <td data-v="JIRA-1003" class="key-cell"><a href="https://example.com/browse/JIRA-1003" target="_blank" rel="noopener">JIRA-1003</a></td>
               <td data-v="[ASIC-C passthrough] Timestamp subtest fails on runtime test" class="wrap summary-cell">[ASIC-C passthrough] Timestamp subtest fails on runtime test</td>
-              <td data-v="test-case-03">test-case-03</td>
-              <td data-v="Navi3x passthrough">Navi3x passthrough</td>
               <td data-v="P2">P2</td>
               <td data-v="Runtime" class="wrap">Runtime</td>
               <td data-v="Engineer E">Engineer E</td>
-              <td data-v="Engineer B">Engineer B</td>
               <td data-v="2" class="num ">2</td>
             </tr>
-            <tr data-idx="3" data-priority="P2" data-asic="Navi3x passthrough"
-                data-search="jira-1004 jira regression: shutdown call raises floating-point exception test-case-03 navi3x passthrough navi3x passthrough p2 runtime engineer e engineer f 2026-01-02">
+            <tr data-idx="3" data-priority="P2" data-asic=""
+                data-search="jira-1004 jira regression: shutdown call raises floating-point exception p2 runtime engineer e">
               <td data-v="JIRA-1004" class="key-cell"><a href="https://example.com/browse/JIRA-1004" target="_blank" rel="noopener">JIRA-1004</a></td>
               <td data-v="Regression: shutdown call raises floating-point exception" class="wrap summary-cell">Regression: shutdown call raises floating-point exception</td>
-              <td data-v="test-case-03">test-case-03</td>
-              <td data-v="Navi3x passthrough">Navi3x passthrough</td>
               <td data-v="P2">P2</td>
               <td data-v="Runtime" class="wrap">Runtime</td>
               <td data-v="Engineer E">Engineer E</td>
-              <td data-v="Engineer F">Engineer F</td>
               <td data-v="13" class="num ">13</td>
             </tr>
-            <tr data-idx="4" data-priority="P2" data-asic="Navi3x"
-                data-search="jira-1005 jira [asic-d][library-x] sync subcase fails test-case-04 navi3x navi3x p2 library engineer g engineer h 2026-01-08">
+            <tr data-idx="4" data-priority="P2" data-asic=""
+                data-search="jira-1005 jira [asic-d][library-x] sync subcase fails p2 library engineer g">
               <td data-v="JIRA-1005" class="key-cell"><a href="https://example.com/browse/JIRA-1005" target="_blank" rel="noopener">JIRA-1005</a></td>
               <td data-v="[ASIC-D][Library-X] Sync subcase fails" class="wrap summary-cell">[ASIC-D][Library-X] Sync subcase fails</td>
-              <td data-v="test-case-04">test-case-04</td>
-              <td data-v="Navi3x">Navi3x</td>
               <td data-v="P2">P2</td>
               <td data-v="Library" class="wrap">Library</td>
               <td data-v="Engineer G">Engineer G</td>
-              <td data-v="Engineer H">Engineer H</td>
               <td data-v="7" class="num ">7</td>
             </tr>
-            <tr data-idx="5" data-priority="P2" data-asic="Navi3x|Navi4x"
-                data-search="jira-1006 jira [asic-e] profiler fails on some subcases test-case-05 navi3x/4x navi3x navi4x p2 tools - profiler engineer i engineer h 2025-10-16">
+            <tr data-idx="5" data-priority="P2" data-asic=""
+                data-search="jira-1006 jira [asic-e] profiler fails on some subcases p2 tools - profiler engineer i">
               <td data-v="JIRA-1006" class="key-cell"><a href="https://example.com/browse/JIRA-1006" target="_blank" rel="noopener">JIRA-1006</a></td>
               <td data-v="[ASIC-E] Profiler fails on some subcases" class="wrap summary-cell">[ASIC-E] Profiler fails on some subcases</td>
-              <td data-v="test-case-05">test-case-05</td>
-              <td data-v="Navi3x/Navi4x">Navi3x/Navi4x</td>
               <td data-v="P2">P2</td>
               <td data-v="Tools - Profiler" class="wrap">Tools - Profiler</td>
               <td data-v="Engineer I">Engineer I</td>
-              <td data-v="Engineer H">Engineer H</td>
               <td data-v="91" class="num age-critical">91</td>
             </tr>
-            <tr data-idx="6" data-priority="P2" data-asic="Navi3x"
-                data-search="jira-1007 jira [asic-d] cooperative kernel launch test hangs until timeout test-case-06 navi3x navi3x p2 kernel engineer j engineer h 2025-10-14">
+            <tr data-idx="6" data-priority="P2" data-asic=""
+                data-search="jira-1007 jira [asic-d] cooperative kernel launch test hangs until timeout p2 kernel engineer j">
               <td data-v="JIRA-1007" class="key-cell"><a href="https://example.com/browse/JIRA-1007" target="_blank" rel="noopener">JIRA-1007</a></td>
               <td data-v="[ASIC-D] Cooperative kernel launch test hangs until timeout" class="wrap summary-cell">[ASIC-D] Cooperative kernel launch test hangs until timeout</td>
-              <td data-v="test-case-06">test-case-06</td>
-              <td data-v="Navi3x">Navi3x</td>
               <td data-v="P2">P2</td>
               <td data-v="Kernel" class="wrap">Kernel</td>
               <td data-v="Engineer J">Engineer J</td>
-              <td data-v="Engineer H">Engineer H</td>
               <td data-v="93" class="num age-critical">93</td>
             </tr>
-            <tr data-idx="7" data-priority="P2" data-asic="Navi3x|Navi4x"
-                data-search="jira-1008 jira debugger watchpoint is not triggered test-case-07 navi3x/4x navi3x navi4x p2 - unassigned engineer k engineer k 2025-05-01">
+            <tr data-idx="7" data-priority="P2" data-asic=""
+                data-search="jira-1008 jira debugger watchpoint is not triggered p2 - unassigned engineer k">
               <td data-v="JIRA-1008" class="key-cell"><a href="https://example.com/browse/JIRA-1008" target="_blank" rel="noopener">JIRA-1008</a></td>
               <td data-v="Debugger watchpoint is not triggered" class="wrap summary-cell">Debugger watchpoint is not triggered</td>
-              <td data-v="test-case-07">test-case-07</td>
-              <td data-v="Navi3x/Navi4x">Navi3x/Navi4x</td>
               <td data-v="P2">P2</td>
               <td data-v="-" class="wrap">-</td>
               <td data-v="Engineer K">Engineer K</td>
-              <td data-v="Engineer K">Engineer K</td>
               <td data-v="259" class="num age-critical">259</td>
             </tr>
-            <tr data-idx="8" data-priority="P2" data-asic="Navi3x"
-                data-search="jira-1009 jira fp16 reduction wrong-code regression test-case-04 navi3x navi3x p2 compiler engineer l engineer m 2025-12-10">
+            <tr data-idx="8" data-priority="P2" data-asic=""
+                data-search="jira-1009 jira fp16 reduction wrong-code regression p2 compiler engineer l">
               <td data-v="JIRA-1009" class="key-cell"><a href="https://example.com/browse/JIRA-1009" target="_blank" rel="noopener">JIRA-1009</a></td>
               <td data-v="FP16 reduction wrong-code regression" class="wrap summary-cell">FP16 reduction wrong-code regression</td>
-              <td data-v="test-case-04">test-case-04</td>
-              <td data-v="Navi3x">Navi3x</td>
               <td data-v="P2">P2</td>
               <td data-v="Compiler" class="wrap">Compiler</td>
               <td data-v="Engineer L">Engineer L</td>
-              <td data-v="Engineer M">Engineer M</td>
               <td data-v="36" class="num age-warn">36</td>
             </tr>
-            <tr data-idx="9" data-priority="P2" data-asic="MI100"
-                data-search="jira-1010 jira debugger test exits normally instead of stopping on signal test-case-07 mi100 mi100 p2 tools - debugger engineer n engineer n 2025-10-02">
+            <tr data-idx="9" data-priority="P2" data-asic=""
+                data-search="jira-1010 jira debugger test exits normally instead of stopping on signal p2 tools - debugger engineer n">
               <td data-v="JIRA-1010" class="key-cell"><a href="https://example.com/browse/JIRA-1010" target="_blank" rel="noopener">JIRA-1010</a></td>
               <td data-v="Debugger test exits normally instead of stopping on signal" class="wrap summary-cell">Debugger test exits normally instead of stopping on signal</td>
-              <td data-v="test-case-07">test-case-07</td>
-              <td data-v="MI100">MI100</td>
               <td data-v="P2">P2</td>
               <td data-v="Tools - Debugger" class="wrap">Tools - Debugger</td>
-              <td data-v="Engineer N">Engineer N</td>
               <td data-v="Engineer N">Engineer N</td>
               <td data-v="105" class="num age-critical">105</td>
             </tr>
-            <tr data-idx="10" data-priority="P2" data-asic="MI100"
-                data-search="bug 2001 azure_devops [asic-f] framework unit tests fail on new image test-case-08 mi100 mi100 p2 rocm engineer o engineer p 2026-01-06">
+            <tr data-idx="10" data-priority="P2" data-asic=""
+                data-search="bug 2001 azure_devops [asic-f] framework unit tests fail on new image p2 rocm engineer o">
               <td data-v="BUG 2001" class="key-cell"><a href="https://example.com/workitems/2001" target="_blank" rel="noopener">BUG 2001</a></td>
               <td data-v="[ASIC-F] Framework unit tests fail on new image" class="wrap summary-cell">[ASIC-F] Framework unit tests fail on new image</td>
-              <td data-v="test-case-08">test-case-08</td>
-              <td data-v="MI100">MI100</td>
               <td data-v="P2">P2</td>
               <td data-v="ROCm" class="wrap">ROCm</td>
               <td data-v="Engineer O">Engineer O</td>
-              <td data-v="Engineer P">Engineer P</td>
               <td data-v="9" class="num ">9</td>
             </tr>
-            <tr data-idx="11" data-priority="P2" data-asic="MI100"
-                data-search="bug 2002 azure_devops [asic-f] benchmark memory access fault test-case-09 mi100 mi100 p2 script issue engineer o engineer p 2026-01-06">
+            <tr data-idx="11" data-priority="P2" data-asic=""
+                data-search="bug 2002 azure_devops [asic-f] benchmark memory access fault p2 script issue engineer o">
               <td data-v="BUG 2002" class="key-cell"><a href="https://example.com/workitems/2002" target="_blank" rel="noopener">BUG 2002</a></td>
               <td data-v="[ASIC-F] Benchmark memory access fault" class="wrap summary-cell">[ASIC-F] Benchmark memory access fault</td>
-              <td data-v="test-case-09">test-case-09</td>
-              <td data-v="MI100">MI100</td>
               <td data-v="P2">P2</td>
               <td data-v="Script issue" class="wrap">Script issue</td>
               <td data-v="Engineer O">Engineer O</td>
-              <td data-v="Engineer P">Engineer P</td>
               <td data-v="9" class="num ">9</td>
             </tr>
-            <tr data-idx="12" data-priority="P2" data-asic="MI100"
-                data-search="bug 2003 azure_devops [asic-f] test setup fails due to missing dependency test-case-10 mi100 mi100 p2 script issue engineer o engineer p 2026-01-13">
+            <tr data-idx="12" data-priority="P2" data-asic=""
+                data-search="bug 2003 azure_devops [asic-f] test setup fails due to missing dependency p2 script issue engineer o">
               <td data-v="BUG 2003" class="key-cell"><a href="https://example.com/workitems/2003" target="_blank" rel="noopener">BUG 2003</a></td>
               <td data-v="[ASIC-F] Test setup fails due to missing dependency" class="wrap summary-cell">[ASIC-F] Test setup fails due to missing dependency</td>
-              <td data-v="test-case-10">test-case-10</td>
-              <td data-v="MI100">MI100</td>
               <td data-v="P2">P2</td>
               <td data-v="Script issue" class="wrap">Script issue</td>
               <td data-v="Engineer O">Engineer O</td>
-              <td data-v="Engineer P">Engineer P</td>
               <td data-v="2" class="num ">2</td>
             </tr>
-            <tr data-idx="13" data-priority="P2" data-asic="MI3xx"
-                data-search="jira-1011 jira [asic-g][ras] error injection is triggered on both ends of the link test-case-11 mi3xx mi3xx p2 bkc release engineer q engineer r 2026-01-06">
+            <tr data-idx="13" data-priority="P2" data-asic=""
+                data-search="jira-1011 jira [asic-g][ras] error injection is triggered on both ends of the link p2 bkc release engineer q">
               <td data-v="JIRA-1011" class="key-cell"><a href="https://example.com/browse/JIRA-1011" target="_blank" rel="noopener">JIRA-1011</a></td>
               <td data-v="[ASIC-G][RAS] Error injection is triggered on both ends of the link" class="wrap summary-cell">[ASIC-G][RAS] Error injection is triggered on both ends of the link</td>
-              <td data-v="test-case-11">test-case-11</td>
-              <td data-v="MI3xx">MI3xx</td>
               <td data-v="P2">P2</td>
               <td data-v="BKC Release" class="wrap">BKC Release</td>
               <td data-v="Engineer Q">Engineer Q</td>
-              <td data-v="Engineer R">Engineer R</td>
               <td data-v="9" class="num ">9</td>
             </tr>
-            <tr data-idx="14" data-priority="P2" data-asic="MI200"
-                data-search="jira-1012 jira [asic-h] debugger subtest fails test-case-07 mi200 mi200 p2 tools - debugger engineer s engineer r 2025-07-08">
+            <tr data-idx="14" data-priority="P2" data-asic=""
+                data-search="jira-1012 jira [asic-h] debugger subtest fails p2 tools - debugger engineer s">
               <td data-v="JIRA-1012" class="key-cell"><a href="https://example.com/browse/JIRA-1012" target="_blank" rel="noopener">JIRA-1012</a></td>
               <td data-v="[ASIC-H] Debugger subtest fails" class="wrap summary-cell">[ASIC-H] Debugger subtest fails</td>
-              <td data-v="test-case-07">test-case-07</td>
-              <td data-v="MI200">MI200</td>
               <td data-v="P2">P2</td>
               <td data-v="Tools - Debugger" class="wrap">Tools - Debugger</td>
               <td data-v="Engineer S">Engineer S</td>
-              <td data-v="Engineer R">Engineer R</td>
               <td data-v="191" class="num age-critical">191</td>
             </tr>
           </tbody>
@@ -664,7 +467,7 @@ td.age-critical{color:var(--fail);font-weight:700}
 
     <footer class="foot">
       <span>Linux DKMS Staging Daily Test Report</span>
-      <span>Template v3.0.0 · Data e2bc170b41 · Built 2026-12-16 14:53</span>
+      <span>Template v3.1.0 · Data cc17f34ce1b3b70b56212467d75eac1876d9007e76c1f11a864061dd4f2c7cbb · Built 2026-12-22 13:34</span>
     </footer>
   </div>
 </main>
@@ -779,15 +582,17 @@ td.age-critical{color:var(--fail);font-weight:700}
       apply();
     });
 
-    asicSel.addEventListener('change', function () {
-      filterState.asic = asicSel.value;
-      apply();
-    });
+    if (asicSel) {
+      asicSel.addEventListener('change', function () {
+        filterState.asic = asicSel.value;
+        apply();
+      });
+    }
 
     resetBtn.addEventListener('click', function () {
       input.value = '';
       prioritySel.value = '';
-      asicSel.value = '';
+      if (asicSel) { asicSel.value = ''; }
       filterState.q = '';
       filterState.priority = '';
       filterState.asic = '';

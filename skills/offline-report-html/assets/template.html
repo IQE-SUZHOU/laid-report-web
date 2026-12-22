@@ -210,6 +210,7 @@ td.age-critical{color:var(--fail);font-weight:700}
       {% endif %}
     </section>
 
+    {% if has_failed_case_details %}
     <section>
       <div class="sec-head-row">
         <h2 class="sec-title">Failed Cases</h2>
@@ -251,6 +252,7 @@ td.age-critical{color:var(--fail);font-weight:700}
       <div class="empty show">No failed cases in this build.</div>
       {% endif %}
     </section>
+    {% endif %}
 
     <section>
       <h2 class="sec-title">Per-Product Family Results</h2>
@@ -303,15 +305,17 @@ td.age-critical{color:var(--fail);font-weight:700}
       </div>
 
       <div class="toolbar no-print">
-        <input type="search" id="q" placeholder="Search key, summary, ASIC, assignee…" aria-label="Search issues">
+        <input type="search" id="q" placeholder="Search key, summary{% if asic_options %}, ASIC{% endif %}, assignee…" aria-label="Search issues">
         <select id="priority" aria-label="Filter by priority">
           <option value="">All priorities</option>
           {% for p in priorities %}<option value="{{ p }}">{{ p }}</option>{% endfor %}
         </select>
+        {% if asic_options %}
         <select id="asic" aria-label="Filter by ASIC">
           <option value="">All ASICs</option>
           {% for a in asic_options %}<option value="{{ a }}">{{ a }}</option>{% endfor %}
         </select>
+        {% endif %}
         <button type="button" class="btn btn-link" id="reset" hidden>Reset</button>
         <span class="count" id="count">Showing {{ issue_count }} / {{ issue_count }}</span>
         <button type="button" class="btn" id="print">Print / Export PDF</button>
@@ -490,15 +494,17 @@ td.age-critical{color:var(--fail);font-weight:700}
       apply();
     });
 
-    asicSel.addEventListener('change', function () {
-      filterState.asic = asicSel.value;
-      apply();
-    });
+    if (asicSel) {
+      asicSel.addEventListener('change', function () {
+        filterState.asic = asicSel.value;
+        apply();
+      });
+    }
 
     resetBtn.addEventListener('click', function () {
       input.value = '';
       prioritySel.value = '';
-      asicSel.value = '';
+      if (asicSel) { asicSel.value = ''; }
       filterState.q = '';
       filterState.priority = '';
       filterState.asic = '';

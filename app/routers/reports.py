@@ -326,6 +326,8 @@ def _force_identity(data: dict, report_type: str, build_id: str, branch: str) ->
     data["report_type"] = report_type
     data["build"]["build_id"] = build_id
     data["build"]["branch"] = branch
+    if data.get("schema_version") == "1.1":
+        data["report_title"] = report_engine.report_title(report_type)
     return data
 
 

@@ -159,7 +159,7 @@ async def test_preview_valid_and_structured_errors(client, sample_data, sample_h
     assert ok.headers["content-type"].startswith("text/html")
     assert "Linux DKMS Staging Daily Test Report" in ok.text
     assert "BUILD-0001" in ok.text
-    assert "template v3.0.0" in ok.text.splitlines()[0]
+    assert "template v3.1.0" in ok.text.splitlines()[0]
 
     bad_counts = replace_value(pairs, "family.0.passed", "999")
     bad = await post_form(client, f"/reports/{report_id}/preview", bad_counts)
@@ -266,7 +266,7 @@ async def test_save_changed_appends_new_version_and_preserves_old(
         )
         assert v1.html_codec == "zlib"
         assert v2.source == "edit"
-        assert v2.template_version == "3.0.0"
+        assert v2.template_version == "3.1.0"
         assert v2.base_version_no == 1
         assert v2.note == "manual edit"
         assert v2.data_digest == expected_digest
@@ -285,7 +285,7 @@ async def test_save_changed_appends_new_version_and_preserves_old(
         )
         assert decompress_html(v1.html, v1.html_codec) == sample_html
         html_v2 = decompress_html(v2.html, v2.html_codec)
-        assert html_v2.startswith("<!-- build: template v3.0.0")
+        assert html_v2.startswith("<!-- build: template v3.1.0")
         assert new_summary in html_v2
 
     view = await client.get(f"/reports/{report_id}?v=1")
@@ -388,4 +388,94 @@ async def test_save_conflict_retries_on_integrity_error(settings, sample_html, s
         assert second.outcome == "unchanged"
         assert second.version_no == 1
     await engine.dispose()
+
+
+async def test_v11_form_roundtrip_hides_failed_case_fields(
+    client, sample_data_v11, sample_html_v11
+):
+    submitted = await post_report(client, sample_data_v11, sample_html_v11)
+    report_id = submitted.json()["report_id"]
+    pairs = await _get_form_pairs(client, report_id)
+    assert ("schema_version", "1.1") in pairs
+    assert ("report_title", sample_data_v11["report_title"]) in pairs
+    assert not any(key.startswith("failed_case.") for key, _ in pairs)
+    assert not any(key.startswith("rule.") for key, _ in pairs)
+    assert not any(key == "blocking_conditions" for key, _ in pairs)
+    assert [key for key, _ in pairs if key.startswith("columns.") and key.endswith(".selected")] == [
+        "columns.key.selected",
+        "columns.summary.selected",
+        "columns.priority.selected",
+        "columns.triage_assignment.selected",
+        "columns.assignee.selected",
+        "columns.open_days.selected",
+    ]
+    result = parse_form(pairs)
+    assert result.issues == []
+    assert result.data == sample_data_v11
+    assert report_engine.validate_report(result.data) == []
+    assert report_engine.canonical_digest(result.data) == report_engine.canonical_digest(
+        sample_data_v11
+    )
+
+
+async def test_v11_preview_and_save_keep_schema_version(
+    client, app, sample_data_v11, sample_html_v11
+):
+    submitted = await post_report(client, sample_data_v11, sample_html_v11)
+    report_id = submitted.json()["report_id"]
+    pairs = await _get_form_pairs(client, report_id)
+
+    preview = await post_form(client, f"/reports/{report_id}/preview", pairs)
+    assert preview.status_code == 200
+    assert "Linux DKMS Staging Daily Test Report" in preview.text
+    assert "PROMOTABLE" in preview.text
+    assert "Failed Cases" not in preview.text
+    assert await _version_count(app) == 1
+
+    new_summary = "Updated 1.1 issue summary from editor"
+    changed = replace_value(pairs, "issue.0.summary", new_summary)
+    save = await post_form(
+        client,
+        f"/reports/{report_id}/save",
+        changed + [("change_note", "1.1 manual edit")],
+        HX,
+    )
+    assert save.status_code == 200
+    assert save.headers["hx-redirect"] == f"/reports/{report_id}?v=2&notice=saved"
+    assert await _version_count(app) == 2
+    async with app.state.session_factory() as session:
+        v2 = await session.scalar(
+            select(ReportVersion).where(ReportVersion.version_no == 2)
+        )
+        assert v2.source == "edit"
+        assert v2.template_version == "3.1.0"
+        assert v2.base_version_no == 1
+        assert v2.note == "1.1 manual edit"
+        assert v2.data["schema_version"] == "1.1"
+        assert v2.data["report_title"] == sample_data_v11["report_title"]
+        assert "failed_cases" not in v2.data["test_results"]
+        assert "expected" not in v2.data
+        assert "promotion_rules" not in v2.data["report_config"]
+        assert v2.data["open_issues"][0]["summary"] == new_summary
+        assert v2.data["test_results"]["totals"] == sample_data_v11["test_results"]["totals"]
+
+
+async def test_v11_preview_and_save_validation_errors(
+    client, app, sample_data_v11, sample_html_v11
+):
+    submitted = await post_report(client, sample_data_v11, sample_html_v11)
+    report_id = submitted.json()["report_id"]
+    pairs = await _get_form_pairs(client, report_id)
+    invalid = replace_value(pairs, "family.0.passed", "999")
+
+    preview = await post_form(client, f"/reports/{report_id}/preview", invalid)
+    assert preview.status_code == 422
+    paths = {issue["path"] for issue in preview.json()["issues"]}
+    assert paths == {"test_results.per_product_family[0].passed"}
+
+    partial = await post_form(client, f"/reports/{report_id}/save", invalid, HX)
+    assert partial.status_code == 200
+    assert "alert alert-error" in partial.text
+    assert "test_results.per_product_family[0].passed" in partial.text
+    assert await _version_count(app) == 1
 

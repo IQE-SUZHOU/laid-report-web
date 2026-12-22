@@ -4,14 +4,14 @@ Every customization follows one boundary: **content is baked into the DOM at bui
 
 ## 1. Change the report title / notice / footer notes
 
-- Report title: derived from `report_type` through `REPORT_TITLES` in `build.py` (default `dkms_staging_daily_test` → `Linux DKMS Staging Daily Test Report`). The title is used in `<title>`, the top bar, and the footer. Add a mapping entry if you add a new `report_type` (and update the schema const/enum). The date at the top right of the title bar and Report Date in Build Summary both come from `build.report_date`.
+- Report title: for schema 1.1 it comes from `report_title` (schema const `Linux DKMS Staging Daily Test Report`); for schema 1.0 it is derived from `report_type` through `REPORT_TITLES` in `build.py` (default `dkms_staging_daily_test` → `Linux DKMS Staging Daily Test Report`). The title is used in `<title>`, the top bar, and the footer. Add a mapping entry if you add a new `report_type` (and update the schema const/enum). The date at the top right of the title bar and Report Date in Build Summary both come from `build.report_date`.
 - Notice under the title: `sanitization_note` (the whole line is omitted when empty or missing).
 - Jenkins link in Build Summary: `build.jenkins_job_url` (row omitted when absent).
 - Bottom "Reading This Report" box: fixed section heading; lines come from `report_config.notes`; contact comes from `report_config.contact`.
 
 ## 2. Add a product family / OS group
 
-- Product family: append the name to `test_scope.product_families`, append `{"product_family": "MI350", "executed": 40, "passed": 40, "failed": 0}` to `test_results.per_product_family`, and make sure `failed_cases` lists exactly `failed` entries for that family. You must keep `passed + failed == executed` and the scope/result family lists identical or `cross_check` rejects the build.
+- Product family: append the name to `test_scope.product_families`, append `{"product_family": "MI350", "executed": 40, "passed": 40, "failed": 0}` to `test_results.per_product_family`, and update the reported totals (1.0: `expected.totals`; 1.1: `test_results.totals`); in 1.0 also make sure `failed_cases` lists exactly `failed` entries for that family. You must keep `passed + failed == executed` and the scope/result family lists identical or `cross_check` rejects the build.
 - OS: add a lowercase vendor key to `test_scope.standard_os`, e.g. `"fedora": ["fedora40", "fedora41"]` (display labels live in `OS_VENDOR_LABELS` in `build.py`; unknown keys are capitalized), or append hostnames to `test_scope.customer_os`. The template renders them automatically; no HTML changes needed.
 - When adding required fields, update both `references/data.schema.json` and `validate` / `cross_check` in `build.py`.
 
@@ -32,7 +32,7 @@ When you need a new derived value (e.g. "average issue age"), compute it in `bui
 
 ## 4. Add a column / filter to the issue table
 
-The issue table columns are driven by `report_config.open_issue_columns`, limited to the supported column names in the schema and `ISSUE_COLUMN_TYPES`.
+The issue table columns are driven by `report_config.open_issue_columns`, limited to the supported column names in the schema and `ISSUE_COLUMN_TYPES`. Schema 1.1 allows `Key`, `Summary`, `Priority`, `Triage Assignment`, `Assignee`, `Open Days`; schema 1.0 additionally allows `Affected Test Cases`, `ASIC`, `Reporter`.
 
 Adding a column:
 1. Add the new column name to the `open_issue_columns` enum in `references/data.schema.json`, add its sort type to `ISSUE_COLUMN_TYPES` in `build.py`, and list it in `report_config.open_issue_columns` in `data.json`;
@@ -49,7 +49,7 @@ Adding a filter (e.g. filter by Triage):
 
 - Aging tiers are defined in `build_context` (the `aging` field and `aging_buckets`); the matching CSS is `td.age-warn`, `td.age-critical`, plus the chip colors.
 - Core and semantic colors live in the template's `:root`: `--navy` (headings/emphasis), `--pass`, `--fail`, `--warn`, `--link`.
-- Promotion banner: `expected.promotion_conclusion` drives `promotion.conclusion` and maps through `PROMOTION_STATUS_BY_CONCLUSION` to `promotion.status` (`promotable` / `conditional` / `blocked`), which applies classes such as `.banner-promotable`. The rules caption comes from `report_config.promotion_rules`.
+- Promotion banner: `expected.promotion_conclusion` (1.0) or `test_results.promotion_conclusion` (1.1) drives `promotion.conclusion` and maps through `PROMOTION_STATUS_BY_CONCLUSION` to `promotion.status` (`promotable` / `conditional` / `blocked`), which applies classes such as `.banner-promotable`. The rules caption (1.0 only) comes from `report_config.promotion_rules`.
 
 ## 6. Chinese fonts: consistency vs. size trade-off
 

@@ -412,3 +412,37 @@ async def test_report_delete_cascades_versions_but_keeps_delivery_audit(
     missing = await client.get(f"/reports/{report_id}")
     assert missing.status_code == 404
     assert "Report not found" in missing.text
+
+
+async def test_v11_submit_persists_and_validates_totals(
+    client, app, sample_data_v11, sample_html_v11
+):
+    response = await post_report(
+        client, sample_data_v11, sample_html_v11, note="schema 1.1"
+    )
+    assert response.status_code == 201
+    report_id = response.json()["report_id"]
+    async with app.state.session_factory() as session:
+        version = await session.scalar(select(ReportVersion))
+        assert version.data == sample_data_v11
+        assert version.data["schema_version"] == "1.1"
+        assert version.source == "api"
+        assert version.template_version is None
+        assert version.conclusion == "PROMOTABLE"
+        assert version.total_executed == 248
+        assert version.total_failed == 12
+
+    view = await client.get(f"/reports/{report_id}?v=1")
+    assert view.status_code == 200
+    assert "Linux DKMS Staging Daily Test Report" in view.text
+
+    invalid = copy.deepcopy(sample_data_v11)
+    invalid["build"]["build_id"] = "BUILD-0002"
+    invalid["test_results"]["totals"]["passed"] = 999
+    rejected = await post_report(client, invalid, sample_html_v11)
+    assert rejected.status_code == 422
+    assert rejected.json()["detail"] == "Report validation failed"
+    paths = {error["path"] for error in rejected.json()["errors"]}
+    assert "test_results.totals.passed" in paths
+    assert await _count(app, Report) == 1
+    assert await _count(app, ReportVersion) == 1

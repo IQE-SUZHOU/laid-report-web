@@ -56,50 +56,25 @@ BASE_EXECUTED = {
     "MI200": 18,
     "MI3xx": 53,
 }
-FAMILY_ASIC = {
-    "Navi1x": "ASIC-B",
-    "Navi2x": "ASIC-A",
-    "Navi3x": "ASIC-D",
-    "Navi4x": "ASIC-E",
-    "MI100": "ASIC-F",
-    "MI200": "ASIC-H",
-    "MI3xx": "ASIC-G",
-}
-FAILURE_PAIRS = [
-    ("test-case-02", "Firmware load failure during GPU reload"),
-    ("test-case-01", "Data check failed after a reported successful read"),
-    ("test-case-04", "Sync subcase failed"),
-    ("test-case-05", "Profiler subcase failed"),
-    ("test-case-07", "Debugger test exited without stopping on signal"),
-    ("test-case-08", "Framework unit tests failed"),
-    ("test-case-09", "Memory access fault in benchmark"),
-    ("test-case-10", "Test setup failed due to missing dependency"),
-    ("test-case-07", "Debugger subtest failed (subtest 1)"),
-    ("test-case-03", "Timestamp subtest fails on runtime test"),
-    ("test-case-06", "Cooperative kernel launch test hangs until timeout"),
-    ("test-case-11", "Error injection triggered on both ends of the link"),
-    ("test-case-12", "Resource leak detected after repeated launches"),
-    ("test-case-13", "Intermittent timeout in stress test"),
-]
-ISSUE_TEMPLATES = [
-    ("Test reports success but returns incorrect data", "test-case-01", "Navi2x/3x/4x"),
-    ("GPU reload fails because firmware does not load", "test-case-02", "Navi1x"),
-    ("Timestamp subtest fails on runtime test", "test-case-03", "Navi3x passthrough"),
-    ("Regression: shutdown call raises floating-point exception", "test-case-03", "Navi3x passthrough"),
-    ("Sync subcase fails under high load", "test-case-04", "Navi3x"),
-    ("Profiler fails on some subcases", "test-case-05", "Navi3x/4x"),
-    ("Cooperative kernel launch test hangs until timeout", "test-case-06", "Navi3x"),
-    ("Debugger watchpoint is not triggered", "test-case-07", "Navi3x/4x"),
-    ("FP16 reduction wrong-code regression", "test-case-04", "Navi3x"),
-    ("Debugger test exits normally instead of stopping on signal", "test-case-07", "MI100"),
-    ("Framework unit tests fail on new image", "test-case-08", "MI100"),
-    ("Benchmark memory access fault", "test-case-09", "MI100"),
-    ("Test setup fails due to missing dependency", "test-case-10", "MI100"),
-    ("Debugger subtest fails", "test-case-07", "MI200"),
-    ("Error injection is triggered on both ends of the link", "test-case-11", "MI3xx"),
-    ("Memory leak in long-running stress test", "test-case-12", "Navi4x"),
-    ("Intermittent timeout during concurrency test", "test-case-13", "Navi2x/MI200"),
-    ("Perf regression beyond threshold on release branch", "test-case-14", "MI3xx"),
+ISSUE_SUMMARIES = [
+    "Test reports success but returns incorrect data",
+    "GPU reload fails because firmware does not load",
+    "Timestamp subtest fails on runtime test",
+    "Regression: shutdown call raises floating-point exception",
+    "Sync subcase fails under high load",
+    "Profiler fails on some subcases",
+    "Cooperative kernel launch test hangs until timeout",
+    "Debugger watchpoint is not triggered",
+    "FP16 reduction wrong-code regression",
+    "Debugger test exits normally instead of stopping on signal",
+    "Framework unit tests fail on new image",
+    "Benchmark memory access fault",
+    "Test setup fails due to missing dependency",
+    "Debugger subtest fails",
+    "Error injection is triggered on both ends of the link",
+    "Memory leak in long-running stress test",
+    "Intermittent timeout during concurrency test",
+    "Perf regression beyond threshold on release branch",
 ]
 TRIAGE_TEAMS = [
     "Kernel",
@@ -117,12 +92,9 @@ ENGINEERS = [f"Engineer {letter}" for letter in "ABCDEFGHJKLMNPQRST"]
 DEFAULT_COLUMNS = [
     "Key",
     "Summary",
-    "Affected Test Cases",
-    "ASIC",
     "Priority",
     "Triage Assignment",
     "Assignee",
-    "Reporter",
     "Open Days",
 ]
 
@@ -184,7 +156,6 @@ def _issue_count_for(
 def _make_issue(
     rng: random.Random,
     seq_no: int,
-    report_date: date,
     conclusion: str,
 ) -> dict[str, Any]:
     tracker = "jira" if rng.random() < 0.72 else "azure_devops"
@@ -194,7 +165,7 @@ def _make_issue(
     else:
         key = f"BUG {2000 + seq_no}"
         url = f"https://example.com/workitems/{2000 + seq_no}"
-    summary, affected, asic = rng.choice(ISSUE_TEMPLATES)
+    summary = rng.choice(ISSUE_SUMMARIES)
 
     if conclusion == "BLOCKED" and rng.random() < 0.35:
         priority = rng.choice(["P0", "P1"])
@@ -209,20 +180,15 @@ def _make_issue(
     bucket = rng.choices(range(4), weights=[20, 30, 25, 25])[0]
     ranges = [(0, 7), (8, 30), (31, 89), (90, 220)]
     open_days = rng.randint(*ranges[bucket])
-    created = report_date - timedelta(days=open_days)
 
     issue: dict[str, Any] = {
         "key": key,
         "tracker": tracker,
         "url": url,
         "summary": summary,
-        "affected_test_cases": affected,
-        "asic": asic,
         "priority": priority,
         "triage_assignment": triage,
         "assignee": rng.choice(ENGINEERS),
-        "reporter": rng.choice(ENGINEERS),
-        "created": created.isoformat(),
         "open_days": open_days,
     }
     return issue
@@ -267,8 +233,6 @@ def _build_report(
         "customer_os": customer_os,
         "product_families": families,
     }
-    used_os = [os_name for versions in standard_os.values() for os_name in versions]
-    used_os.extend(customer_os)
 
     executed = {
         family: max(8, BASE_EXECUTED.get(family, 25) + rng.randint(-6, 12))
@@ -300,23 +264,6 @@ def _build_report(
             if remaining > 0:
                 break
 
-    failed_cases: list[dict[str, Any]] = []
-    case_no = 1
-    for family in families:
-        for _ in range(failed_per_family[family]):
-            test_case, error_summary = rng.choice(FAILURE_PAIRS)
-            failed_case: dict[str, Any] = {
-                "id": f"F{case_no:02d}",
-                "test_case": test_case,
-                "product_family": family,
-                "asic": FAMILY_ASIC.get(family, "ASIC-A"),
-                "os": rng.choice(used_os),
-                "error_summary": error_summary,
-                "log_url": f"https://example.com/logs/{build_id}/F{case_no:02d}.log",
-            }
-            failed_cases.append(failed_case)
-            case_no += 1
-
     per_product_family = []
     for family in families:
         failed = failed_per_family[family]
@@ -328,78 +275,40 @@ def _build_report(
                 "failed": failed,
             }
         )
+    totals = {
+        "executed": sum(row["executed"] for row in per_product_family),
+        "passed": sum(row["passed"] for row in per_product_family),
+        "failed": sum(row["failed"] for row in per_product_family),
+    }
 
-    issue_count = _issue_count_for(rng, conclusion, len(failed_cases), seq)
+    issue_count = _issue_count_for(rng, conclusion, totals["failed"], seq)
     open_issues: list[dict[str, Any]] = []
     for _ in range(issue_count):
         issue_serial[0] += 1
-        open_issues.append(
-            _make_issue(rng, issue_serial[0], report_date, conclusion)
-        )
-    issue_keys = [issue["key"] for issue in open_issues]
-
-    mapping: dict[str, str] = {}
-    if failed_cases and issue_keys:
-        if conclusion == "PROMOTABLE":
-            for failed_case in failed_cases:
-                mapping[failed_case["id"]] = rng.choice(issue_keys)
-        elif conclusion == "CONDITIONAL":
-            unmapped_count = max(1, len(failed_cases) // 4)
-            unmapped_ids = set(
-                rng.sample(
-                    [failed_case["id"] for failed_case in failed_cases],
-                    k=min(len(failed_cases), unmapped_count),
-                )
-            )
-            for failed_case in failed_cases:
-                if failed_case["id"] not in unmapped_ids:
-                    mapping[failed_case["id"]] = rng.choice(issue_keys)
-        else:
-            for failed_case in failed_cases:
-                if not mapping or rng.random() < 0.8:
-                    mapping[failed_case["id"]] = rng.choice(issue_keys)
+        open_issues.append(_make_issue(rng, issue_serial[0], conclusion))
 
     data["test_results"] = {
+        "totals": totals,
+        "promotion_conclusion": conclusion,
         "per_product_family": per_product_family,
-        "failed_cases": failed_cases,
     }
     data["open_issues"] = open_issues
 
     if seq % 5 == 0:
-        columns = [c for c in DEFAULT_COLUMNS if c != "Reporter"]
+        columns = [c for c in DEFAULT_COLUMNS if c != "Assignee"]
     elif seq % 7 == 0:
-        columns = [c for c in DEFAULT_COLUMNS if c not in ("Reporter", "Assignee")]
+        columns = [
+            c for c in DEFAULT_COLUMNS if c not in ("Triage Assignment", "Assignee")
+        ]
     else:
         columns = list(DEFAULT_COLUMNS)
-    rules = {
-        "known_issue_is_blocking": conclusion == "BLOCKED",
-        "unmatched_failure_requires_review": True,
-        "blocking_conditions": [
-            "failure related to KCL/Autoconf",
-            "new failure not matched to an open issue",
-        ],
-    }
-    config = {
-        "promotion_rules": rules,
+    config: dict[str, Any] = {
         "open_issue_columns": columns,
         "notes": list(base["report_config"]["notes"]),
     }
     if seq % 4 != 0:
         config["contact"] = "team-dl@example.com"
     data["report_config"] = config
-
-    total_executed = sum(row["executed"] for row in per_product_family)
-    total_passed = sum(row["passed"] for row in per_product_family)
-    total_failed = sum(row["failed"] for row in per_product_family)
-    data["expected"] = {
-        "totals": {
-            "executed": total_executed,
-            "passed": total_passed,
-            "failed": total_failed,
-        },
-        "promotion_conclusion": conclusion,
-        "failure_issue_mapping": mapping,
-    }
 
     created_at = datetime.combine(report_date, time(17, 0)) + timedelta(
         minutes=(seq * 13) % 180

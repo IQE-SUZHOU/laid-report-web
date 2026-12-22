@@ -55,7 +55,7 @@ Content-Type: application/json
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `data` | object | Yes | `offline-report-html` v1.0 report JSON, validated against the full schema, semantic rules, and cross-checks |
+| `data` | object | Yes | `offline-report-html` report JSON (schema_version 1.0 or 1.1), validated against the full schema, semantic rules, and cross-checks |
 | `html` | string | Yes | Complete self-contained HTML document, stored as-is as an external artifact |
 | `note` | string | No | Note for this submission, up to 2000 characters, trimmed before saving |
 | `jenkins` | string | No | Jenkins instance identifier, for example `jenkins-a`. Up to 200 characters, trimmed before saving. Defaults to `""` when omitted |
@@ -73,14 +73,14 @@ When all five match, the submission belongs to the same report for that build on
 
 ### Validating `data`
 
-`data` must conform to `skills/offline-report-html/references/data.schema.json` and the rendering engine's semantic and cross-check rules, for example:
+`data` must conform to `skills/offline-report-html/references/data.schema.json` and the rendering engine's semantic and cross-check rules. The schema accepts `schema_version` `"1.0"` and `"1.1"`. For example:
 
-- Counts are consistent: `passed + failed = executed`, the failed-case count matches, and summary values in `expected` agree;
-- Failed-case IDs and open-issue keys are unique;
-- Failed-case to issue mappings and the promotion conclusion comply with `report_config.promotion_rules`;
-- Dates, URLs, and other fields satisfy schema constraints.
+- Counts are consistent: `passed + failed = executed`, and reported totals agree (1.0: `expected.totals`; 1.1: `test_results.totals`);
+- Failed-case details (1.0) match per-product-family failed counts, and failed-case IDs and open-issue keys are unique; open-issue keys are unique in both versions;
+- In 1.0, failed-case to issue mappings and the promotion conclusion comply with `report_config.promotion_rules`;
+- Dates, URLs, and other fields satisfy schema constraints (1.0 `open_issues[].created` / `.asic` semantic checks apply only to those fields).
 
-For the full field reference, see `skills/offline-report-html/references/data-schema.md`; for sample data, see `skills/offline-report-html/assets/data.1.example.json`.
+For the full field reference, see `skills/offline-report-html/references/data-schema.md`; for sample data, see `skills/offline-report-html/assets/data.1.example.json` (schema 1.1) and `skills/offline-report-html/assets/data.1.0.example.json` (legacy schema 1.0).
 
 ### Validating `html`
 
@@ -168,7 +168,8 @@ A report validation failure response summarizes issues from both `data` and `htm
 
 Sample assets in this repository:
 
-- JSON: `skills/offline-report-html/assets/data.1.example.json`
+- JSON (schema 1.1): `skills/offline-report-html/assets/data.1.example.json`
+- JSON (legacy schema 1.0): `skills/offline-report-html/assets/data.1.0.example.json`
 - HTML: `skills/offline-report-html/assets/example-report.html`
 
 You can also regenerate HTML from JSON with the skill:
