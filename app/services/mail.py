@@ -10,6 +10,7 @@ import anyio
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import EmailSmtpSettings
+from app.services.mx import deliver_mx
 
 _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 SMTP_SECURITY_MODES = ("starttls", "ssl", "none")
@@ -37,6 +38,7 @@ class SmtpConfig:
     security: str = "starttls"
     username: str = ""
     password: str = ""
+    direct_mx: bool = False
 
 
 def clean_email(value: str) -> str:
@@ -61,6 +63,8 @@ def validate_subject(value: str) -> str | None:
 def config_from_row(row: EmailSmtpSettings | None) -> SmtpConfig:
     if row is None:
         return SmtpConfig()
+    if row.direct_mx:
+        return SmtpConfig(direct_mx=True)
     return SmtpConfig(
         host=row.host,
         port=row.port,
@@ -75,6 +79,8 @@ async def load_smtp_config(session: AsyncSession) -> SmtpConfig:
 
 
 def missing_smtp_settings(config: SmtpConfig) -> list[str]:
+    if config.direct_mx:
+        return []
     missing: list[str] = []
     if not config.host:
         missing.append("SMTP host")
@@ -163,6 +169,8 @@ class SmtpMailer:
 
         context = ssl.create_default_context()
         try:
+            if config.direct_mx:
+                return deliver_mx(message, recipient, context)
             if config.security == "ssl":
                 client = smtplib.SMTP_SSL(
                     config.host, config.port, timeout=20, context=context

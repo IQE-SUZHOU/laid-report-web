@@ -46,7 +46,9 @@
         <span class="soft-badge soft-badge-success">Configured</span>
         {% endif %}
       </div>
-      {% if smtp.host %}
+      {% if smtp.direct_mx %}
+      <p class="text-sm">Direct MX · TCP 25 · STARTTLS required</p>
+      {% elif smtp.host %}
       <p class="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-slate-500">
         <span class="font-mono font-semibold text-slate-800">{{ smtp.host }}:{{ smtp.port }}</span>
         <span class="meta-chip uppercase">{{ smtp.security }}</span>
