@@ -5,7 +5,7 @@ import copy
 from sqlalchemy import func, select
 
 from app.models import ReportVersion
-from app.services import report_engine
+from app.reporting import engine as report_engine
 from app.services.report_form import parse_form
 from app.services.versioning import append_version
 from tests.conftest import post_report

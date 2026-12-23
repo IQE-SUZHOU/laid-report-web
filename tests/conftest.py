@@ -12,11 +12,11 @@ from app.config import Settings
 from app.db import Base
 from app.main import create_app
 from app.models import EmailRecipient, EmailSender, EmailSmtpSettings, utcnow
-from app.services import report_engine
+from app.reporting import engine as report_engine
 from app.services.mail import MailSendError
 
 ROOT = Path(__file__).resolve().parents[1]
-EXAMPLE_PATH = ROOT / "skills" / "offline-report-html" / "assets" / "data.1.example.json"
+EXAMPLE_PATH = ROOT / "examples" / "data.1.example.json"
 FIXED_BUILT_AT = datetime(2026, 1, 2, 3, 4, 5)
 
 

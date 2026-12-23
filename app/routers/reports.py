@@ -18,7 +18,7 @@ from app.models import (
     ReportVersion,
     utcnow,
 )
-from app.services import report_engine
+from app.reporting import engine as report_engine
 from app.services.contacts import get_default_sender
 from app.services.deliveries import DeliveryError, attachment_filename, send_version
 from app.services.diagnostics import Issue

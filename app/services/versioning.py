@@ -9,7 +9,7 @@ from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Report, ReportVersion, utcnow
-from app.services import report_engine
+from app.reporting import engine as report_engine
 from app.services.html_artifacts import compress_html, sha256_hex
 
 

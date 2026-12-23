@@ -35,6 +35,10 @@ This document summarizes the libraries, tooling, deployment model, and frontend 
 - **python-multipart** is required by FastAPI for HTML form submissions.
 - **pydantic-settings** loads configuration from `.env` and environment variables into a single `Settings` object (`app/config.py`).
 
+### Report rendering
+
+- **`app/reporting/`** is the built-in offline HTML report engine. `engine.py` validates report data against `data.schema.json` (draft 2020-12), applies semantic and cross-field checks, renders `template.html` with Jinja2 (`StrictUndefined`, autoescape), and runs an output self-check that rejects external resource loads and leftover placeholders. The web app uses it for upload validation, search indexing (`extract_facts`), and re-rendering edited reports through `Renderer`; the CLI is `uv run python -m app.reporting`. See `docs/report-engine.md` for details.
+
 ### Persistence
 
 - **SQLAlchemy 2 async** with `create_async_engine` and `async_sessionmaker` (`expire_on_commit=False`). Models use the typed `Mapped[...]` / `mapped_column` style (`app/models.py`).
@@ -162,9 +166,12 @@ Request flow in short:
 | `app/models.py` | SQLAlchemy ORM models |
 | `app/routers/` | HTTP route handlers for full pages and htmx fragments |
 | `app/services/` | Service layer for application workflows |
+| `app/reporting/` | Offline HTML report engine, template, JSON schema, and CLI |
 | `app/templates/` | Jinja2 page templates and htmx partial fragments |
 | `app/static/` | Committed CSS build and vendored JS |
 | `assets/input.css` | Tailwind/DaisyUI input file |
+| `examples/` | Sample report data and rendered reference HTML |
+| `docs/` | Upload API, data schema, engineering, and deployment docs |
 | `migrations/` | Alembic environment and versioned migrations |
 | `tests/` | pytest suite with in-memory SQLite and stubbed external dependencies |
 | `data/` | SQLite database files (gitignored, `.gitkeep` tracked) |

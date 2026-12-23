@@ -18,7 +18,7 @@ from app.middleware import BodySizeLimitMiddleware, SameOriginMiddleware
 from app.routers import api, auth, email, home, reports
 from app.services.ldap_auth import LdapAuthenticator
 from app.services.mail import SmtpMailer
-from app.services.report_engine import Renderer
+from app.reporting.engine import Renderer
 from app.templating import templates
 
 logger = logging.getLogger(__name__)

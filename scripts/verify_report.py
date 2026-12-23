@@ -3,9 +3,9 @@
 zero external requests, and readability with JavaScript disabled.
 
 Requires playwright (pip install playwright) and a local Chromium:
-    python3 scripts/verify.py report.html
-    python3 scripts/verify.py report.html --chromium /usr/bin/chromium
-    python3 scripts/verify.py report.html --pdf out.pdf
+    uv run python scripts/verify_report.py report.html
+    uv run python scripts/verify_report.py report.html --chromium /usr/bin/chromium
+    uv run python scripts/verify_report.py report.html --pdf out.pdf
 
 If playwright is not installed, the script skips and returns 0 without
 blocking the build.

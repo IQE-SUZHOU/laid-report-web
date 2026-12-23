@@ -7,7 +7,7 @@ from typing import Any
 from fastapi import Request
 from fastapi.templating import Jinja2Templates
 
-from app.services.report_engine import report_title
+from app.reporting.engine import report_title
 
 TEMPLATE_DIR = Path(__file__).parent / "templates"
 

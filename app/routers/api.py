@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import get_session
-from app.services import report_engine
+from app.reporting import engine as report_engine
 from app.services.html_artifacts import validate_html
 from app.services.versioning import ingest_report
 

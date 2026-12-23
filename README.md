@@ -8,7 +8,7 @@ Report Hub (package name `reportweb`) is a server-rendered web application for t
 
 - **Report library** — browse and search reports, filter by Jenkins instance, pipeline, report type, and conclusion; dashboard with activity overview and score trends.
 - **Versioned ingestion API** — `POST /api/v1/reports` accepts report JSON plus pre-rendered HTML. Each upload for the same build identity appends a new immutable version; older versions keep their original JSON and HTML.
-- **Validation** — submitted `data` is validated against the `offline-report-html` v1.0 JSON schema plus semantic and cross-check rules; submitted `html` must be a complete, self-contained document (no external scripts, stylesheets, imports, or resource loads).
+- **Validation** — submitted `data` is validated against the report data schema (schema_version 1.0) plus semantic and cross-check rules; submitted `html` must be a complete, self-contained document (no external scripts, stylesheets, imports, or resource loads).
 - **In-app editing** — edit report JSON in a form editor and re-render HTML with the built-in renderer.
 - **Email delivery** — configure SMTP servers, senders, and recipients in the UI; send a report version as an HTML email with delivery tracking.
 - **Authentication** — optional LDAP login for management pages with signed session cookies; the upload API uses its own Bearer token.
@@ -88,19 +88,20 @@ A report's identity is `(jenkins, pipeline, report_type, build.build_id, build.b
 
 For request/response schemas, validation rules, and full examples, see [`docs/report-upload-api.md`](docs/report-upload-api.md).
 
-## Offline Report Skill
+## Report Rendering Engine
 
-This repository includes the `offline-report-html` skill under [`skills/offline-report-html/`](skills/offline-report-html/SKILL.md). It defines the report JSON schema and provides a standalone builder to render self-contained HTML reports:
+The built-in engine in [`app/reporting/`](app/reporting/engine.py) defines the report data schema and template and renders self-contained HTML reports. It powers upload validation and in-app editing, and can also be run directly:
 
 ```bash
-uv run python skills/offline-report-html/scripts/build.py \
-  --data skills/offline-report-html/assets/data.1.example.json \
+uv run python -m app.reporting \
+  --data examples/data.1.example.json \
   --out report.html
 ```
 
-- Schema reference: `skills/offline-report-html/references/data.schema.json`
-- Field documentation: `skills/offline-report-html/references/data-schema.md`
-- Sample data: `skills/offline-report-html/assets/data.1.example.json`
+- Engine and schema: [`app/reporting/engine.py`](app/reporting/engine.py), [`app/reporting/data.schema.json`](app/reporting/data.schema.json)
+- Field documentation: [`docs/report-data-schema.md`](docs/report-data-schema.md)
+- Engine overview and template guide: [`docs/report-engine.md`](docs/report-engine.md), [`docs/report-template-customization.md`](docs/report-template-customization.md)
+- Sample data and output: [`examples/data.1.example.json`](examples/data.1.example.json), [`examples/example-report.html`](examples/example-report.html)
 
 ## Testing
 

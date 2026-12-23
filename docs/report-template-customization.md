@@ -4,7 +4,7 @@ Every customization follows one boundary: **content is baked into the DOM at bui
 
 ## 1. Change the report title / notice / footer notes
 
-- Report title: derived from `report_type` through `REPORT_TITLES` in `build.py` (default `dkms_staging_daily_test` → `Linux DKMS Staging Daily Test Report`). The title is used in `<title>`, the top bar, and the footer. Add a mapping entry if you add a new `report_type` (and update the schema const/enum). The date at the top right of the title bar and Report Date in Build Summary both come from `build.report_date`.
+- Report title: derived from `report_type` through `REPORT_TITLES` in `app/reporting/engine.py` (default `dkms_staging_daily_test` → `Linux DKMS Staging Daily Test Report`). The title is used in `<title>`, the top bar, and the footer. Add a mapping entry if you add a new `report_type` (and update the schema const/enum). The date at the top right of the title bar and Report Date in Build Summary both come from `build.report_date`.
 - Notice under the title: `sanitization_note` (the whole line is omitted when empty or missing).
 - Jenkins link in Build Summary: `build.jenkins_job_url` (row omitted when absent).
 - Bottom "Reading This Report" box: fixed section heading; lines come from `report_config.notes`; contact comes from `report_config.contact`.
@@ -12,8 +12,8 @@ Every customization follows one boundary: **content is baked into the DOM at bui
 ## 2. Add a product family / OS group
 
 - Product family: append the name to `test_scope.product_families`, append `{"product_family": "MI350", "executed": 40, "passed": 40, "failed": 0}` to `test_results.per_product_family`, and make sure `failed_cases` lists exactly `failed` entries for that family. You must keep `passed + failed == executed` and the scope/result family lists identical or `cross_check` rejects the build.
-- OS: add a lowercase vendor key to `test_scope.standard_os`, e.g. `"fedora": ["fedora40", "fedora41"]` (display labels live in `OS_VENDOR_LABELS` in `build.py`; unknown keys are capitalized), or append hostnames to `test_scope.customer_os`. The template renders them automatically; no HTML changes needed.
-- When adding required fields, update both `references/data.schema.json` and `validate` / `cross_check` in `build.py`.
+- OS: add a lowercase vendor key to `test_scope.standard_os`, e.g. `"fedora": ["fedora40", "fedora41"]` (display labels live in `OS_VENDOR_LABELS` in `app/reporting/engine.py`; unknown keys are capitalized), or append hostnames to `test_scope.customer_os`. The template renders them automatically; no HTML changes needed.
+- When adding required fields, update both `app/reporting/data.schema.json` and `validate` / `cross_check` in `app/reporting/engine.py`.
 
 ## 3. Add a stat card (e.g. a Pass Rate overview strip)
 
@@ -35,7 +35,7 @@ When you need a new derived value (e.g. "average issue age"), compute it in `bui
 The issue table columns are driven by `report_config.open_issue_columns`, limited to the supported column names in the schema and `ISSUE_COLUMN_TYPES`.
 
 Adding a column:
-1. Add the new column name to the `open_issue_columns` enum in `references/data.schema.json`, add its sort type to `ISSUE_COLUMN_TYPES` in `build.py`, and list it in `report_config.open_issue_columns` in `data.json`;
+1. Add the new column name to the `open_issue_columns` enum in `app/reporting/data.schema.json`, add its sort type to `ISSUE_COLUMN_TYPES` in `app/reporting/engine.py`, and list it in `report_config.open_issue_columns` in `data.json`;
 2. In `build_context`, prepare display text for each issue (e.g. `owner_team`) and append it to `search_text` if needed;
 3. Add a matching branch to the column loop in the template's `<tbody>` (`{% elif col.name == 'Your Column' %}<td data-v="{{ it.your_field }}">{{ it.your_field }}</td>`); headers are generated automatically from `issue_columns`.
 
@@ -43,7 +43,7 @@ Adding a filter (e.g. filter by Triage):
 1. Add `<select id="triage">` to the template's `.toolbar`, with options from a new `triage_options` in `build_context` (e.g. sorted distinct `triage_text` values);
 2. Add `data-triage="{{ it.triage_text }}"` to each row;
 3. In the JS `apply()`, add `&& (!filterState.triage || tr.dataset.triage === filterState.triage)` following the `filterState.priority` pattern, and update `reset` accordingly.
-   You can add a matching assertion in `verify.py` following the `#priority` check.
+   You can add a matching assertion in `scripts/verify_report.py` following the `#priority` check.
 
 ## 5. Adjust aging thresholds / colors
 
@@ -70,19 +70,19 @@ Above a thousand rows, add a 120ms debounce to the `input` event on `#q`, otherw
 ## 8. Export PDF and reproducible builds
 
 ```bash
-# Build (using uv)
-uv run python scripts/build.py --data data.json --out report.html
-
 # Build the bundled example
-uv run python scripts/build.py --data assets/data.example.json --out assets/example-report.html
+uv run python -m app.reporting --data examples/data.1.example.json --out report.html
+
+# Regenerate the reference HTML sample
+uv run python -m app.reporting --data examples/data.1.example.json --out examples/example-report.html
 
 # Headless Chromium print (preserves @page and print styles)
 chromium --headless --no-pdf-header-footer --print-to-pdf=report.pdf report.html
 
-# Or use verify.py (also runs interaction checks)
-uv run python scripts/verify.py report.html --chromium /usr/bin/chromium --pdf report.pdf
+# Or use the verification script (also runs interaction checks)
+uv run python scripts/verify_report.py report.html --chromium /usr/bin/chromium --pdf report.pdf
 
 # Fix the timestamp so two builds are byte-for-byte identical
-SOURCE_DATE_EPOCH=$(date -d '2025-10-09 09:30' +%s) uv run python scripts/build.py
+SOURCE_DATE_EPOCH=$(date -d '2025-10-09 09:30' +%s) uv run python -m app.reporting
 ```
 In the browser you can also click "Print / Export PDF" in the report, which uses the same `@media print` rules.

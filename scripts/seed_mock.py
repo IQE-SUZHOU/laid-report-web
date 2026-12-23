@@ -14,12 +14,12 @@ from sqlalchemy import select, update
 from app.config import get_settings
 from app.db import create_engine, create_session_factory
 from app.models import Report, ReportVersion
-from app.services import report_engine
+from app.reporting import engine as report_engine
 from app.services.html_artifacts import sha256_hex, validate_html
 from app.services.versioning import ingest_report
 
 ROOT = Path(__file__).resolve().parents[1]
-EXAMPLE_PATH = ROOT / "skills" / "offline-report-html" / "assets" / "data.1.example.json"
+EXAMPLE_PATH = ROOT / "examples" / "data.1.example.json"
 
 COUNT = 75
 LEGACY_COUNT = 50

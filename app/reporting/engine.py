@@ -1,37 +1,40 @@
-#!/usr/bin/env python3
-"""Offline report builder: data.json + template.html -> single-file report.html.
+"""Report engine: report data JSON + template -> single-file offline HTML.
 
-Built for the Linux DKMS Staging Daily Test Report (schema_version 1.0):
-    python3 <skill>/scripts/build.py --data data.json --out report.html
-    python3 <skill>/scripts/build.py --data data.json --template ./my-template.html
+Built for the Linux DKMS Staging Daily Test Report (schema_version 1.0).
+Library entry point:
+    from app.reporting import engine
+    rendered = engine.render(data, built_at=...)
+
+Command line (see app/reporting/__main__.py):
+    uv run python -m app.reporting --data data.json --out report.html
+    uv run python -m app.reporting --data data.json --template ./my-template.html
 
 Path resolution order:
-    template: --template -> ./template.html -> <skill>/assets/template.html
+    template: --template -> ./template.html -> app/reporting/template.html
     data:     --data     -> ./data.json
     out:      --out      -> ./report.html
-
-Dependencies: jinja2 and jsonschema (pip install jinja2 jsonschema). Everything
-else is in the standard library.
 """
 from __future__ import annotations
 
-import argparse
 import datetime as dt
 import hashlib
 import json
 import os
 import re
-import sys
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+import anyio
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from jsonschema import Draft202012Validator
 
-SKILL_ROOT = Path(__file__).resolve().parent.parent
-SCHEMA_PATH = SKILL_ROOT / "references" / "data.schema.json"
+from app.services.diagnostics import Issue
+
+REPORT_DIR = Path(__file__).resolve().parent
+SCHEMA_PATH = REPORT_DIR / "data.schema.json"
+TEMPLATE_PATH = REPORT_DIR / "template.html"
 
 TEMPLATE_VERSION = "3.0.0"
 
@@ -78,7 +81,7 @@ EXTERNAL_PATTERNS = [
 
 
 class BuildError(Exception):
-    """Raised when data or template violates a constraint; main prints it."""
+    """Raised when data or template violates a constraint."""
 
 
 @dataclass(frozen=True)
@@ -90,7 +93,7 @@ class Diagnostic:
 
 
 class ReportValidationError(BuildError):
-    """Raised by render_report when data fails validation."""
+    """Raised by render() when data fails validation."""
 
     def __init__(self, diagnostics: list[Diagnostic]):
         self.diagnostics = list(diagnostics)
@@ -98,7 +101,7 @@ class ReportValidationError(BuildError):
 
 
 @dataclass(frozen=True)
-class RenderedReport:
+class Rendered:
     html: str
     data_digest: str
     template_version: str
@@ -158,7 +161,7 @@ def _schema_diagnostics(data: Any) -> list[Diagnostic]:
 
 
 def validate_schema(data) -> None:
-    """Validate data against references/data.schema.json before validate()."""
+    """Validate data against the bundled JSON Schema before validate()."""
     diagnostics = _schema_diagnostics(data)
     if diagnostics:
         lines = [f"{d.path or '<root>'}: {d.message}" for d in diagnostics]
@@ -557,8 +560,13 @@ def _resolve_built_at(value) -> dt.datetime:
     return dt.datetime.fromtimestamp(int(epoch)) if epoch else dt.datetime.now()
 
 
-def _render_html(data: dict, template_path: Path | None, built_at, allow_external: bool) -> RenderedReport:
-    template = template_path or (SKILL_ROOT / "assets" / "template.html")
+def _render_html(
+    data: dict,
+    template_path: Path | None,
+    built_at,
+    allow_external: bool,
+) -> Rendered:
+    template = template_path or TEMPLATE_PATH
     raw_template = Path(template).expanduser()
     if not raw_template.is_file():
         raise BuildError(f"Template file not found: {raw_template}")
@@ -584,7 +592,7 @@ def _render_html(data: dict, template_path: Path | None, built_at, allow_externa
         raise BuildError("Output self-check failed:\n" + "\n".join(errors))
 
     header = f"<!-- build: template v{TEMPLATE_VERSION} | data sha256:{digest[:10]} | {built_at_text} -->\n"
-    return RenderedReport(
+    return Rendered(
         html=header + html,
         data_digest=digest,
         template_version=TEMPLATE_VERSION,
@@ -593,12 +601,17 @@ def _render_html(data: dict, template_path: Path | None, built_at, allow_externa
     )
 
 
-def render_report(data: dict, template_path: Path | None = None, built_at=None,
-                  allow_external: bool = False) -> RenderedReport:
+def render(
+    data: dict,
+    *,
+    built_at: dt.datetime | None = None,
+    template_path: Path | None = None,
+    allow_external: bool = False,
+) -> Rendered:
     """Validate data, render it, and return the HTML plus provenance.
 
     Raises ReportValidationError (with path-bearing diagnostics) when the data is
-    invalid, and BuildError for template/bundled-output failures.
+    invalid, and BuildError for template/output failures.
     """
     diagnostics = validate_report_data(data)
     if diagnostics:
@@ -606,74 +619,95 @@ def render_report(data: dict, template_path: Path | None = None, built_at=None,
     return _render_html(data, template_path, built_at, allow_external)
 
 
-def resolve_paths(args) -> tuple[Path, Path, Path]:
-    template = Path(args.template).expanduser() if args.template else None
-    if template is None:
-        local = Path.cwd() / "template.html"
-        template = local if local.is_file() else SKILL_ROOT / "assets" / "template.html"
-    data = Path(args.data).expanduser() if args.data else Path.cwd() / "data.json"
-    out = Path(args.out).expanduser() if args.out else Path.cwd() / "report.html"
-    for label, p in (("Template", template), ("Data", data)):
-        if not p.is_file():
-            raise BuildError(f"{label} file not found: {p}")
-    return template, data, out
+def report_title(report_type: str) -> str:
+    return REPORT_TITLES.get(report_type, report_type)
 
 
-def render(template_path: Path, data_path: Path, out_path: Path, allow_external: bool) -> None:
-    raw = data_path.read_bytes()
-    try:
-        data = json.loads(raw.decode("utf-8"))
-    except json.JSONDecodeError as exc:
-        raise BuildError(f"{data_path.name} is not valid JSON: {exc}") from exc
-
-    validate_schema(data)
-    validate(data)
-    checks = cross_check(data)
-    rendered = _render_html(data, template_path, None, allow_external)
-    out_path.write_text(rendered.html, encoding="utf-8")
-
-    size_kb = out_path.stat().st_size / 1024
-    print(f"✓ Validation passed: {len(data['test_results']['per_product_family'])} product families · "
-          f"{len(data['test_results']['failed_cases'])} failed cases · "
-          f"{len(data['open_issues'])} open issues · build {data['build']['build_id']}")
-    print(f"✓ Cross-check passed: {' / '.join(checks)}")
-    print(f"✓ Self-check passed: no leftover placeholders, no external dependencies")
-    print(f"✓ Wrote {out_path}: {size_kb:.1f} KB, single file")
-    families = data["test_results"]["per_product_family"]
-    total_executed = sum(f["executed"] for f in families)
-    total_passed = sum(f["passed"] for f in families)
-    total_failed = sum(f["failed"] for f in families)
-    pass_rate = total_passed / total_executed * 100 if total_executed else 0.0
-    long_open = sum(1 for it in data["open_issues"] if it["open_days"] >= 90)
-    print(f"  Executed {total_executed:,} · Passed {total_passed:,} · "
-          f"Failed {total_failed:,} · Pass rate {pass_rate:.1f}% · "
-          f"Conclusion {data['expected']['promotion_conclusion']} · "
-          f"{long_open} open ≥ 90 days")
-    for w in rendered.warnings:
-        print(f"  ! {w}")
+def _issues(diagnostics: list[Diagnostic]) -> list[Issue]:
+    return [Issue(path=d.path, message=d.message) for d in diagnostics]
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description="Render data.json into a single-file offline test report")
-    parser.add_argument("--data", help="Data file (default: ./data.json)")
-    parser.add_argument("--template", help="Template file (default: ./template.html, "
-                                           "then <skill>/assets/template.html)")
-    parser.add_argument("--out", help="Output HTML (default: ./report.html)")
-    parser.add_argument("--allow-external", action="store_true",
-                        help="Allow external references in the output (errors by default)")
-    parser.add_argument("--version", action="version", version=f"offline-report-html {TEMPLATE_VERSION}")
-    args = parser.parse_args()
-
-    try:
-        template, data, out = resolve_paths(args)
-        render(template, data, out, args.allow_external)
-    except BuildError as exc:
-        print("✗ Build failed:", file=sys.stderr)
-        for line in str(exc).splitlines():
-            print(f"  - {line}", file=sys.stderr)
-        return 1
-    return 0
+def validate_report(data: Any) -> list[Issue]:
+    return _issues(validate_report_data(data))
 
 
-if __name__ == "__main__":
-    raise SystemExit(main())
+def canonical_digest(data: dict) -> str:
+    return data_digest(data)
+
+
+class Renderer:
+    def __init__(self, concurrency: int = 2):
+        self._semaphore = anyio.Semaphore(max(1, concurrency))
+
+    async def render(self, data: dict, *, built_at: dt.datetime | None = None) -> Rendered:
+        async with self._semaphore:
+            return await anyio.to_thread.run_sync(
+                lambda: render(data, built_at=built_at)
+            )
+
+
+@dataclass(frozen=True)
+class ReportFacts:
+    report_type: str
+    build_id: str
+    branch: str
+    report_date: str
+    conclusion: str
+    total_executed: int
+    total_passed: int
+    total_failed: int
+    failed_case_count: int
+    issue_count: int
+    search_text: str
+
+
+def extract_facts(data: dict) -> ReportFacts:
+    ctx = build_context(data, "", "")
+    build = data["build"]
+    parts: list[str] = [
+        ctx["report_title"],
+        data["report_type"],
+        build["build_id"],
+        build.get("commit", ""),
+        build["report_date"],
+        build["branch"],
+        ctx["promotion"]["conclusion"],
+        *data["test_scope"]["product_families"],
+    ]
+    for fc in data["test_results"]["failed_cases"]:
+        parts.extend(
+            [
+                fc["id"],
+                fc["test_case"],
+                fc["product_family"],
+                fc["asic"],
+                fc["os"],
+                fc["error_summary"],
+            ]
+        )
+    for issue in ctx["issues"]:
+        parts.extend(
+            [
+                issue["search_text"],
+                str(issue["open_days"]),
+            ]
+        )
+    rules = data["report_config"]["promotion_rules"]
+    parts.extend(rules["blocking_conditions"])
+    parts.extend(data["report_config"]["notes"])
+    if data["report_config"].get("contact"):
+        parts.append(data["report_config"]["contact"])
+
+    return ReportFacts(
+        report_type=data["report_type"],
+        build_id=build["build_id"],
+        branch=build["branch"],
+        report_date=build["report_date"],
+        conclusion=ctx["promotion"]["conclusion"],
+        total_executed=ctx["total_executed"],
+        total_passed=ctx["total_passed"],
+        total_failed=ctx["total_failed"],
+        failed_case_count=ctx["failed_case_count"],
+        issue_count=ctx["issue_count"],
+        search_text=" ".join(part for part in parts if part).lower(),
+    )

@@ -55,7 +55,7 @@ Content-Type: application/json
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `data` | object | Yes | `offline-report-html` v1.0 report JSON, validated against the full schema, semantic rules, and cross-checks |
+| `data` | object | Yes | Report data JSON (schema_version 1.0), validated against the full schema, semantic rules, and cross-checks |
 | `html` | string | Yes | Complete self-contained HTML document, stored as-is as an external artifact |
 | `note` | string | No | Note for this submission, up to 2000 characters, trimmed before saving |
 | `jenkins` | string | No | Jenkins instance identifier, for example `jenkins-a`. Up to 200 characters, trimmed before saving. Defaults to `""` when omitted |
@@ -73,14 +73,14 @@ When all five match, the submission belongs to the same report for that build on
 
 ### Validating `data`
 
-`data` must conform to `skills/offline-report-html/references/data.schema.json` and the rendering engine's semantic and cross-check rules, for example:
+`data` must conform to `app/reporting/data.schema.json` and the rendering engine's semantic and cross-check rules, for example:
 
 - Counts are consistent: `passed + failed = executed`, the failed-case count matches, and summary values in `expected` agree;
 - Failed-case IDs and open-issue keys are unique;
 - Failed-case to issue mappings and the promotion conclusion comply with `report_config.promotion_rules`;
 - Dates, URLs, and other fields satisfy schema constraints.
 
-For the full field reference, see `skills/offline-report-html/references/data-schema.md`; for sample data, see `skills/offline-report-html/assets/data.1.example.json`.
+For the full field reference, see [`docs/report-data-schema.md`](report-data-schema.md); for sample data, see [`examples/data.1.example.json`](../examples/data.1.example.json).
 
 ### Validating `html`
 
@@ -168,14 +168,14 @@ A report validation failure response summarizes issues from both `data` and `htm
 
 Sample assets in this repository:
 
-- JSON: `skills/offline-report-html/assets/data.1.example.json`
-- HTML: `skills/offline-report-html/assets/example-report.html`
+- JSON: `examples/data.1.example.json`
+- HTML: `examples/example-report.html`
 
-You can also regenerate HTML from JSON with the skill:
+You can also regenerate HTML from JSON with the built-in engine:
 
 ```bash
-uv run python skills/offline-report-html/scripts/build.py \
-  --data skills/offline-report-html/assets/data.1.example.json \
+uv run python -m app.reporting \
+  --data examples/data.1.example.json \
   --out report.html
 ```
 
@@ -188,8 +188,8 @@ API_TOKEN='your-token'
 BASE='http://127.0.0.1:8000'
 
 jq -n \
-  --argjson data "$(cat skills/offline-report-html/assets/data.1.example.json)" \
-  --rawfile html skills/offline-report-html/assets/example-report.html \
+  --argjson data "$(cat examples/data.1.example.json)" \
+  --rawfile html examples/example-report.html \
   --arg note 'nightly report' \
   --arg instance 'jenkins-a' \
   --arg pipeline 'nightly-regression' \
@@ -214,9 +214,9 @@ BASE = os.environ.get("REPORTWEB_URL", "http://127.0.0.1:8000")
 TOKEN = os.environ["API_TOKEN"]
 
 data = json.loads(
-    Path("skills/offline-report-html/assets/data.1.example.json").read_text(encoding="utf-8")
+    Path("examples/data.1.example.json").read_text(encoding="utf-8")
 )
-html = Path("skills/offline-report-html/assets/example-report.html").read_text(encoding="utf-8")
+html = Path("examples/example-report.html").read_text(encoding="utf-8")
 body = json.dumps(
     {
         "data": data,

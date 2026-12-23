@@ -3,7 +3,7 @@ from __future__ import annotations
 import copy
 from datetime import datetime
 
-from app.services import report_engine
+from app.reporting import engine as report_engine
 
 
 def test_example_data_valid(sample_data):

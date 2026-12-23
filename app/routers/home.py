@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.auth import require_user
 from app.db import get_session
 from app.models import EmailDelivery, Report, ReportVersion, utcnow
-from app.services.report_engine import report_title
+from app.reporting.engine import report_title
 from app.templating import templates
 
 router = APIRouter(dependencies=[Depends(require_user)])
