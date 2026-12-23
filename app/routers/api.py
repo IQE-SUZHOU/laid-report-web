@@ -20,10 +20,9 @@ class ReportSubmission(BaseModel):
     data: dict[str, Any]
     html: str
     note: str = Field(default="", max_length=2000)
-    jenkins: str = Field(min_length=1, max_length=200)
-    pipeline: str = Field(min_length=1, max_length=200)
+    project: str = Field(min_length=1, max_length=200)
 
-    @field_validator("jenkins", "pipeline", mode="before")
+    @field_validator("project", mode="before")
     @classmethod
     def strip_required_text(cls, value: Any) -> Any:
         return value.strip() if isinstance(value, str) else value
@@ -86,8 +85,7 @@ async def submit_report(
         data=body.data,
         html=body.html,
         note=body.note,
-        jenkins=body.jenkins,
-        pipeline=body.pipeline,
+        project=body.project,
         facts=facts,
     )
 

@@ -15,8 +15,7 @@
         <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
           <span class="report-meta-chip mono">{{ report.build_id }}</span>
           <span class="branch-chip">{{ report.branch }}</span>
-          {% if report.jenkins %}<span class="report-meta-chip mono">{{ report.jenkins }}</span>{% endif %}
-          {% if report.pipeline %}<span class="report-meta-chip mono">{{ report.pipeline }}</span>{% endif %}
+          {% if report.project %}<span class="report-meta-chip mono">{{ report.project }}</span>{% endif %}
           <span class="stat-pill bg-indigo-50 text-indigo-700">Latest v{{ report.latest_version_no }}</span>
           <span class="stat-pill bg-slate-100 text-slate-600">{{ versions|length }} immutable version{{ "" if versions|length == 1 else "s" }}</span>
         </div>
@@ -81,7 +80,7 @@
           </td>
           <td class="hidden whitespace-nowrap text-xs text-slate-500 2xl:table-cell">{{ v.report_date }}</td>
           <td class="whitespace-nowrap">
-            <span class="conclusion-pill {% if v.conclusion == 'PROMOTABLE' %}conclusion-pill-success{% elif v.conclusion == 'CONDITIONAL' %}conclusion-pill-warning{% elif v.conclusion == 'BLOCKED' %}conclusion-pill-error{% else %}conclusion-pill-muted{% endif %}">{{ v.conclusion }}</span>
+            <span class="conclusion-pill {% if v.conclusion == 'PROMOTABLE' %}conclusion-pill-success{% elif v.conclusion == 'REVIEW_REQUIRED' %}conclusion-pill-warning{% elif v.conclusion == 'BLOCKED' %}conclusion-pill-error{% else %}conclusion-pill-muted{% endif %}">{{ v.conclusion }}</span>
           </td>
           <td class="whitespace-nowrap text-right tabular-nums text-slate-600">{{ v.total_executed }} / <span class="font-medium text-emerald-700">{{ v.total_passed }}</span> / <span class="{% if v.total_failed %}font-semibold text-rose-600{% else %}text-slate-400{% endif %}">{{ v.total_failed }}</span></td>
           <td class="hidden whitespace-nowrap text-[0.7rem] text-slate-400 2xl:table-cell">{{ v.created_at|dt }}</td>

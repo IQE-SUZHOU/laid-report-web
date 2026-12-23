@@ -1,6 +1,6 @@
 """Render report data JSON into a single-file offline HTML report.
 
-    uv run python -m app.reporting --data examples/data.1.example.json --out report.html
+    uv run python -m app.reporting --data examples/data.3.example.json --out report.html
 """
 from __future__ import annotations
 
@@ -33,7 +33,6 @@ def build(template_path: Path, data_path: Path, out_path: Path, allow_external: 
         raise engine.BuildError(f"{data_path.name} is not valid JSON: {exc}") from exc
 
     engine.validate_schema(data)
-    engine.validate(data)
     checks = engine.cross_check(data)
     rendered = engine.render(
         data,
@@ -45,7 +44,7 @@ def build(template_path: Path, data_path: Path, out_path: Path, allow_external: 
     size_kb = out_path.stat().st_size / 1024
     print(
         f"✓ Validation passed: {len(data['test_results']['per_product_family'])} product families · "
-        f"{len(data['test_results']['failed_cases'])} failed cases · "
+        f"{data['test_results']['totals']['failed']} failed · "
         f"{len(data['open_issues'])} open issues · build {data['build']['build_id']}"
     )
     print(f"✓ Cross-check passed: {' / '.join(checks)}")
@@ -60,7 +59,7 @@ def build(template_path: Path, data_path: Path, out_path: Path, allow_external: 
     print(
         f"  Executed {total_executed:,} · Passed {total_passed:,} · "
         f"Failed {total_failed:,} · Pass rate {pass_rate:.1f}% · "
-        f"Conclusion {data['expected']['promotion_conclusion']} · "
+        f"Conclusion {data['test_results']['promotion_conclusion']} · "
         f"{long_open} open ≥ 90 days"
     )
     for warning in rendered.warnings:

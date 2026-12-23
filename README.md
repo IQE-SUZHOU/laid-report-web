@@ -6,9 +6,9 @@ Report Hub (package name `reportweb`) is a server-rendered web application for t
 
 ## Features
 
-- **Report library** — browse and search reports, filter by Jenkins instance, pipeline, report type, and conclusion; dashboard with activity overview and score trends.
+- **Report library** — browse and search reports, filter by project, report type, and conclusion; dashboard with activity overview and score trends.
 - **Versioned ingestion API** — `POST /api/v1/reports` accepts report JSON plus pre-rendered HTML. Each upload for the same build identity appends a new immutable version; older versions keep their original JSON and HTML.
-- **Validation** — submitted `data` is validated against the report data schema (schema_version 1.0) plus semantic and cross-check rules; submitted `html` must be a complete, self-contained document (no external scripts, stylesheets, imports, or resource loads).
+- **Validation** — submitted `data` is validated against the report data schema (schema_version 1.1) plus cross-check rules; submitted `html` must be a complete, self-contained document (no external scripts, stylesheets, imports, or resource loads).
 - **In-app editing** — edit report JSON in a form editor and re-render HTML with the built-in renderer.
 - **Email delivery** — configure SMTP servers, senders, and recipients in the UI; send a report version as an HTML email with delivery tracking.
 - **Authentication** — optional LDAP login for management pages with signed session cookies; the upload API uses its own Bearer token.
@@ -84,7 +84,7 @@ curl -X POST "$BASE/api/v1/reports" \
   --data-binary @payload.json
 ```
 
-A report's identity is `(jenkins, pipeline, report_type, build.build_id, build.branch)`; `jenkins` and `pipeline` are required request fields, and repeated uploads for the same identity append new versions. Interactive API docs are available at `/docs` and `/redoc` while the app is running.
+A report's identity is `(project, report_type, build.build_id, build.branch)`; `project` is a required request field, and repeated uploads for the same identity append new versions. Interactive API docs are available at `/docs` and `/redoc` while the app is running.
 
 For request/response schemas, validation rules, and full examples, see [`docs/report-upload-api.md`](docs/report-upload-api.md).
 
@@ -94,14 +94,14 @@ The built-in engine in [`app/reporting/`](app/reporting/engine.py) defines the r
 
 ```bash
 uv run python -m app.reporting \
-  --data examples/data.1.example.json \
+  --data examples/data.3.example.json \
   --out report.html
 ```
 
 - Engine and schema: [`app/reporting/engine.py`](app/reporting/engine.py), [`app/reporting/data.schema.json`](app/reporting/data.schema.json)
 - Field documentation: [`docs/report-data-schema.md`](docs/report-data-schema.md)
 - Engine overview and template guide: [`docs/report-engine.md`](docs/report-engine.md), [`docs/report-template-customization.md`](docs/report-template-customization.md)
-- Sample data and output: [`examples/data.1.example.json`](examples/data.1.example.json), [`examples/example-report.html`](examples/example-report.html)
+- Sample data and output: [`examples/data.3.example.json`](examples/data.3.example.json), [`examples/example-report.html`](examples/example-report.html)
 
 ## Testing
 

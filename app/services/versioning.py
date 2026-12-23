@@ -52,9 +52,8 @@ async def _lock_report(session: AsyncSession, report_id: int) -> None:
     )
 
 
-def _search_text(jenkins: str, pipeline: str, text: str) -> str:
-    prefix = " ".join(part for part in (jenkins, pipeline) if part)
-    return f"{prefix} {text}".strip() if prefix else text
+def _search_text(project: str, text: str) -> str:
+    return f"{project} {text}".strip() if project else text
 
 
 def _apply_facts(report: Report, version: ReportVersion) -> None:
@@ -114,20 +113,18 @@ async def ingest_report(
     data: dict,
     html: str,
     note: str = "",
-    jenkins: str,
-    pipeline: str,
+    project: str,
     facts: report_engine.ReportFacts | None = None,
 ) -> VersionResult:
     """Create a report if needed and append an API-submitted snapshot."""
     if session.in_transaction():
         await session.rollback()
-    jenkins = jenkins.strip()
-    pipeline = pipeline.strip()
-    if not jenkins or not pipeline:
-        raise ValueError("jenkins and pipeline are required")
+    project = project.strip()
+    if not project:
+        raise ValueError("project is required")
     facts = facts or report_engine.extract_facts(data)
     data_digest = report_engine.canonical_digest(data)
-    search_text = _search_text(jenkins, pipeline, facts.search_text)
+    search_text = _search_text(project, facts.search_text)
 
     last_error: Exception | None = None
     for attempt in range(8):
@@ -136,8 +133,7 @@ async def ingest_report(
                 now = utcnow()
                 report = await session.scalar(
                     select(Report).where(
-                        Report.jenkins == jenkins,
-                        Report.pipeline == pipeline,
+                        Report.project == project,
                         Report.report_type == facts.report_type,
                         Report.build_id == facts.build_id,
                         Report.branch == facts.branch,
@@ -145,8 +141,7 @@ async def ingest_report(
                 )
                 if report is None:
                     report = Report(
-                        jenkins=jenkins,
-                        pipeline=pipeline,
+                        project=project,
                         report_type=facts.report_type,
                         build_id=facts.build_id,
                         branch=facts.branch,
@@ -241,7 +236,7 @@ async def append_version(
                 await session.flush()
                 _apply_facts(report, version)
                 report.search_text = _search_text(
-                    report.jenkins, report.pipeline, facts.search_text
+                    report.project, facts.search_text
                 )
                 report.updated_at = now
                 return VersionResult(report.id, version_no, "created")

@@ -57,7 +57,7 @@ a{color:var(--link)}
 .banner{padding:11px 16px;text-align:center;font-size:15px;font-weight:700;letter-spacing:.05em;
   border:1px solid transparent;border-radius:3px}
 .banner-promotable{background:#e7f5ea;border-color:#b7dfc3;color:#1b7a34}
-.banner-conditional{background:#fff6e5;border-color:#f0cf98;color:#9a5b00}
+.banner-review-required{background:#fff6e5;border-color:#f0cf98;color:#9a5b00}
 .banner-blocked{background:#fdecea;border-color:#f0b8b5;color:#b42318}
 
 /* ---------- Tables ---------- */
@@ -85,6 +85,19 @@ table.issues td.key-cell a{color:var(--link);text-decoration:underline;text-unde
 table.issues td.num{text-align:right}
 td.age-warn{color:var(--warn);font-weight:600}
 td.age-critical{color:var(--fail);font-weight:700}
+
+/* ---------- Ticket Summary ---------- */
+.ticket-summary{margin:8px 0 4px;border:1px solid var(--line);border-radius:4px;background:#f7fafc;overflow:hidden}
+.ticket-summary-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:10px 14px;background:var(--header-bg);border-bottom:1px solid var(--line)}
+.ticket-summary-head h2{margin:0;font-size:15px;font-weight:700;color:var(--navy)}
+.ticket-summary-body{padding:12px 16px 14px}
+.ticket-summary-body .lead{margin:0 0 10px;font-size:13.5px;color:var(--ink);line-height:1.55}
+.ticket-summary-body .count-line{margin:0 0 8px;font-size:13.5px;color:var(--ink);font-weight:600}
+.ticket-summary-list{margin:0;padding-left:22px}
+.ticket-summary-list li{margin:6px 0;font-size:13px;line-height:1.55;color:var(--ink)}
+.ticket-summary-list a{color:var(--link);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.ticket-summary-list .meta{color:var(--muted);font-size:12px}
 
 /* ---------- Toolbar / filters ---------- */
 .toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 10px}
@@ -140,6 +153,7 @@ td.age-critical{color:var(--fail);font-weight:700}
   .banner,.reading,tr,.kpi{break-inside:avoid}
   table.kv th,table.kv td{padding:7px 10px}
   table.data-table th,table.data-table td{padding:6px 8px}
+  .ticket-summary-list li{break-inside:avoid}
   table.data-table thead{display:table-header-group}
   table.data-table tfoot{display:table-row-group}
   .sort-btn{padding:7px 8px}
@@ -172,7 +186,17 @@ td.age-critical{color:var(--fail);font-weight:700}
           <tr><th>Report Date</th><td>{{ build.report_date }}</td></tr>
           <tr><th>Branch</th><td>{{ build.branch }}</td></tr>
           {% if build.jenkins_job_url %}
-          <tr><th>Jenkins Job</th><td><a href="{{ build.jenkins_job_url }}" target="_blank" rel="noopener">View Jenkins job</a></td></tr>
+          <tr><th>Jenkins Job</th><td>
+            {% if build.jenkins_job_url|length == 1 %}
+            <a href="{{ build.jenkins_job_url[0] }}" target="_blank" rel="noopener">View Jenkins job</a>
+            {% else %}
+            <ul class="os-list">
+              {% for url in build.jenkins_job_url %}
+              <li><a href="{{ url }}" target="_blank" rel="noopener">Jenkins job {{ loop.index }}</a></li>
+              {% endfor %}
+            </ul>
+            {% endif %}
+          </td></tr>
           {% endif %}
           <tr>
             <th>OS</th>
@@ -205,51 +229,6 @@ td.age-critical{color:var(--fail);font-weight:700}
     <section>
       <h2 class="sec-title">Promotion Conclusion</h2>
       <div class="banner banner-{{ promotion.status }}">{{ promotion.conclusion }}</div>
-      {% if promotion_rules_text %}
-      <p class="caption">{{ promotion_rules_text }}</p>
-      {% endif %}
-    </section>
-
-    <section>
-      <div class="sec-head-row">
-        <h2 class="sec-title">Failed Cases</h2>
-        <span class="sec-meta">{{ failed_case_count }} failed case{% if failed_case_count != 1 %}s{% endif %}</span>
-      </div>
-      {% if failed_cases %}
-      <div class="table-wrap">
-        <table id="failed-table" class="data-table issues">
-          <thead>
-            <tr>
-              <th data-type="text"><button type="button" class="sort-btn">ID<span class="arrow"></span></button></th>
-              <th data-type="text"><button type="button" class="sort-btn">Test Case<span class="arrow"></span></button></th>
-              <th data-type="text"><button type="button" class="sort-btn">Product Family<span class="arrow"></span></button></th>
-              <th data-type="text"><button type="button" class="sort-btn">ASIC<span class="arrow"></span></button></th>
-              <th data-type="text"><button type="button" class="sort-btn">OS<span class="arrow"></span></button></th>
-              <th data-type="text"><button type="button" class="sort-btn">Error Summary<span class="arrow"></span></button></th>
-              <th data-type="text"><button type="button" class="sort-btn">Mapped Issue<span class="arrow"></span></button></th>
-              <th data-type="text"><button type="button" class="sort-btn">Log<span class="arrow"></span></button></th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for fc in failed_cases %}
-            <tr data-idx="{{ loop.index0 }}">
-              <td data-v="{{ fc.id }}">{{ fc.id }}</td>
-              <td data-v="{{ fc.test_case }}">{{ fc.test_case }}</td>
-              <td data-v="{{ fc.product_family }}">{{ fc.product_family }}</td>
-              <td data-v="{{ fc.asic }}">{{ fc.asic }}</td>
-              <td data-v="{{ fc.os }}">{{ fc.os }}</td>
-              <td data-v="{{ fc.error_summary }}" class="wrap summary-cell">{{ fc.error_summary }}</td>
-              <td data-v="{{ fc.issue_key }}" class="key-cell">{% if fc.mapped %}{% if fc.issue_url %}<a href="{{ fc.issue_url }}" target="_blank" rel="noopener">{{ fc.issue_key }}</a>{% else %}{{ fc.issue_key }}{% endif %}{% else %}<span class="fail">Unmapped</span>{% endif %}</td>
-              <td data-v="{{ fc.log_url or '' }}">{% if fc.log_url %}<a href="{{ fc.log_url }}" target="_blank" rel="noopener">Log</a>{% else %}-{% endif %}</td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-      <p class="caption">Each failed case is linked to the open issue defined in the failure-issue mapping. Click a column header to sort.</p>
-      {% else %}
-      <div class="empty show">No failed cases in this build.</div>
-      {% endif %}
     </section>
 
     <section>
@@ -272,7 +251,7 @@ td.age-critical{color:var(--fail);font-weight:700}
               <td data-v="{{ f.executed }}" style="text-align:right">{{ f.executed|int_fmt }}</td>
               <td data-v="{{ f.passed }}" class="pass" style="text-align:right">{{ f.passed|int_fmt }}</td>
               <td data-v="{{ f.failed }}" class="fail" style="text-align:right">{{ f.failed|int_fmt }}</td>
-              <td data-v="{{ f.pass_rate }}" style="text-align:right">{{ f.pass_rate|pct }}</td>
+              <td data-v="{{ f.pass_rate }}" style="text-align:right">{{ f.pass_rate_text }}</td>
             </tr>
             {% endfor %}
           </tbody>
@@ -282,10 +261,28 @@ td.age-critical{color:var(--fail);font-weight:700}
               <td style="text-align:right">{{ total_executed|int_fmt }}</td>
               <td class="pass" style="text-align:right">{{ total_passed|int_fmt }}</td>
               <td class="fail" style="text-align:right">{{ total_failed|int_fmt }}</td>
-              <td style="text-align:right">{{ pass_rate|pct }}</td>
+              <td style="text-align:right">{{ pass_rate_text }}</td>
             </tr>
           </tfoot>
         </table>
+      </div>
+    </section>
+
+    <section class="ticket-summary" aria-label="Ticket Summary">
+      <div class="ticket-summary-head">
+        <h2>Ticket Summary</h2>
+        <span class="sec-meta">{{ ticket_items|length }} ticket{{ "" if ticket_items|length == 1 else "s" }}</span>
+      </div>
+      <div class="ticket-summary-body">
+        <p class="lead">{{ ticket_lead }}</p>
+        {% if ticket_items %}
+        <p class="count-line">{{ ticket_items|length }} issue{{ "" if ticket_items|length == 1 else "s" }} {{ "was" if ticket_items|length == 1 else "were" }} identified during testing:</p>
+        <ul class="ticket-summary-list">
+          {% for item in ticket_items %}
+          <li>{% if item.url %}<a href="{{ item.url }}" target="_blank" rel="noopener">{{ item.key }}</a>{% else %}{{ item.key }}{% endif %} — {{ item.text }}<div class="meta">{{ item.meta }}</div></li>
+          {% endfor %}
+        </ul>
+        {% endif %}
       </div>
     </section>
 
@@ -303,14 +300,10 @@ td.age-critical{color:var(--fail);font-weight:700}
       </div>
 
       <div class="toolbar no-print">
-        <input type="search" id="q" placeholder="Search key, summary, ASIC, assignee…" aria-label="Search issues">
+        <input type="search" id="q" placeholder="Search key, summary, ASIC, affected tests, assignee…" aria-label="Search issues">
         <select id="priority" aria-label="Filter by priority">
           <option value="">All priorities</option>
           {% for p in priorities %}<option value="{{ p }}">{{ p }}</option>{% endfor %}
-        </select>
-        <select id="asic" aria-label="Filter by ASIC">
-          <option value="">All ASICs</option>
-          {% for a in asic_options %}<option value="{{ a }}">{{ a }}</option>{% endfor %}
         </select>
         <button type="button" class="btn btn-link" id="reset" hidden>Reset</button>
         <span class="count" id="count">Showing {{ issue_count }} / {{ issue_count }}</span>
@@ -328,26 +321,26 @@ td.age-critical{color:var(--fail);font-weight:700}
           </thead>
           <tbody>
             {% for it in issues %}
-            <tr data-idx="{{ loop.index0 }}" data-priority="{{ it.priority }}" data-asic="{{ it.asic_tokens|join('|') }}"
+            <tr data-idx="{{ loop.index0 }}" data-priority="{{ it.priority }}"
                 data-search="{{ it.search_text }}">
               {% for col in issue_columns %}
-              {% if col.name == 'Key' %}
+              {% if col.field == 'key' %}
               <td data-v="{{ it.key }}" class="key-cell">{% if it.url %}<a href="{{ it.url }}" target="_blank" rel="noopener">{{ it.key }}</a>{% else %}{{ it.key }}{% endif %}</td>
-              {% elif col.name == 'Summary' %}
+              {% elif col.field == 'summary' %}
               <td data-v="{{ it.summary }}" class="wrap summary-cell">{{ it.summary }}</td>
-              {% elif col.name == 'Affected Test Cases' %}
-              <td data-v="{{ it.affected_test_cases }}">{{ it.affected_test_cases }}</td>
-              {% elif col.name == 'ASIC' %}
-              <td data-v="{{ it.asic_text }}">{{ it.asic_text }}</td>
-              {% elif col.name == 'Priority' %}
+              {% elif col.field == 'affected_test_cases' %}
+              <td data-v="{{ it.affected_test_cases }}" class="wrap">{{ it.affected_test_cases }}</td>
+              {% elif col.field == 'asic' %}
+              <td data-v="{{ it.asic }}" title="{{ it.asic_raw }}">{{ it.asic }}</td>
+              {% elif col.field == 'priority' %}
               <td data-v="{{ it.priority }}">{{ it.priority }}</td>
-              {% elif col.name == 'Triage Assignment' %}
+              {% elif col.field == 'triage_text' %}
               <td data-v="{{ it.triage_text }}" class="wrap">{{ it.triage_text }}</td>
-              {% elif col.name == 'Assignee' %}
+              {% elif col.field == 'assignee' %}
               <td data-v="{{ it.assignee }}">{{ it.assignee }}</td>
-              {% elif col.name == 'Reporter' %}
-              <td data-v="{{ it.reporter }}">{{ it.reporter }}</td>
-              {% elif col.name == 'Open Days' %}
+              {% elif col.field == 'reporter_text' %}
+              <td data-v="{{ it.reporter_text }}">{{ it.reporter_text }}</td>
+              {% elif col.field == 'open_days' %}
               <td data-v="{{ it.open_days }}" class="num {{ it.aging }}">{{ it.open_days|int_fmt }}</td>
               {% endif %}
               {% endfor %}
@@ -386,7 +379,7 @@ td.age-critical{color:var(--fail);font-weight:700}
 (function () {
   'use strict';
 
-  /* ---------- Table sorting (shared by #family-table, #failed-table, and #issue-table) ---------- */
+  /* ---------- Table sorting (shared by #family-table and #issue-table) ---------- */
   function initSortable(table, onChange) {
     var tbody = table.tBodies[0];
     var headCells = Array.prototype.slice.call(table.tHead.rows[0].cells);
@@ -447,9 +440,6 @@ td.age-critical{color:var(--fail);font-weight:700}
   var familyTable = document.getElementById('family-table');
   if (familyTable) { initSortable(familyTable); }
 
-  var failedTable = document.getElementById('failed-table');
-  if (failedTable) { initSortable(failedTable); }
-
   /* ---------- Open Issue List: search / filter / sort ---------- */
   var issueTable = document.getElementById('issue-table');
   if (issueTable) {
@@ -457,25 +447,23 @@ td.age-critical{color:var(--fail);font-weight:700}
     var rows = Array.prototype.slice.call(tbody.rows);
     var input = document.getElementById('q');
     var prioritySel = document.getElementById('priority');
-    var asicSel = document.getElementById('asic');
     var resetBtn = document.getElementById('reset');
     var countEl = document.getElementById('count');
     var emptyEl = document.getElementById('empty');
-    var filterState = { q: '', priority: '', asic: '' };
+    var filterState = { q: '', priority: '' };
 
     function apply() {
       var shown = 0;
       rows.forEach(function (tr) {
         var ok = (!filterState.q || tr.dataset.search.indexOf(filterState.q) !== -1) &&
-                 (!filterState.priority || tr.dataset.priority === filterState.priority) &&
-                 (!filterState.asic || ('|' + tr.dataset.asic + '|').indexOf('|' + filterState.asic + '|') !== -1);
+                 (!filterState.priority || tr.dataset.priority === filterState.priority);
         tr.hidden = !ok;
         if (ok) { shown++; }
       });
       countEl.textContent = 'Showing ' + shown + ' / ' + rows.length;
       emptyEl.classList.toggle('show', shown === 0);
       var sorted = !!(issueTable.tHead && issueTable.tHead.querySelector('th[aria-sort]'));
-      resetBtn.hidden = !(filterState.q || filterState.priority || filterState.asic || sorted);
+      resetBtn.hidden = !(filterState.q || filterState.priority || sorted);
     }
 
     var sorter = initSortable(issueTable, apply);
@@ -490,18 +478,11 @@ td.age-critical{color:var(--fail);font-weight:700}
       apply();
     });
 
-    asicSel.addEventListener('change', function () {
-      filterState.asic = asicSel.value;
-      apply();
-    });
-
     resetBtn.addEventListener('click', function () {
       input.value = '';
       prioritySel.value = '';
-      asicSel.value = '';
       filterState.q = '';
       filterState.priority = '';
-      filterState.asic = '';
       sorter.reset();
       apply();
     });

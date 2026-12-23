@@ -1,6 +1,6 @@
 """Report engine: report data JSON + template -> single-file offline HTML.
 
-Built for the Linux DKMS Staging Daily Test Report (schema_version 1.0).
+Built for the Linux DKMS Staging Daily Test Report (schema_version 1.1).
 Library entry point:
     from app.reporting import engine
     rendered = engine.render(data, built_at=...)
@@ -21,7 +21,6 @@ import hashlib
 import json
 import os
 import re
-from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -36,7 +35,7 @@ REPORT_DIR = Path(__file__).resolve().parent
 SCHEMA_PATH = REPORT_DIR / "data.schema.json"
 TEMPLATE_PATH = REPORT_DIR / "template.html"
 
-TEMPLATE_VERSION = "3.0.0"
+TEMPLATE_VERSION = "3.2.0"
 
 REPORT_TITLES = {
     "dkms_staging_daily_test": "Linux DKMS Staging Daily Test Report",
@@ -49,7 +48,7 @@ OS_VENDOR_LABELS = {
 }
 PROMOTION_STATUS_BY_CONCLUSION = {
     "PROMOTABLE": "promotable",
-    "CONDITIONAL": "conditional",
+    "REVIEW_REQUIRED": "review-required",
     "BLOCKED": "blocked",
 }
 ISSUE_COLUMN_TYPES = {
@@ -62,6 +61,17 @@ ISSUE_COLUMN_TYPES = {
     "Assignee": "text",
     "Reporter": "text",
     "Open Days": "num",
+}
+ISSUE_COLUMN_FIELDS = {
+    "Key": "key",
+    "Summary": "summary",
+    "Affected Test Cases": "affected_test_cases",
+    "ASIC": "asic",
+    "Priority": "priority",
+    "Triage Assignment": "triage_text",
+    "Assignee": "assignee",
+    "Reporter": "reporter_text",
+    "Open Days": "open_days",
 }
 
 # Output self-check: the floor for an offline report is "no external dependency
@@ -112,30 +122,6 @@ class Rendered:
 # --------------------------------------------------------------------------- #
 # Normalization helpers
 # --------------------------------------------------------------------------- #
-def expand_asic_tokens(text: str) -> list[str]:
-    """Expand shorthand ASIC strings such as 'Navi2x/3x/4x' into full tokens.
-
-    Continuation segments that start with a digit inherit the leading alphabetic
-    prefix of the first segment. Other segments (e.g. 'Navi3x passthrough')
-    remain single tokens.
-    """
-    parts = [part.strip() for part in text.split("/")]
-    if any(not part for part in parts):
-        raise ValueError("ASIC string contains an empty segment")
-    match = re.match(r"^([A-Za-z]+)", parts[0])
-    prefix = match.group(1) if match else ""
-    tokens: list[str] = []
-    for index, part in enumerate(parts):
-        if index > 0 and re.match(r"^\d", part):
-            if not prefix:
-                raise ValueError(
-                    f"cannot expand ASIC shorthand segment '{part}' without an alphabetic prefix"
-                )
-            part = prefix + part
-        tokens.append(part)
-    return tokens
-
-
 def vendor_label(key: str) -> str:
     return OS_VENDOR_LABELS.get(key, key[:1].upper() + key[1:])
 
@@ -161,34 +147,11 @@ def _schema_diagnostics(data: Any) -> list[Diagnostic]:
 
 
 def validate_schema(data) -> None:
-    """Validate data against the bundled JSON Schema before validate()."""
+    """Validate data against the bundled JSON Schema before cross_check()."""
     diagnostics = _schema_diagnostics(data)
     if diagnostics:
         lines = [f"{d.path or '<root>'}: {d.message}" for d in diagnostics]
         raise BuildError("Schema validation failed:\n" + "\n".join(lines))
-
-
-def _semantic_diagnostics(data: dict) -> list[Diagnostic]:
-    errors: list[Diagnostic] = []
-    for i, issue in enumerate(data["open_issues"]):
-        base = f"open_issues[{i}]"
-        try:
-            expand_asic_tokens(issue["asic"])
-        except ValueError as exc:
-            errors.append(Diagnostic(f"{base}.asic", str(exc)))
-        created = issue["created"]
-        try:
-            dt.date.fromisoformat(created)
-        except ValueError:
-            errors.append(Diagnostic(f"{base}.created", f"is not a valid calendar date: {created}"))
-    return errors
-
-
-def validate(data: dict) -> None:
-    """Semantic checks that JSON Schema cannot express (dates, shorthand parsing)."""
-    diagnostics = _semantic_diagnostics(data)
-    if diagnostics:
-        raise BuildError("\n".join(f"{d.path}: {d.message}" for d in diagnostics))
 
 
 def _cross_diagnostics(data: dict) -> list[Diagnostic]:
@@ -199,7 +162,6 @@ def _cross_diagnostics(data: dict) -> list[Diagnostic]:
         errors.append(Diagnostic(path, message))
 
     families = data["test_results"]["per_product_family"]
-    failed_cases = data["test_results"]["failed_cases"]
     scope_names = data["test_scope"]["product_families"]
     result_names = [fam["product_family"] for fam in families]
 
@@ -227,123 +189,45 @@ def _cross_diagnostics(data: dict) -> list[Diagnostic]:
             parts.append("results not in test_scope " + ", ".join(extra_results))
         add("test_results.per_product_family", "Product family scope mismatch: " + "; ".join(parts))
 
-    failed_ids = [fc["id"] for fc in failed_cases]
-    dup_failed = sorted({i for i in failed_ids if failed_ids.count(i) > 1})
-    if dup_failed:
-        add("test_results.failed_cases", "Duplicate failed case ids: " + ", ".join(dup_failed))
-    unknown_failed_families = sorted(
-        {fc["product_family"] for fc in failed_cases} - set(scope_names)
-    )
-    if unknown_failed_families:
-        add(
-            "test_results.failed_cases",
-            "failed_cases references product family not in test_scope: "
-            + ", ".join(unknown_failed_families),
-        )
-
-    failed_counts = Counter(fc["product_family"] for fc in failed_cases)
-    for i, fam in enumerate(families):
-        actual = failed_counts.get(fam["product_family"], 0)
-        if actual != fam["failed"]:
-            add(
-                f"test_results.per_product_family[{i}].failed",
-                f"Failed case count mismatch: {fam['product_family']} lists {actual} failed case(s) "
-                f"but per_product_family.failed is {fam['failed']}",
-            )
-    total_failed_cases = len(failed_cases)
-    total_failed_reported = sum(fam["failed"] for fam in families)
-    if total_failed_cases != total_failed_reported:
-        add(
-            "test_results.failed_cases",
-            f"Failed case count mismatch: failed_cases has {total_failed_cases} entry(ies) "
-            f"but product families total {total_failed_reported} failed",
-        )
-
     issue_keys = [issue["key"] for issue in data["open_issues"]]
     dup_keys = sorted({k for k in issue_keys if issue_keys.count(k) > 1})
     if dup_keys:
         add("open_issues", f"Duplicate issue keys: {', '.join(dup_keys)}")
-    known_issue_keys = set(issue_keys)
 
-    expected = data["expected"]
-    total_executed = sum(f["executed"] for f in families)
-    total_passed = sum(f["passed"] for f in families)
-    total_failed = sum(f["failed"] for f in families)
     computed_totals = {
-        "executed": total_executed,
-        "passed": total_passed,
-        "failed": total_failed,
+        "executed": sum(f["executed"] for f in families),
+        "passed": sum(f["passed"] for f in families),
+        "failed": sum(f["failed"] for f in families),
     }
+    reported_totals = data["test_results"]["totals"]
     for key in ("executed", "passed", "failed"):
-        got = expected["totals"][key]
+        got = reported_totals[key]
         if got != computed_totals[key]:
             add(
-                f"expected.totals.{key}",
-                f"Expected totals mismatch: expected.totals.{key} is {got} but computed {computed_totals[key]}",
+                f"test_results.totals.{key}",
+                f"Totals mismatch: test_results.totals.{key} is {got} "
+                f"but product families sum to {computed_totals[key]}",
             )
-
-    mapping = expected["failure_issue_mapping"]
-    failed_id_set = set(failed_ids)
-    unknown_case_refs = sorted(set(mapping) - failed_id_set)
-    if unknown_case_refs:
-        add(
-            "expected.failure_issue_mapping",
-            "failure_issue_mapping references unknown failed case(s): " + ", ".join(unknown_case_refs),
-        )
-    unknown_issue_refs = sorted({v for v in mapping.values() if v not in known_issue_keys})
-    if unknown_issue_refs:
-        add(
-            "expected.failure_issue_mapping",
-            "failure_issue_mapping references unknown open issue(s): " + ", ".join(unknown_issue_refs),
-        )
-
-    rules = data["report_config"]["promotion_rules"]
-    conclusion = expected["promotion_conclusion"]
-    unmatched = sorted(failed_id_set - set(mapping))
-    if unmatched and rules["unmatched_failure_requires_review"] and conclusion == "PROMOTABLE":
-        add(
-            "expected.promotion_conclusion",
-            "Unmatched failures require review per promotion_rules, so "
-            "expected.promotion_conclusion cannot be PROMOTABLE: " + ", ".join(unmatched),
-        )
-    if rules["known_issue_is_blocking"] and mapping and conclusion == "PROMOTABLE":
-        add(
-            "expected.promotion_conclusion",
-            "Known issues are blocking per promotion_rules, so "
-            "expected.promotion_conclusion cannot be PROMOTABLE",
-        )
     return errors
 
 
 def validate_report_data(data: Any) -> list[Diagnostic]:
-    """Return every structural, semantic, and cross-field problem with a value."""
+    """Return every structural and cross-field problem with a value."""
     schema_errors = _schema_diagnostics(data)
     if schema_errors:
         return schema_errors
-    diagnostics = _semantic_diagnostics(data)
-    diagnostics.extend(_cross_diagnostics(data))
-    return diagnostics
+    return _cross_diagnostics(data)
 
 
 def _cross_summary(data: dict) -> list[str]:
     families = data["test_results"]["per_product_family"]
-    failed_cases = data["test_results"]["failed_cases"]
-    known_issue_keys = {issue["key"] for issue in data["open_issues"]}
-    mapping = data["expected"]["failure_issue_mapping"]
-    total_executed = sum(f["executed"] for f in families)
-    total_passed = sum(f["passed"] for f in families)
-    total_failed = sum(f["failed"] for f in families)
-    mapped_count = sum(
-        1 for fc in failed_cases
-        if fc["id"] in mapping and mapping[fc["id"]] in known_issue_keys
-    )
+    totals = data["test_results"]["totals"]
     return [
-        f"Product family totals: Executed {total_executed:,} / Passed {total_passed:,} / "
-        f"Failed {total_failed:,}; every family satisfies passed + failed = executed",
-        f"{len(failed_cases)} failed cases match per-family failed counts",
-        f"{len(data['open_issues'])} open issues, all keys unique",
-        f"Expected totals, promotion conclusion {data['expected']['promotion_conclusion']}, and "
-        f"{mapped_count}/{len(failed_cases)} failure-issue mappings are consistent",
+        f"Product family totals: Executed {totals['executed']:,} / Passed {totals['passed']:,} / "
+        f"Failed {totals['failed']:,}; every family satisfies passed + failed = executed",
+        "test_results.totals matches the sums of per_product_family",
+        f"{len(data['open_issues'])} open issues, all keys unique; "
+        f"promotion conclusion {data['test_results']['promotion_conclusion']}",
     ]
 
 
@@ -370,7 +254,7 @@ def pct(v, digits: int = 1) -> str:
 # Aggregation: templates only receive precomputed values
 # --------------------------------------------------------------------------- #
 def build_context(data: dict, digest: str, built_at: str) -> dict:
-    report_title = REPORT_TITLES[data["report_type"]]
+    report_title = data["report_title"]
     notice = data.get("sanitization_note", "")
 
     scope = data["test_scope"]
@@ -383,22 +267,26 @@ def build_context(data: dict, digest: str, built_at: str) -> dict:
     families = []
     for fam in data["test_results"]["per_product_family"]:
         rate = fam["passed"] / fam["executed"] * 100 if fam["executed"] else 0.0
-        families.append({**fam, "pass_rate": rate})
+        families.append({
+            **fam,
+            "pass_rate": rate,
+            "pass_rate_text": pct(rate) if fam["executed"] else "—",
+        })
 
-    total_executed = sum(f["executed"] for f in families)
-    total_passed = sum(f["passed"] for f in families)
-    total_failed = sum(f["failed"] for f in families)
+    totals = data["test_results"]["totals"]
+    total_executed = totals["executed"]
+    total_passed = totals["passed"]
+    total_failed = totals["failed"]
     pass_rate = total_passed / total_executed * 100 if total_executed else 0.0
+    pass_rate_text = pct(pass_rate) if total_executed else "—"
 
     issues = []
     for issue in data["open_issues"]:
-        tokens = expand_asic_tokens(issue["asic"])
         triage_text = issue["triage_assignment"] if issue["triage_assignment"] is not None else "-"
         search_parts = [
-            issue["key"], issue["tracker"], issue["summary"], issue["affected_test_cases"],
-            issue["asic"], *tokens, issue["priority"], triage_text,
-            *(["unassigned"] if issue["triage_assignment"] is None else []),
-            issue["assignee"], issue["reporter"], issue["created"],
+            issue["key"], issue["tracker"], issue["summary"], issue["priority"],
+            triage_text, *(["unassigned"] if issue["triage_assignment"] is None else []),
+            issue["assignee"], issue["asic"], issue["asic_raw"], issue["affected_test_cases"],
         ]
         search_text = " ".join(search_parts).lower()
         if issue["open_days"] >= 90:
@@ -409,9 +297,8 @@ def build_context(data: dict, digest: str, built_at: str) -> dict:
             aging = ""
         issues.append({
             **issue,
-            "asic_tokens": tokens,
-            "asic_text": "/".join(tokens),
             "triage_text": triage_text,
+            "reporter_text": "-",
             "search_text": search_text,
             "aging": aging,
         })
@@ -438,49 +325,40 @@ def build_context(data: dict, digest: str, built_at: str) -> dict:
     ]
 
     priorities = sorted({it["priority"] for it in issues})
-    asic_options: list[str] = []
-    for it in issues:
-        for token in it["asic_tokens"]:
-            if token not in asic_options:
-                asic_options.append(token)
-
-    mapping = data["expected"]["failure_issue_mapping"]
-    issue_url_by_key = {issue["key"]: issue.get("url", "") for issue in data["open_issues"]}
-    failed_cases = []
-    for fc in data["test_results"]["failed_cases"]:
-        issue_key = mapping.get(fc["id"], "")
-        failed_cases.append({
-            **fc,
-            "issue_key": issue_key,
-            "issue_url": issue_url_by_key.get(issue_key, ""),
-            "mapped": bool(issue_key),
-        })
-
     config = data["report_config"]
     issue_columns = [
-        {"name": name, "type": ISSUE_COLUMN_TYPES[name]}
+        {
+            "name": name,
+            "field": ISSUE_COLUMN_FIELDS[name],
+            "type": ISSUE_COLUMN_TYPES[name],
+        }
         for name in config["open_issue_columns"]
     ]
-    rules = config["promotion_rules"]
-    rule_parts = [
-        "Known issues are blocking" if rules["known_issue_is_blocking"] else "Known issues are not blocking",
-        "Unmatched failures require review" if rules["unmatched_failure_requires_review"]
-        else "Unmatched failures do not require review",
-    ]
-    promotion_rules_text = "; ".join(rule_parts) + "."
-    if rules["blocking_conditions"]:
-        promotion_rules_text += " Blocking conditions: " + "; ".join(rules["blocking_conditions"]) + "."
 
-    conclusion = data["expected"]["promotion_conclusion"]
+    issue_urls = {issue["key"]: issue.get("url", "") for issue in data["open_issues"]}
+    ticket_summary = data["ticket_summary"]
+    ticket_items = [
+        {**item, "url": issue_urls.get(item["key"], "")}
+        for item in ticket_summary["items"]
+    ]
+
+    conclusion = data["test_results"]["promotion_conclusion"]
     promotion = {
         "conclusion": conclusion,
         "status": PROMOTION_STATUS_BY_CONCLUSION[conclusion],
     }
 
+    raw_build = data["build"]
+    build = {
+        **raw_build,
+        "commit_url": raw_build.get("commit_url", ""),
+        "jenkins_job_url": list(raw_build.get("jenkins_job_url", [])),
+    }
+
     return {
         "report_title": report_title,
         "notice": notice,
-        "build": data["build"],
+        "build": build,
         "os_standard": os_standard,
         "os_customer": os_customer,
         "families": families,
@@ -489,17 +367,16 @@ def build_context(data: dict, digest: str, built_at: str) -> dict:
         "total_passed": total_passed,
         "total_failed": total_failed,
         "pass_rate": pass_rate,
+        "pass_rate_text": pass_rate_text,
         "promotion": promotion,
-        "promotion_rules_text": promotion_rules_text,
-        "failed_cases": failed_cases,
-        "failed_case_count": len(failed_cases),
         "issues": issues,
         "issue_count": issue_count,
         "long_open_count": long_open_count,
         "issue_columns": issue_columns,
+        "ticket_lead": ticket_summary["lead"],
+        "ticket_items": ticket_items,
         "aging_buckets": aging_buckets,
         "priorities": priorities,
-        "asic_options": asic_options,
         "footer_notes": config["notes"],
         "contact": config.get("contact", ""),
         "template_version": TEMPLATE_VERSION,
@@ -674,17 +551,6 @@ def extract_facts(data: dict) -> ReportFacts:
         ctx["promotion"]["conclusion"],
         *data["test_scope"]["product_families"],
     ]
-    for fc in data["test_results"]["failed_cases"]:
-        parts.extend(
-            [
-                fc["id"],
-                fc["test_case"],
-                fc["product_family"],
-                fc["asic"],
-                fc["os"],
-                fc["error_summary"],
-            ]
-        )
     for issue in ctx["issues"]:
         parts.extend(
             [
@@ -692,8 +558,9 @@ def extract_facts(data: dict) -> ReportFacts:
                 str(issue["open_days"]),
             ]
         )
-    rules = data["report_config"]["promotion_rules"]
-    parts.extend(rules["blocking_conditions"])
+    parts.append(ctx["ticket_lead"])
+    for item in ctx["ticket_items"]:
+        parts.extend([item["key"], item["text"], item["meta"]])
     parts.extend(data["report_config"]["notes"])
     if data["report_config"].get("contact"):
         parts.append(data["report_config"]["contact"])
@@ -707,7 +574,7 @@ def extract_facts(data: dict) -> ReportFacts:
         total_executed=ctx["total_executed"],
         total_passed=ctx["total_passed"],
         total_failed=ctx["total_failed"],
-        failed_case_count=ctx["failed_case_count"],
+        failed_case_count=ctx["total_failed"],
         issue_count=ctx["issue_count"],
         search_text=" ".join(part for part in parts if part).lower(),
     )

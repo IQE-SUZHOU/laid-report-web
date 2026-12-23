@@ -26,7 +26,7 @@ async def test_home_dashboard_shows_stats_and_activity(
     client, app, sample_data, sample_html
 ):
     submitted = await post_report(
-        client, sample_data, sample_html, jenkins="jenkins-a", pipeline="nightly"
+        client, sample_data, sample_html, project="dkms"
     )
     report_id = submitted.json()["report_id"]
     await add_smtp_settings(app)
@@ -52,64 +52,60 @@ async def test_home_dashboard_shows_stats_and_activity(
     assert "Failed tests" in page.text
     assert "Email deliveries" in page.text
     assert "1 sent" in page.text
-    assert "Jenkins pipelines" in page.text
-    assert "jenkins-a" in page.text
-    assert "nightly" in page.text
+    assert "Projects" in page.text
+    assert "dkms" in page.text
+    assert "1 review required" in page.text
     assert f"/reports/{report_id}" in page.text
 
 
-async def test_home_shows_jenkins_pipeline_hierarchy_and_links(
+async def test_home_shows_project_groups_and_links(
     client, sample_data, sample_html
 ):
-    a_nightly = copy.deepcopy(sample_data)
-    a_nightly["build"]["build_id"] = "BUILD-1001"
-    a_nightly_second = copy.deepcopy(sample_data)
-    a_nightly_second["build"]["build_id"] = "BUILD-1002"
-    a_release = copy.deepcopy(sample_data)
-    a_release["build"]["build_id"] = "BUILD-2001"
-    b_smoke = copy.deepcopy(sample_data)
-    b_smoke["build"]["build_id"] = "BUILD-1001"
+    first_data = copy.deepcopy(sample_data)
+    first_data["build"]["build_id"] = "BUILD-1001"
+    second_data = copy.deepcopy(sample_data)
+    second_data["build"]["build_id"] = "BUILD-1002"
+    other_project_data = copy.deepcopy(sample_data)
+    other_project_data["build"]["build_id"] = "BUILD-2001"
 
     first = await post_report(
-        client, a_nightly, sample_html, jenkins="jenkins-a", pipeline="nightly"
+        client, first_data, sample_html, project="dkms"
     )
     second = await post_report(
-        client, a_nightly_second, sample_html, jenkins="jenkins-a", pipeline="nightly"
+        client, second_data, sample_html, project="dkms"
     )
     third = await post_report(
-        client, a_release, sample_html, jenkins="jenkins-a", pipeline="release"
+        client, other_project_data, sample_html, project="rocm-validation"
     )
-    fourth = await post_report(
-        client, b_smoke, sample_html, jenkins="jenkins-b", pipeline="smoke"
-    )
-    assert all(r.status_code == 201 for r in (first, second, third, fourth))
+    assert all(r.status_code == 201 for r in (first, second, third))
 
     page = await client.get("/")
     assert page.status_code == 200
-    assert "Jenkins pipelines" in page.text
-    assert "jenkins-a" in page.text and "jenkins-b" in page.text
-    assert "nightly" in page.text and "release" in page.text and "smoke" in page.text
-    for result in (first, second, third, fourth):
+    assert "Projects" in page.text
+    assert "dkms" in page.text and "rocm-validation" in page.text
+    for result in (first, second, third):
         assert f"/reports/{result.json()['report_id']}" in page.text
-    assert "/reports?jenkins=jenkins-a&amp;pipeline=nightly" in page.text
-    assert "/reports?jenkins=jenkins-a" in page.text
+    assert "/reports?project=dkms&amp;report_type=dkms_staging_daily_test" in page.text
+    assert "/reports?project=dkms" in page.text
 
-    pipeline_list = await client.get(
+    project_list = await client.get(
         "/reports",
         params={
-            "jenkins": "jenkins-a",
-            "pipeline": "nightly",
+            "project": "dkms",
             "report_type": "dkms_staging_daily_test",
         },
     )
-    assert pipeline_list.status_code == 200
-    assert "BUILD-1001" in pipeline_list.text
-    assert "BUILD-1002" in pipeline_list.text
-    assert "BUILD-2001" not in pipeline_list.text
-    assert "Pipeline: nightly" in pipeline_list.text
-    assert "jenkins-b" not in pipeline_list.text
+    assert project_list.status_code == 200
+    assert "BUILD-1001" in project_list.text
+    assert "BUILD-1002" in project_list.text
+    assert "BUILD-2001" not in project_list.text
+    assert "Project: dkms" in project_list.text
+    assert "rocm-validation" not in project_list.text
 
-    jenkins_list = await client.get("/reports", params={"jenkins": "jenkins-a"})
-    assert jenkins_list.status_code == 200
-    assert "BUILD-2001" in jenkins_list.text
-    assert "jenkins-b" not in jenkins_list.text
+    other_list = await client.get(
+        "/reports", params={"project": "rocm-validation"}
+    )
+    assert other_list.status_code == 200
+    assert "BUILD-2001" in other_list.text
+    assert "BUILD-1002" not in other_list.text
+    assert "Project: rocm-validation" in other_list.text

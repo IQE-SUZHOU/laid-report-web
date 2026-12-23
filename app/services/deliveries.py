@@ -90,10 +90,8 @@ async def send_version(
                 ).encode("utf-8")
                 filename = attachment_filename(report.build_id, version.version_no)
                 source_lines = ""
-                if report.jenkins:
-                    source_lines += f"Jenkins: {report.jenkins}\n"
-                if report.pipeline:
-                    source_lines += f"Pipeline: {report.pipeline}\n"
+                if report.project:
+                    source_lines += f"Project: {report.project}\n"
                 body = (
                     f"{report.build_id} · {version.report_date} · {report.branch}\n"
                     f"{source_lines}"
@@ -119,8 +117,7 @@ async def send_version(
                     report_type=report.report_type,
                     build_id=report.build_id,
                     branch=report.branch,
-                    jenkins=report.jenkins,
-                    pipeline=report.pipeline,
+                    project=report.project,
                     version_no=version.version_no,
                     report_date=version.report_date,
                     html_sha256=version.html_sha256,

@@ -104,10 +104,9 @@ def _exact_filter(request: Request, name: str, limit: int = 200) -> str | None:
 async def report_list(request: Request, session: Annotated[AsyncSession, Depends(get_session)]):
     q = (request.query_params.get("q") or "").strip()[:200]
     conclusion = request.query_params.get("conclusion") or ""
-    if conclusion not in ("", "PROMOTABLE", "CONDITIONAL", "BLOCKED"):
+    if conclusion not in ("", "PROMOTABLE", "REVIEW_REQUIRED", "BLOCKED"):
         conclusion = ""
-    jenkins = _exact_filter(request, "jenkins")
-    pipeline = _exact_filter(request, "pipeline")
+    project = _exact_filter(request, "project")
     report_type = _exact_filter(request, "report_type", limit=100)
     try:
         page = max(1, int(request.query_params.get("page") or 1))
@@ -118,10 +117,8 @@ async def report_list(request: Request, session: Annotated[AsyncSession, Depends
     conditions = []
     if conclusion:
         conditions.append(Report.conclusion == conclusion)
-    if jenkins is not None:
-        conditions.append(Report.jenkins == jenkins)
-    if pipeline is not None:
-        conditions.append(Report.pipeline == pipeline)
+    if project is not None:
+        conditions.append(Report.project == project)
     if report_type is not None:
         conditions.append(Report.report_type == report_type)
     for term in q.lower().split()[:8]:
@@ -147,8 +144,7 @@ async def report_list(request: Request, session: Annotated[AsyncSession, Depends
     query_base = {
         "q": q,
         "conclusion": conclusion,
-        "jenkins": jenkins,
-        "pipeline": pipeline,
+        "project": project,
         "report_type": report_type,
     }
     return templates.TemplateResponse(
@@ -158,8 +154,7 @@ async def report_list(request: Request, session: Annotated[AsyncSession, Depends
             "reports": rows,
             "q": q,
             "conclusion": conclusion,
-            "jenkins": jenkins,
-            "pipeline": pipeline,
+            "project": project,
             "report_type": report_type,
             "page": page,
             "pages": pages,
@@ -539,9 +534,7 @@ async def _send_context(
             f"{report_engine.report_title(report.report_type)} · {report.build_id} · "
             f"v{version.version_no} · {version.report_date}"
         )
-        prefix = " · ".join(
-            part for part in (report.jenkins, report.pipeline) if part
-        )
+        prefix = report.project
         if prefix:
             subject = f"{prefix} · {subject}"
     return {

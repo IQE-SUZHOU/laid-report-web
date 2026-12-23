@@ -77,8 +77,7 @@ async def home(
     group_rows = (
         await session.execute(
             select(
-                Report.jenkins,
-                Report.pipeline,
+                Report.project,
                 Report.report_type,
                 func.count(Report.id),
                 func.max(Report.updated_at),
@@ -86,75 +85,71 @@ async def home(
                     func.sum(case((Report.conclusion == "PROMOTABLE", 1), else_=0)), 0
                 ),
                 func.coalesce(
-                    func.sum(case((Report.conclusion == "CONDITIONAL", 1), else_=0)), 0
+                    func.sum(case((Report.conclusion == "REVIEW_REQUIRED", 1), else_=0)), 0
                 ),
                 func.coalesce(
                     func.sum(case((Report.conclusion == "BLOCKED", 1), else_=0)), 0
                 ),
             )
-            .group_by(Report.jenkins, Report.pipeline, Report.report_type)
+            .group_by(Report.project, Report.report_type)
             .order_by(
                 func.max(Report.updated_at).desc(),
-                Report.jenkins,
-                Report.pipeline,
+                Report.project,
                 Report.report_type,
             )
         )
     ).all()
 
-    pipeline_map: dict[tuple[str, str, str], dict] = {}
-    jenkins_map: dict[str, dict] = {}
+    report_type_map: dict[tuple[str, str], dict] = {}
+    project_map: dict[str, dict] = {}
     for (
-        jenkins,
-        pipeline_name,
+        project_name,
         report_type,
         report_count,
         latest_updated,
         promotable,
-        conditional,
+        review_required,
         blocked,
     ) in group_rows:
-        jenkins = jenkins or ""
-        pipeline_name = pipeline_name or ""
+        project_name = project_name or ""
         report_type = report_type or ""
-        pipeline = {
-            "jenkins": jenkins,
-            "pipeline": pipeline_name,
+        type_label = report_title(report_type)
+        report_type_row = {
+            "project": project_name,
             "report_type": report_type,
-            "name": pipeline_name or "Default pipeline",
-            "type_label": report_title(report_type),
+            "name": type_label,
+            "type_label": type_label,
             "report_count": int(report_count),
             "promotable": int(promotable),
-            "conditional": int(conditional),
+            "review_required": int(review_required),
             "blocked": int(blocked),
             "updated_at": latest_updated,
             "reports_url": _reports_url(
-                jenkins=jenkins,
-                pipeline=pipeline_name,
+                project=project_name,
                 report_type=report_type,
             ),
             "recent": [],
         }
-        pipeline_map[(jenkins, pipeline_name, report_type)] = pipeline
-        group = jenkins_map.get(jenkins)
+        report_type_map[(project_name, report_type)] = report_type_row
+        group = project_map.get(project_name)
         if group is None:
             group = {
-                "jenkins": jenkins,
-                "name": jenkins or "Default Jenkins",
+                "project": project_name,
+                "name": project_name or "Unassigned project",
                 "report_count": 0,
-                "pipelines": [],
-                "reports_url": _reports_url(jenkins=jenkins),
+                "report_types": [],
+                "reports_url": _reports_url(project=project_name),
             }
-            jenkins_map[jenkins] = group
-        group["pipelines"].append(pipeline)
-        group["report_count"] += pipeline["report_count"]
+            project_map[project_name] = group
+        group["report_types"].append(report_type_row)
+        group["report_count"] += report_type_row["report_count"]
 
     ranked = (
         select(
             Report.id.label("report_id"),
             func.row_number()
             .over(
-                partition_by=(Report.jenkins, Report.pipeline, Report.report_type),
+                partition_by=(Report.project, Report.report_type),
                 order_by=(Report.updated_at.desc(), Report.id.desc()),
             )
             .label("rn"),
@@ -170,25 +165,25 @@ async def home(
         )
     ).all()
     for report, _rank in recent_rows:
-        pipeline = pipeline_map.get(
-            (report.jenkins, report.pipeline, report.report_type)
+        report_type_row = report_type_map.get(
+            (report.project, report.report_type)
         )
-        if pipeline is not None:
-            pipeline["recent"].append(report)
+        if report_type_row is not None:
+            report_type_row["recent"].append(report)
 
-    for group in jenkins_map.values():
-        group["pipelines"].sort(
+    for group in project_map.values():
+        group["report_types"].sort(
             key=lambda item: (
                 _sort_time(item["updated_at"]),
                 item["name"],
             ),
             reverse=True,
         )
-    jenkins_groups = sorted(
-        jenkins_map.values(),
+    project_groups = sorted(
+        project_map.values(),
         key=lambda group: (
             max(
-                (_sort_time(item["updated_at"]) for item in group["pipelines"]),
+                (_sort_time(item["updated_at"]) for item in group["report_types"]),
                 default=datetime.min,
             ),
             group["name"],
@@ -214,6 +209,6 @@ async def home(
             "delivery_sent": delivery_counts.get("sent", 0),
             "delivery_failed": delivery_counts.get("failed", 0),
             "delivery_pending": delivery_counts.get("pending", 0),
-            "jenkins_groups": jenkins_groups,
+            "project_groups": project_groups,
         },
     )

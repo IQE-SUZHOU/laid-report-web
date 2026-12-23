@@ -41,17 +41,17 @@ async def test_submit_persists_original_json_and_html_and_views(
         assert version.template_version is None
         assert version.note == "initial"
         assert version.html_codec == "zlib"
-        assert version.conclusion == "PROMOTABLE"
-        assert version.total_executed == 248
+        assert version.conclusion == "REVIEW_REQUIRED"
+        assert version.total_executed == 123
         report = await session.get(Report, report_id)
         assert report.latest_version_no == 1
-        assert report.total_failed == 12
+        assert report.total_failed == 4
         assert "watchpoint" in report.search_text
 
     index = await client.get("/reports")
     assert index.status_code == 200
-    assert "BUILD-0001" in index.text
-    assert "PROMOTABLE" in index.text
+    assert "11047" in index.text
+    assert "REVIEW_REQUIRED" in index.text
 
     view = await client.get(f"/reports/{report_id}?v=1")
     assert view.status_code == 200
@@ -73,7 +73,7 @@ async def test_submit_persists_original_json_and_html_and_views(
     assert download.status_code == 200
     assert download.text == sample_html
     assert download.headers["content-disposition"] == (
-        'attachment; filename="report-BUILD-0001-v1.html"'
+        'attachment; filename="report-11047-v1.html"'
     )
 
 
@@ -101,7 +101,7 @@ async def test_api_auth_and_disabled(client, app, sample_data, sample_html):
     assert await _count(app, ReportVersion) == 0
 
 
-async def test_jenkins_and_pipeline_are_required(
+async def test_project_is_required(
     client, app, sample_data, sample_html
 ):
     base = {"data": sample_data, "html": sample_html}
@@ -109,9 +109,10 @@ async def test_jenkins_and_pipeline_are_required(
         base,
         {**base, "jenkins": "jenkins-a"},
         {**base, "pipeline": "nightly"},
-        {**base, "jenkins": "", "pipeline": "nightly"},
-        {**base, "jenkins": "jenkins-a", "pipeline": "   "},
-        {**base, "jenkins": "x" * 201, "pipeline": "nightly"},
+        {**base, "jenkins": "jenkins-a", "pipeline": "nightly"},
+        {**base, "project": ""},
+        {**base, "project": "   "},
+        {**base, "project": "x" * 201},
     ]
     for payload in invalid_payloads:
         response = await client.post(
@@ -120,16 +121,14 @@ async def test_jenkins_and_pipeline_are_required(
         assert response.status_code == 422
         assert "detail" in response.json()
 
-    for field in ("jenkins", "pipeline"):
-        response = await client.post(
-            "/api/v1/reports",
-            headers=AUTH,
-            json={**base, "jenkins": "jenkins-a", "pipeline": "nightly"}
-            | {field: "  "},
-        )
-        assert response.status_code == 422
-        locs = [error["loc"] for error in response.json()["detail"]]
-        assert ["body", field] in locs
+    response = await client.post(
+        "/api/v1/reports",
+        headers=AUTH,
+        json={**base, "project": "  "},
+    )
+    assert response.status_code == 422
+    locs = [error["loc"] for error in response.json()["detail"]]
+    assert ["body", "project"] in locs
 
     assert await _count(app, Report) == 0
     assert await _count(app, ReportVersion) == 0
@@ -169,18 +168,18 @@ async def test_repeat_upload_appends_new_version_under_same_build(
         assert report.latest_version_no == 3
 
 
-async def test_same_build_id_on_different_instances_stays_separate(
+async def test_same_build_id_on_different_projects_stays_separate(
     client, app, sample_data, sample_html
 ):
     first = await post_report(
-        client, sample_data, sample_html, jenkins="jenkins-a"
+        client, sample_data, sample_html, project="dkms"
     )
     assert first.status_code == 201
     first_payload = first.json()
     assert first_payload["version_no"] == 1
 
     second = await post_report(
-        client, sample_data, sample_html, jenkins="jenkins-b"
+        client, sample_data, sample_html, project="rocm-validation"
     )
     assert second.status_code == 201
     second_payload = second.json()
@@ -188,7 +187,7 @@ async def test_same_build_id_on_different_instances_stays_separate(
     assert second_payload["report_id"] != first_payload["report_id"]
 
     again = await post_report(
-        client, sample_data, sample_html, jenkins=" jenkins-a "
+        client, sample_data, sample_html, project=" dkms "
     )
     assert again.status_code == 201
     again_payload = again.json()
@@ -199,44 +198,12 @@ async def test_same_build_id_on_different_instances_stays_separate(
     assert await _count(app, ReportVersion) == 3
     async with app.state.session_factory() as session:
         report = await session.get(Report, first_payload["report_id"])
-        assert report.jenkins == "jenkins-a"
-        assert "jenkins-a" in report.search_text
+        assert report.project == "dkms"
+        assert "dkms" in report.search_text
 
-    found = await client.get("/reports?q=jenkins-b")
+    found = await client.get("/reports?q=rocm-validation")
     assert found.status_code == 200
-    assert "BUILD-0001" in found.text
-
-
-async def test_same_build_id_on_different_pipelines_stays_separate(
-    client, app, sample_data, sample_html
-):
-    first = await post_report(
-        client, sample_data, sample_html, jenkins="jenkins-a", pipeline="nightly"
-    )
-    assert first.status_code == 201
-    first_payload = first.json()
-
-    second = await post_report(
-        client, sample_data, sample_html, jenkins="jenkins-a", pipeline="release"
-    )
-    assert second.status_code == 201
-    second_payload = second.json()
-    assert second_payload["report_id"] != first_payload["report_id"]
-    assert second_payload["version_no"] == 1
-
-    again = await post_report(
-        client, sample_data, sample_html, jenkins=" jenkins-a ", pipeline=" nightly "
-    )
-    assert again.status_code == 201
-    assert again.json()["report_id"] == first_payload["report_id"]
-    assert again.json()["version_no"] == 2
-
-    assert await _count(app, Report) == 2
-    async with app.state.session_factory() as session:
-        report = await session.get(Report, first_payload["report_id"])
-        assert report.jenkins == "jenkins-a"
-        assert report.pipeline == "nightly"
-        assert "nightly" in report.search_text
+    assert "11047" in found.text
 
 
 async def test_grouping_identity_and_latest_search(
@@ -254,15 +221,15 @@ async def test_grouping_identity_and_latest_search(
 
     assert await _count(app, Report) == 1
     found_new = await client.get("/reports?q=newcommit999")
-    assert "BUILD-0001" in found_new.text
+    assert "11047" in found_new.text
     old_search = await client.get("/reports?q=abc1234")
-    assert "BUILD-0001" not in old_search.text
+    assert "11047" not in old_search.text
     assert "No matching reports" in old_search.text
 
     found_issue = await client.get("/reports?q=watchpoint")
-    assert "BUILD-0001" in found_issue.text
+    assert "11047" in found_issue.text
     found_family = await client.get("/reports?q=Navi4x")
-    assert "BUILD-0001" in found_family.text
+    assert "11047" in found_family.text
 
     view = await client.get(f"/reports/{report_id}")
     assert view.status_code == 200
@@ -271,21 +238,21 @@ async def test_grouping_identity_and_latest_search(
 
 
 async def test_conclusion_filter_and_pagination(client, sample_data, sample_html):
-    conditional = copy.deepcopy(sample_data)
-    conditional["build"]["build_id"] = "BUILD-COND-0099"
-    conditional["expected"]["promotion_conclusion"] = "CONDITIONAL"
-    response = await post_report(client, conditional, sample_html)
+    promotable = copy.deepcopy(sample_data)
+    promotable["build"]["build_id"] = "BUILD-PROMO-0099"
+    promotable["test_results"]["promotion_conclusion"] = "PROMOTABLE"
+    response = await post_report(client, promotable, sample_html)
     assert response.status_code == 201
 
     base = await post_report(client, sample_data, sample_html)
     assert base.status_code == 201
 
-    filtered = await client.get("/reports?conclusion=CONDITIONAL")
-    assert "BUILD-COND-0099" in filtered.text
-    assert "BUILD-0001" not in filtered.text
-    promotable = await client.get("/reports?conclusion=PROMOTABLE")
-    assert "BUILD-0001" in promotable.text
-    assert "BUILD-COND-0099" not in promotable.text
+    filtered = await client.get("/reports?conclusion=REVIEW_REQUIRED")
+    assert "11047" in filtered.text
+    assert "BUILD-PROMO-0099" not in filtered.text
+    promotable_list = await client.get("/reports?conclusion=PROMOTABLE")
+    assert "BUILD-PROMO-0099" in promotable_list.text
+    assert "11047" not in promotable_list.text
 
     for index in range(2, 27):
         data = copy.deepcopy(sample_data)
@@ -298,7 +265,7 @@ async def test_conclusion_filter_and_pagination(client, sample_data, sample_html
     assert "27 total" in first_page.text
     second_page = await client.get("/reports?page=2")
     assert "Page 2 of 2" in second_page.text
-    assert "BUILD-0001" in second_page.text
+    assert "11047" in second_page.text
     assert "BUILD-PAGE-0002" not in second_page.text
 
 
@@ -312,7 +279,7 @@ async def test_validation_errors_do_not_create_versions(
     assert body["detail"] == "Report validation failed"
     paths = {error["path"] for error in body["errors"]}
     assert "test_results.per_product_family[2].passed" in paths
-    assert "expected.totals.passed" in paths
+    assert "test_results.totals.passed" in paths
 
     bad_html = sample_html.replace(
         "</body>", '<script src="https://evil.example/x.js"></script></body>'
@@ -432,7 +399,7 @@ async def test_report_delete_cascades_versions_but_keeps_delivery_audit(
         delivery = await session.scalar(select(EmailDelivery))
         assert delivery.version_id is None
         assert delivery.report_ref == report_id
-        assert delivery.build_id == "BUILD-0001"
+        assert delivery.build_id == "11047"
         assert delivery.status == "sent"
         assert delivery.version_no == 1
 

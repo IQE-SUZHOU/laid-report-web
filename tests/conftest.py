@@ -16,7 +16,7 @@ from app.reporting import engine as report_engine
 from app.services.mail import MailSendError
 
 ROOT = Path(__file__).resolve().parents[1]
-EXAMPLE_PATH = ROOT / "examples" / "data.1.example.json"
+EXAMPLE_PATH = ROOT / "examples" / "data.3.example.json"
 FIXED_BUILT_AT = datetime(2026, 1, 2, 3, 4, 5)
 
 
@@ -90,8 +90,7 @@ async def post_report(
     html: str,
     *,
     note: str = "",
-    jenkins: str = "jenkins-a",
-    pipeline: str = "nightly",
+    project: str = "dkms",
     headers: dict[str, str] | None = None,
 ) -> httpx.Response:
     request_headers = dict(AUTH)
@@ -104,8 +103,7 @@ async def post_report(
             "data": data,
             "html": html,
             "note": note,
-            "jenkins": jenkins,
-            "pipeline": pipeline,
+            "project": project,
         },
     )
 

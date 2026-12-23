@@ -46,6 +46,7 @@ async def test_form_roundtrip_matches_rendered_template(client, sample_data, sam
     assert ("present.sanitization_note", "1") in pairs
     assert ("present.customer_os", "1") in pairs
     assert ("report_type", "dkms_staging_daily_test") in pairs
+    assert ("report_title", "Linux DKMS Staging Daily Test Report") in pairs
     assert _roundtrip_digest(pairs) == report_engine.canonical_digest(sample_data)
 
 
@@ -59,13 +60,12 @@ async def test_form_roundtrip_preserves_optional_and_types(
     variant["build"].pop("jenkins_job_url")
     variant["open_issues"][2].pop("url")
     variant["open_issues"][0]["open_days"] = 92.0
-    variant["test_results"]["failed_cases"][0].pop("log_url")
     variant["report_config"].pop("contact")
     variant["report_config"]["open_issue_columns"] = [
         "Open Days",
         "Key",
         "Summary",
-        "ASIC",
+        "Reporter",
     ]
 
     submitted = await post_report(client, variant, sample_html)
@@ -82,6 +82,29 @@ async def test_form_roundtrip_preserves_optional_and_types(
     assert report_engine.canonical_digest(result.data) == report_engine.canonical_digest(variant)
 
 
+async def test_ticket_summary_and_jenkins_urls_roundtrip(
+    client, sample_data, sample_html
+):
+    submitted = await post_report(client, sample_data, sample_html)
+    pairs = await _get_form_pairs(client, submitted.json()["report_id"])
+    changed = replace_value(pairs, "ticket_summary.lead", "Updated summary lead")
+    changed = replace_value(changed, "ticket.0.text", "Updated ticket text")
+    changed = replace_value(
+        changed,
+        "build.jenkins_job_url",
+        "https://example.com/job/1/\nhttps://example.com/job/2/",
+    )
+    result = parse_form(changed)
+    assert result.issues == []
+    assert result.data["ticket_summary"]["lead"] == "Updated summary lead"
+    assert result.data["ticket_summary"]["items"][0]["text"] == "Updated ticket text"
+    assert result.data["build"]["jenkins_job_url"] == [
+        "https://example.com/job/1/",
+        "https://example.com/job/2/",
+    ]
+    assert report_engine.validate_report(result.data) == []
+
+
 async def test_form_columns_order_and_blank_rows(client, sample_data, sample_html):
     submitted = await post_report(client, sample_data, sample_html)
     pairs = await _get_form_pairs(client, submitted.json()["report_id"])
@@ -93,16 +116,12 @@ async def test_form_columns_order_and_blank_rows(client, sample_data, sample_htm
         ("columns.key.order", "2"),
         ("issue.99.tracker", "jira"),
         ("issue.99.open_days", ""),
-        ("failed_case.99.id", ""),
-        ("failed_case.99.error_summary", ""),
     ]
     result = parse_form(filtered)
     assert result.issues == []
     assert result.data["report_config"]["open_issue_columns"] == ["Summary", "Key"]
     assert len(result.data["open_issues"]) == len(sample_data["open_issues"])
-    assert len(result.data["test_results"]["failed_cases"]) == len(
-        sample_data["test_results"]["failed_cases"]
-    )
+    assert "failed_cases" not in result.data["test_results"]
     assert report_engine.validate_report(result.data) == []
 
 
@@ -111,12 +130,12 @@ def _issue_pairs(index: int, key: str) -> list[tuple[str, str]]:
         (f"issue.{index}.key", key),
         (f"issue.{index}.tracker", "jira"),
         (f"issue.{index}.summary", f"summary {key}"),
-        (f"issue.{index}.affected_test_cases", "case"),
-        (f"issue.{index}.asic", "Navi1x"),
         (f"issue.{index}.priority", "P2"),
+        (f"issue.{index}.triage_assignment", ""),
         (f"issue.{index}.assignee", "owner"),
-        (f"issue.{index}.reporter", "reporter"),
-        (f"issue.{index}.created", "2026-01-01"),
+        (f"issue.{index}.asic_raw", "MI308X"),
+        (f"issue.{index}.asic", "MI3xx"),
+        (f"issue.{index}.affected_test_cases", "XGMI UE"),
         (f"issue.{index}.open_days", "3"),
     ]
 
@@ -142,11 +161,17 @@ def test_form_row_order_follows_numeric_index():
         "JIRA-10",
         "JIRA-20",
     ]
+    assert result.data["open_issues"][0]["triage_assignment"] is None
     assert [
         family["product_family"]
         for family in result.data["test_results"]["per_product_family"]
     ] == ["First", "Second"]
     assert result.data["test_scope"]["product_families"] == ["First", "Second"]
+    assert result.data["test_results"]["totals"] == {
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+    }
 
 
 async def test_preview_valid_and_structured_errors(client, sample_data, sample_html):
@@ -158,8 +183,8 @@ async def test_preview_valid_and_structured_errors(client, sample_data, sample_h
     assert ok.status_code == 200
     assert ok.headers["content-type"].startswith("text/html")
     assert "Linux DKMS Staging Daily Test Report" in ok.text
-    assert "BUILD-0001" in ok.text
-    assert "template v3.0.0" in ok.text.splitlines()[0]
+    assert "11047" in ok.text
+    assert "template v3.2.0" in ok.text.splitlines()[0]
 
     bad_counts = replace_value(pairs, "family.0.passed", "999")
     bad = await post_form(client, f"/reports/{report_id}/preview", bad_counts)
@@ -167,21 +192,22 @@ async def test_preview_valid_and_structured_errors(client, sample_data, sample_h
     paths = {issue["path"] for issue in bad.json()["issues"]}
     assert paths == {"test_results.per_product_family[0].passed"}
 
-    duplicate_key = replace_value(pairs, "issue.1.key", "JIRA-1001")
+    duplicate_key = replace_value(
+        pairs, "issue.1.key", sample_data["open_issues"][0]["key"]
+    )
     dup = await post_form(client, f"/reports/{report_id}/preview", duplicate_key)
     assert dup.status_code == 422
     paths = {issue["path"] for issue in dup.json()["issues"]}
     assert "open_issues" in paths
-    assert "expected.failure_issue_mapping" in paths
 
-    bad_date = replace_value(pairs, "issue.0.created", "2026-02-30")
-    date_response = await post_form(
-        client, f"/reports/{report_id}/preview", bad_date
+    blank_title = replace_value(pairs, "report_title", "")
+    title_response = await post_form(
+        client, f"/reports/{report_id}/preview", blank_title
     )
-    assert date_response.status_code == 422
+    assert title_response.status_code == 422
     assert any(
-        issue["path"] == "open_issues[0].created"
-        for issue in date_response.json()["issues"]
+        issue["path"] == "report_title"
+        for issue in title_response.json()["issues"]
     )
 
 
@@ -189,8 +215,8 @@ async def test_preview_never_persists(client, app, sample_data, sample_html):
     submitted = await post_report(client, sample_data, sample_html)
     report_id = submitted.json()["report_id"]
     pairs = await _get_form_pairs(client, report_id)
-    changed = replace_value(pairs, "family.0.passed", "20")
-    changed = replace_value(changed, "family.0.failed", "1")
+    changed = replace_value(pairs, "family.1.passed", "22")
+    changed = replace_value(changed, "family.1.failed", "2")
     changed = replace_value(changed, "issue.0.summary", "changed preview only")
     response = await post_form(client, f"/reports/{report_id}/preview", changed)
     assert response.status_code == 200
@@ -216,7 +242,9 @@ async def test_save_noop_does_not_replace_external_html(
         f"/reports/{report_id}?v=1&notice=nochange"
     )
 
-    whitespace = replace_value(pairs, "issue.0.summary", "  " + sample_data["open_issues"][0]["summary"] + " \n")
+    whitespace = replace_value(
+        pairs, "issue.0.assignee", "  " + sample_data["open_issues"][0]["assignee"] + " \n"
+    )
     spaced = await post_form(
         client, f"/reports/{report_id}/save", whitespace, HX
     )
@@ -266,7 +294,7 @@ async def test_save_changed_appends_new_version_and_preserves_old(
         )
         assert v1.html_codec == "zlib"
         assert v2.source == "edit"
-        assert v2.template_version == "3.0.0"
+        assert v2.template_version == "3.2.0"
         assert v2.base_version_no == 1
         assert v2.note == "manual edit"
         assert v2.data_digest == expected_digest
@@ -285,7 +313,7 @@ async def test_save_changed_appends_new_version_and_preserves_old(
         )
         assert decompress_html(v1.html, v1.html_codec) == sample_html
         html_v2 = decompress_html(v2.html, v2.html_codec)
-        assert html_v2.startswith("<!-- build: template v3.0.0")
+        assert html_v2.startswith("<!-- build: template v3.2.0")
         assert new_summary in html_v2
 
     view = await client.get(f"/reports/{report_id}?v=1")
@@ -377,8 +405,7 @@ async def test_save_conflict_retries_on_integrity_error(settings, sample_html, s
             session,
             data=sample_data,
             html=sample_html,
-            jenkins="jenkins-a",
-            pipeline="nightly",
+            project="dkms",
         )
         rendered = report_engine.render(sample_data)
         second = await append_version(
@@ -394,4 +421,3 @@ async def test_save_conflict_retries_on_integrity_error(settings, sample_html, s
         assert second.outcome == "unchanged"
         assert second.version_no == 1
     await engine.dispose()
-

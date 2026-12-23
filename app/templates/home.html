@@ -79,40 +79,40 @@
   </section>
 </div>
 
-{% set ns = namespace(pipelines=0) %}
-{% for j in jenkins_groups %}{% set ns.pipelines = ns.pipelines + j.pipelines|length %}{% endfor %}
+{% set ns = namespace(report_types=0) %}
+{% for group in project_groups %}{% set ns.report_types = ns.report_types + group.report_types|length %}{% endfor %}
 
 <section class="mt-9">
   <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
     <div>
-      <h2 class="section-heading">Jenkins pipelines</h2>
-      <p class="mt-1.5 text-sm text-slate-500">Browse reports by Jenkins instance and pipeline, then open a build report directly.</p>
+      <h2 class="section-heading">Projects</h2>
+      <p class="mt-1.5 text-sm text-slate-500">Browse reports by project, then open a build report directly.</p>
     </div>
-    {% if jenkins_groups %}
+    {% if project_groups %}
     <div class="flex flex-wrap items-center gap-2">
-      <span class="stat-pill bg-indigo-50 text-indigo-700">{{ jenkins_groups|length }} Jenkins instance{{ "" if jenkins_groups|length == 1 else "s" }}</span>
-      <span class="stat-pill bg-sky-50 text-sky-700">{{ ns.pipelines }} pipeline{{ "" if ns.pipelines == 1 else "s" }}</span>
+      <span class="stat-pill bg-indigo-50 text-indigo-700">{{ project_groups|length }} project{{ "" if project_groups|length == 1 else "s" }}</span>
+      <span class="stat-pill bg-sky-50 text-sky-700">{{ ns.report_types }} report type{{ "" if ns.report_types == 1 else "s" }}</span>
     </div>
     {% endif %}
   </div>
 
-  {% if jenkins_groups %}
+  {% if project_groups %}
   <div class="space-y-5">
-    {% for j in jenkins_groups %}
-    <article class="pipeline-card">
-      <header class="jenkins-header">
+    {% for g in project_groups %}
+    <article class="project-card">
+      <header class="project-header">
         <div class="relative flex flex-wrap items-center justify-between gap-3">
           <div class="flex min-w-0 items-center gap-3">
-            <span class="jenkins-mark">{{ icon("server", "h-5 w-5") }}</span>
+            <span class="project-mark">{{ icon("server", "h-5 w-5") }}</span>
             <div class="min-w-0">
-              <p class="jenkins-kicker">Jenkins instance</p>
-              <h3 class="jenkins-name mt-0.5 truncate">{{ j.name }}</h3>
+              <p class="project-kicker">Project</p>
+              <h3 class="project-name mt-0.5 truncate">{{ g.name }}</h3>
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <span class="glass-chip">{{ j.pipelines|length }} pipeline{{ "" if j.pipelines|length == 1 else "s" }}</span>
-            <span class="glass-chip">{{ j.report_count }} report{{ "" if j.report_count == 1 else "s" }}</span>
-            <a href="{{ j.reports_url }}" class="glass-btn">
+            <span class="glass-chip">{{ g.report_types|length }} report type{{ "" if g.report_types|length == 1 else "s" }}</span>
+            <span class="glass-chip">{{ g.report_count }} report{{ "" if g.report_count == 1 else "s" }}</span>
+            <a href="{{ g.reports_url }}" class="glass-btn">
               All reports {{ icon("arrow-right", "h-3 w-3") }}
             </a>
           </div>
@@ -120,51 +120,50 @@
       </header>
 
       <div class="divide-y divide-slate-100">
-        {% for p in j.pipelines %}
-        <div class="pipeline-row">
+        {% for t in g.report_types %}
+        <div class="report-type-row">
           <div class="flex flex-wrap items-start justify-between gap-4">
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-2">
-                <a href="{{ p.reports_url }}" class="pipeline-name">{{ p.name }}</a>
-                <span class="meta-chip">{{ p.type_label }}</span>
-                <span class="count-chip">{{ p.report_count }} report{{ "" if p.report_count == 1 else "s" }}</span>
+                <a href="{{ t.reports_url }}" class="report-type-name">{{ t.type_label }}</a>
+                <span class="count-chip">{{ t.report_count }} report{{ "" if t.report_count == 1 else "s" }}</span>
               </div>
               <div class="mt-3 flex flex-wrap items-center gap-2.5">
-                {% set total = p.report_count or 1 %}
-                <div class="segbar w-36 sm:w-56" role="img" aria-label="{{ p.promotable }} promotable, {{ p.conditional }} conditional, {{ p.blocked }} blocked">
-                  {% if p.promotable %}<span class="seg-green" style="width: {{ (p.promotable * 100 / total)|round(1) }}%"></span>{% endif %}
-                  {% if p.conditional %}<span class="seg-amber" style="width: {{ (p.conditional * 100 / total)|round(1) }}%"></span>{% endif %}
-                  {% if p.blocked %}<span class="seg-red" style="width: {{ (p.blocked * 100 / total)|round(1) }}%"></span>{% endif %}
+                {% set total = t.report_count or 1 %}
+                <div class="segbar w-36 sm:w-56" role="img" aria-label="{{ t.promotable }} promotable, {{ t.review_required }} review required, {{ t.blocked }} blocked">
+                  {% if t.promotable %}<span class="seg-green" style="width: {{ (t.promotable * 100 / total)|round(1) }}%"></span>{% endif %}
+                  {% if t.review_required %}<span class="seg-amber" style="width: {{ (t.review_required * 100 / total)|round(1) }}%"></span>{% endif %}
+                  {% if t.blocked %}<span class="seg-red" style="width: {{ (t.blocked * 100 / total)|round(1) }}%"></span>{% endif %}
                 </div>
-                {% if p.promotable %}
-                <span class="soft-badge soft-badge-success">{{ p.promotable }} promotable</span>
+                {% if t.promotable %}
+                <span class="soft-badge soft-badge-success">{{ t.promotable }} promotable</span>
                 {% endif %}
-                {% if p.conditional %}
-                <span class="soft-badge soft-badge-warning">{{ p.conditional }} conditional</span>
+                {% if t.review_required %}
+                <span class="soft-badge soft-badge-warning">{{ t.review_required }} review required</span>
                 {% endif %}
-                {% if p.blocked %}
-                <span class="soft-badge soft-badge-error">{{ p.blocked }} blocked</span>
+                {% if t.blocked %}
+                <span class="soft-badge soft-badge-error">{{ t.blocked }} blocked</span>
                 {% endif %}
                 <span class="inline-flex items-center gap-1 text-[0.68rem] text-slate-400">
-                  {{ icon("clock", "h-3 w-3") }} {{ p.updated_at|dt }}
+                  {{ icon("clock", "h-3 w-3") }} {{ t.updated_at|dt }}
                 </span>
               </div>
             </div>
-            <a href="{{ p.reports_url }}" class="btn btn-outline btn-xs gap-1.5 !rounded-lg">
+            <a href="{{ t.reports_url }}" class="btn btn-outline btn-xs gap-1.5 !rounded-lg">
               View report list {{ icon("arrow-right", "h-3 w-3") }}
             </a>
           </div>
 
-          {% if p.recent %}
+          {% if t.recent %}
           <div class="mt-4 grid gap-3 sm:grid-cols-2 2xl:grid-cols-4">
-            {% for r in p.recent %}
-            <a href="/reports/{{ r.id }}" class="report-tile {% if r.conclusion == 'PROMOTABLE' %}report-tile-success{% elif r.conclusion == 'CONDITIONAL' %}report-tile-warning{% else %}report-tile-error{% endif %}">
+            {% for r in t.recent %}
+            <a href="/reports/{{ r.id }}" class="report-tile {% if r.conclusion == 'PROMOTABLE' %}report-tile-success{% elif r.conclusion == 'REVIEW_REQUIRED' %}report-tile-warning{% else %}report-tile-error{% endif %}">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
                   <span class="tile-kicker">Build</span>
                   <span class="tile-build">{{ r.build_id }}</span>
                 </div>
-                <span class="soft-badge {% if r.conclusion == 'PROMOTABLE' %}soft-badge-success{% elif r.conclusion == 'CONDITIONAL' %}soft-badge-warning{% else %}soft-badge-error{% endif %}">{{ r.conclusion }}</span>
+                <span class="soft-badge {% if r.conclusion == 'PROMOTABLE' %}soft-badge-success{% elif r.conclusion == 'REVIEW_REQUIRED' %}soft-badge-warning{% else %}soft-badge-error{% endif %}">{{ r.conclusion }}</span>
               </div>
               <div class="mt-3 flex items-center justify-between gap-2 text-[0.66rem] text-slate-400">
                 <span class="branch-chip">{{ r.branch }}</span>

@@ -28,8 +28,7 @@ class Report(Base):
     __tablename__ = "reports"
     __table_args__ = (
         UniqueConstraint(
-            "jenkins",
-            "pipeline",
+            "project",
             "report_type",
             "build_id",
             "branch",
@@ -43,8 +42,7 @@ class Report(Base):
     report_type: Mapped[str] = mapped_column(String(100), nullable=False)
     build_id: Mapped[str] = mapped_column(String(256), nullable=False)
     branch: Mapped[str] = mapped_column(String(512), nullable=False)
-    jenkins: Mapped[str] = mapped_column(String(200), nullable=False)
-    pipeline: Mapped[str] = mapped_column(String(200), nullable=False)
+    project: Mapped[str] = mapped_column(String(200), nullable=False)
     report_date: Mapped[str] = mapped_column(String(100), nullable=False, default="")
     latest_version_no: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     conclusion: Mapped[str] = mapped_column(String(32), nullable=False, default="")
@@ -172,10 +170,7 @@ class EmailDelivery(Base):
     report_type: Mapped[str] = mapped_column(String(100), nullable=False)
     build_id: Mapped[str] = mapped_column(String(256), nullable=False)
     branch: Mapped[str] = mapped_column(String(512), nullable=False)
-    jenkins: Mapped[str] = mapped_column(
-        String(200), nullable=False, default="", server_default=""
-    )
-    pipeline: Mapped[str] = mapped_column(
+    project: Mapped[str] = mapped_column(
         String(200), nullable=False, default="", server_default=""
     )
     version_no: Mapped[int] = mapped_column(Integer, nullable=False)

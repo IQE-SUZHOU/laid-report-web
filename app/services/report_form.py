@@ -18,7 +18,7 @@ ISSUE_COLUMNS: list[tuple[str, str]] = [
     ("Open Days", "open_days"),
 ]
 
-_ROW_RE = re.compile(r"^(os_vendor|family|failed_case|issue)\.(\d+)\.([a-z_]+)$")
+_ROW_RE = re.compile(r"^(os_vendor|family|ticket|issue)\.(\d+)\.([a-z_]+)$")
 _COLUMN_RE = re.compile(r"^columns\.([a-z_]+)\.(selected|order)$")
 
 
@@ -61,7 +61,7 @@ def parse_form(pairs) -> FormResult:
     rows: dict[str, dict[int, dict[str, str]]] = {
         "os_vendor": {},
         "family": {},
-        "failed_case": {},
+        "ticket": {},
         "issue": {},
     }
     column_inputs: dict[str, dict[str, str]] = {}
@@ -95,10 +95,12 @@ def parse_form(pairs) -> FormResult:
         "report_date": get("build.report_date"),
         "branch": get("build.branch"),
     }
-    for optional in ("commit_url", "jenkins_job_url"):
-        value = get(f"build.{optional}")
-        if value:
-            build[optional] = value
+    commit_url = get("build.commit_url")
+    if commit_url:
+        build["commit_url"] = commit_url
+    jenkins_urls = _lines(get("build.jenkins_job_url"))
+    if jenkins_urls:
+        build["jenkins_job_url"] = jenkins_urls
 
     standard_os: dict[str, list[str]] = {}
     for index in sorted(rows["os_vendor"]):
@@ -128,28 +130,22 @@ def parse_form(pairs) -> FormResult:
             }
         )
 
-    failed_cases: list[dict] = []
-    mapping: dict[str, str] = {}
-    for index in sorted(rows["failed_case"]):
-        row = rows["failed_case"][index]
-        if not any(value.strip() for value in row.values()):
+    ticket_items: list[dict] = []
+    for index in sorted(rows["ticket"]):
+        row = rows["ticket"][index]
+        if not any(row.get(name, "").strip() for name in ("key", "text", "meta")):
             continue
-        number = len(failed_cases)
-        case: dict[str, str] = {
-            "id": row.get("id", "").strip(),
-            "test_case": row.get("test_case", "").strip(),
-            "product_family": row.get("product_family", "").strip(),
-            "asic": row.get("asic", "").strip(),
-            "os": row.get("os", "").strip(),
-            "error_summary": row.get("error_summary", "").strip(),
-        }
-        log_url = row.get("log_url", "").strip()
-        if log_url:
-            case["log_url"] = log_url
-        issue_key = row.get("issue_key", "").strip()
-        if case["id"] and issue_key:
-            mapping[case["id"]] = issue_key
-        failed_cases.append(case)
+        ticket_items.append(
+            {
+                "key": row.get("key", "").strip(),
+                "text": row.get("text", ""),
+                "meta": row.get("meta", "").strip(),
+            }
+        )
+    ticket_summary = {
+        "lead": get("ticket_summary.lead"),
+        "items": ticket_items,
+    }
 
     issues_data: list[dict] = []
     for index in sorted(rows["issue"]):
@@ -158,13 +154,12 @@ def parse_form(pairs) -> FormResult:
             "key",
             "url",
             "summary",
-            "affected_test_cases",
-            "asic",
             "priority",
             "triage_assignment",
             "assignee",
-            "reporter",
-            "created",
+            "asic_raw",
+            "asic",
+            "affected_test_cases",
             "open_days",
         )
         if not any(row.get(name, "").strip() for name in business_fields):
@@ -175,14 +170,13 @@ def parse_form(pairs) -> FormResult:
         item: dict = {
             "key": row.get("key", "").strip(),
             "tracker": row.get("tracker", "").strip(),
-            "summary": row.get("summary", "").strip(),
-            "affected_test_cases": row.get("affected_test_cases", "").strip(),
-            "asic": row.get("asic", "").strip(),
+            "summary": row.get("summary", ""),
             "priority": row.get("priority", "").strip(),
             "triage_assignment": triage if triage else None,
             "assignee": row.get("assignee", "").strip(),
-            "reporter": row.get("reporter", "").strip(),
-            "created": row.get("created", "").strip(),
+            "asic_raw": row.get("asic_raw", "").strip(),
+            "asic": row.get("asic", "").strip(),
+            "affected_test_cases": row.get("affected_test_cases", "").strip(),
             "open_days": _number(
                 row.get("open_days", ""), f"{base}.open_days", issues
             ),
@@ -210,13 +204,6 @@ def parse_form(pairs) -> FormResult:
     open_issue_columns = [name for _, _, name in selected_columns]
 
     config: dict = {
-        "promotion_rules": {
-            "known_issue_is_blocking": checked("rule.known_issue_is_blocking"),
-            "unmatched_failure_requires_review": checked(
-                "rule.unmatched_failure_requires_review"
-            ),
-            "blocking_conditions": _lines(get("blocking_conditions")),
-        },
         "open_issue_columns": open_issue_columns,
         "notes": _lines(get("notes")),
     }
@@ -230,26 +217,24 @@ def parse_form(pairs) -> FormResult:
     test_scope["product_families"] = [f["product_family"] for f in families]
 
     data: dict = {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "report_type": get("report_type"),
+        "report_title": get("report_title"),
         "sanitized": checked("sanitized"),
         "build": build,
         "test_scope": test_scope,
         "test_results": {
-            "per_product_family": families,
-            "failed_cases": failed_cases,
-        },
-        "open_issues": issues_data,
-        "report_config": config,
-        "expected": {
             "totals": {
                 "executed": sum(f["executed"] for f in families),
                 "passed": sum(f["passed"] for f in families),
                 "failed": sum(f["failed"] for f in families),
             },
             "promotion_conclusion": get("conclusion"),
-            "failure_issue_mapping": mapping,
+            "per_product_family": families,
         },
+        "ticket_summary": ticket_summary,
+        "open_issues": issues_data,
+        "report_config": config,
     }
     if get("sanitization_note") or checked("present.sanitization_note"):
         data["sanitization_note"] = get("sanitization_note")
@@ -258,14 +243,15 @@ def parse_form(pairs) -> FormResult:
 
 def to_form_view(data: dict) -> dict:
     config = data["report_config"]
-    mapping = data["expected"]["failure_issue_mapping"]
     selected_order = {
         name: position + 1 for position, name in enumerate(config["open_issue_columns"])
     }
     return {
         "data": data,
         "report_type": data["report_type"],
+        "report_title": data["report_title"],
         "build": data["build"],
+        "jenkins_job_urls": "\n".join(data["build"].get("jenkins_job_url", [])),
         "sanitized": data.get("sanitized", False),
         "sanitization_note": data.get("sanitization_note", ""),
         "has_sanitization_note": "sanitization_note" in data,
@@ -276,18 +262,10 @@ def to_form_view(data: dict) -> dict:
         ],
         "customer_os": "\n".join(data["test_scope"].get("customer_os", [])),
         "families": list(enumerate(data["test_results"]["per_product_family"])),
-        "failed_cases": [
-            {
-                "index": index,
-                "case": case,
-                "issue_key": mapping.get(case["id"], ""),
-            }
-            for index, case in enumerate(data["test_results"]["failed_cases"])
-        ],
+        "ticket_lead": data["ticket_summary"]["lead"],
+        "ticket_items": list(enumerate(data["ticket_summary"]["items"])),
         "issues": list(enumerate(data["open_issues"])),
-        "rules": config["promotion_rules"],
-        "conclusion": data["expected"]["promotion_conclusion"],
-        "blocking_conditions": "\n".join(config["promotion_rules"]["blocking_conditions"]),
+        "conclusion": data["test_results"]["promotion_conclusion"],
         "columns": [
             {
                 "name": name,

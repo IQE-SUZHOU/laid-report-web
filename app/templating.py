@@ -40,7 +40,7 @@ def source_label(source: str) -> str:
 def conclusion_class(conclusion: str) -> str:
     return {
         "PROMOTABLE": "badge-success",
-        "CONDITIONAL": "badge-warning",
+        "REVIEW_REQUIRED": "badge-warning",
         "BLOCKED": "badge-error",
     }.get(conclusion, "badge-ghost")
 

@@ -50,7 +50,7 @@ async def test_send_modal_and_missing_settings(
     modal = await client.get(f"/reports/{report_id}/versions/1/send")
     assert modal.status_code == 200
     assert "Send Report" in modal.text
-    assert "BUILD-0001" in modal.text
+    assert "11047" in modal.text
     assert "Complete these settings before sending" in modal.text
     assert "SMTP settings are incomplete" in modal.text
     assert "SMTP host" in modal.text
@@ -87,6 +87,7 @@ async def test_send_modal_and_missing_settings(
     assert "Reports Bot" in ready.text
     assert "reports@example.com" in ready.text
     assert "someone@example.com" in ready.text
+    assert 'value="dkms · ' in ready.text
     assert f'value="{recipient_id}"' in ready.text
     assert "SMTP settings are incomplete" not in ready.text
     assert "disabled" not in ready.text.split('id="send-submit"')[1].split(">")[0]
@@ -216,8 +217,9 @@ async def test_send_success_and_selected_version_attachments(
     assert sent["subject"] == "Daily Report"
     assert sent["config"].host == "smtp.example.com"
     assert sent["attachment"] == sample_html.encode("utf-8")
-    assert sent["filename"] == "report-BUILD-0001-v1.html"
-    assert "BUILD-0001" in sent["body"]
+    assert sent["filename"] == "report-11047-v1.html"
+    assert "11047" in sent["body"]
+    assert "Project: dkms" in sent["body"]
     assert "Version v1" in sent["body"]
     assert "Note: please review" in sent["body"]
 
@@ -257,7 +259,7 @@ async def test_send_success_and_selected_version_attachments(
     assert mailer.send_count == 4
     sent_v2 = mailer.sent[3]
     assert sent_v2["attachment"] == v2_html.encode("utf-8")
-    assert sent_v2["filename"] == "report-BUILD-0001-v2.html"
+    assert sent_v2["filename"] == "report-11047-v2.html"
     assert "Version v2" in sent_v2["body"]
 
     deliveries = await _deliveries(app)
@@ -271,7 +273,8 @@ async def test_send_success_and_selected_version_attachments(
     assert all(d.sender_email == "reports@example.com" for d in deliveries)
     assert deliveries[0].html_sha256 == v1_sha
     assert deliveries[3].html_sha256 == v2_sha
-    assert deliveries[0].build_id == "BUILD-0001"
+    assert deliveries[0].build_id == "11047"
+    assert deliveries[0].project == "dkms"
     assert deliveries[0].version_id is not None
 
     history = await client.get(f"/reports/{report_id}/history")
@@ -385,7 +388,7 @@ async def test_delete_keeps_delivery_audit_without_html(
     assert len(deliveries) == 2
     assert all(d.version_id is None for d in deliveries)
     assert all(d.report_ref == report_id for d in deliveries)
-    assert all(d.build_id == "BUILD-0001" for d in deliveries)
+    assert all(d.build_id == "11047" for d in deliveries)
     assert all(d.report_type == report_type for d in deliveries)
     assert all(d.branch == branch for d in deliveries)
     assert all(d.report_date == report_date for d in deliveries)
@@ -397,4 +400,4 @@ async def test_delete_keeps_delivery_audit_without_html(
 
     listing = await client.get("/reports")
     assert listing.status_code == 200
-    assert "BUILD-0001" not in listing.text
+    assert "11047" not in listing.text

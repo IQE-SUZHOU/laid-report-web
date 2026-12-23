@@ -39,8 +39,7 @@ Content-Type: application/json
   "data": { ...report JSON... },
   "html": "<!DOCTYPE html>...",
   "note": "Optional note",
-  "jenkins": "jenkins-a",
-  "pipeline": "nightly-regression"
+  "project": "dkms"
 }
 ```
 
@@ -55,34 +54,32 @@ Content-Type: application/json
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `data` | object | Yes | Report data JSON (schema_version 1.0), validated against the full schema, semantic rules, and cross-checks |
+| `data` | object | Yes | Report data JSON (schema_version 1.1), validated against the full schema and cross-checks |
 | `html` | string | Yes | Complete self-contained HTML document, stored as-is as an external artifact |
 | `note` | string | No | Note for this submission, up to 2000 characters, trimmed before saving |
-| `jenkins` | string | Yes | Jenkins instance identifier, for example `jenkins-a`. Required; trimmed before saving; must be non-empty and up to 200 characters |
-| `pipeline` | string | Yes | Pipeline identifier within the Jenkins instance, for example `nightly-regression`. Required; trimmed before saving; must be non-empty and up to 200 characters |
+| `project` | string | Yes | Project identifier, for example `dkms`. Required; trimmed before saving; must be non-empty and up to 200 characters |
 
-`jenkins` and `pipeline` are required. Omitting either field, sending an empty or whitespace-only string, or exceeding 200 characters returns `422` in FastAPI's default validation error format, and no report or version is created.
+`project` is required. Omitting it, sending an empty or whitespace-only string, or exceeding 200 characters returns `422` in FastAPI's default validation error format, and no report or version is created.
 
 The report identity consists of:
 
-- `jenkins` (from the request body)
-- `pipeline` (from the request body)
+- `project` (from the request body)
 - `report_type` (from the JSON)
 - `build.build_id` (from the JSON)
 - `build.branch` (from the JSON)
 
-When all five match, the submission belongs to the same report for that build on that pipeline, and each upload appends a new version with an incremented version number (for example `v1`, `v2`, `v3`). Changes to `build.report_date`, `build.commit`, or similar fields do not create a new report; they are saved as a new version of the same report. When multiple Jenkins instances or pipelines can produce the same `build_id`, each source must send its own stable `jenkins` and `pipeline` values so their reports do not merge; the same build on different pipelines or Jenkins instances becomes a separate report.
+When all four match, the submission belongs to the same report for that build in that project, and each upload appends a new version with an incremented version number (for example `v1`, `v2`, `v3`). Changes to `build.report_date`, `build.commit`, or similar fields do not create a new report; they are saved as a new version of the same report. When multiple projects can produce the same `build_id`, each project must use its own stable `project` value so their reports do not merge; the same build in different projects becomes a separate report.
 
 ### Validating `data`
 
-`data` must conform to `app/reporting/data.schema.json` and the rendering engine's semantic and cross-check rules, for example:
+`data` must conform to `app/reporting/data.schema.json` and the rendering engine's cross-check rules, for example:
 
-- Counts are consistent: `passed + failed = executed`, the failed-case count matches, and summary values in `expected` agree;
-- Failed-case IDs and open-issue keys are unique;
-- Failed-case to issue mappings and the promotion conclusion comply with `report_config.promotion_rules`;
-- Dates, URLs, and other fields satisfy schema constraints.
+- Counts are consistent: `passed + failed = executed` for every product family, and `test_results.totals` matches the sums of `per_product_family`;
+- Product family names match `test_scope.product_families` and are unique;
+- Open-issue keys are unique;
+- URLs, email addresses, and other fields satisfy schema constraints.
 
-For the full field reference, see [`docs/report-data-schema.md`](report-data-schema.md); for sample data, see [`examples/data.1.example.json`](../examples/data.1.example.json).
+For the full field reference, see [`docs/report-data-schema.md`](report-data-schema.md); for sample data, see [`examples/data.3.example.json`](../examples/data.3.example.json).
 
 ### Validating `html`
 
@@ -143,7 +140,7 @@ A successful response always has status code `201` and includes a `Location` hea
 | `401` | Missing or invalid Bearer token | `{"detail": "Invalid API token"}`, with `WWW-Authenticate: Bearer` |
 | `503` | `API_TOKEN` is not configured | `{"detail": "Write API is disabled: API_TOKEN is not configured"}` |
 | `413` | Request body exceeds `MAX_SUBMISSION_BYTES` or `html` exceeds `MAX_HTML_BYTES` | `{"detail": "Request body exceeds the size limit (... bytes)"}` or `{"detail": "HTML exceeds the size limit"}` |
-| `422` | Malformed request body (missing required field, blank `jenkins`/`pipeline`, wrong type, `note` too long, etc.) | FastAPI's default validation error format |
+| `422` | Malformed request body (missing required field, blank `project`, wrong type, `note` too long, etc.) | FastAPI's default validation error format |
 | `422` | `data` or `html` fails report validation | Custom format, see below |
 
 A report validation failure response summarizes issues from both `data` and `html`, and no report or version is created:
@@ -170,14 +167,14 @@ A report validation failure response summarizes issues from both `data` and `htm
 
 Sample assets in this repository:
 
-- JSON: `examples/data.1.example.json`
+- JSON: `examples/data.3.example.json`
 - HTML: `examples/example-report.html`
 
 You can also regenerate HTML from JSON with the built-in engine:
 
 ```bash
 uv run python -m app.reporting \
-  --data examples/data.1.example.json \
+  --data examples/data.3.example.json \
   --out report.html
 ```
 
@@ -190,12 +187,11 @@ API_TOKEN='your-token'
 BASE='http://127.0.0.1:8000'
 
 jq -n \
-  --argjson data "$(cat examples/data.1.example.json)" \
+  --argjson data "$(cat examples/data.3.example.json)" \
   --rawfile html examples/example-report.html \
   --arg note 'nightly report' \
-  --arg instance 'jenkins-a' \
-  --arg pipeline 'nightly-regression' \
-  '{data: $data, html: $html, note: $note, jenkins: $instance, pipeline: $pipeline}' > payload.json
+  --arg project 'dkms' \
+  '{data: $data, html: $html, note: $note, project: $project}' > payload.json
 
 curl -i -X POST "$BASE/api/v1/reports" \
   -H "Authorization: Bearer $API_TOKEN" \
@@ -216,7 +212,7 @@ BASE = os.environ.get("REPORTWEB_URL", "http://127.0.0.1:8000")
 TOKEN = os.environ["API_TOKEN"]
 
 data = json.loads(
-    Path("examples/data.1.example.json").read_text(encoding="utf-8")
+    Path("examples/data.3.example.json").read_text(encoding="utf-8")
 )
 html = Path("examples/example-report.html").read_text(encoding="utf-8")
 body = json.dumps(
@@ -224,8 +220,7 @@ body = json.dumps(
         "data": data,
         "html": html,
         "note": "nightly report",
-        "jenkins": "jenkins-a",
-        "pipeline": "nightly-regression",
+        "project": "dkms",
     },
     ensure_ascii=False,
 ).encode("utf-8")

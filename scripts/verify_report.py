@@ -60,9 +60,6 @@ def main() -> int:
         check(nojs_rows > 0 or nojs_empty > 0,
               f"List section fully readable with JS disabled ({nojs_rows} rows"
               + (", empty state visible)" if nojs_empty else ")"))
-        nojs_failed = nojs_page.locator("#failed-table tbody tr").count()
-        check(nojs_failed > 0 or nojs_page.locator(".empty.show").count() > 0,
-              f"Failed cases readable with JS disabled ({nojs_failed} rows)")
         banner = nojs_page.locator(".banner")
         check(banner.count() > 0 and banner.first.inner_text().strip() != "",
               "Promotion conclusion still visible with JS disabled")

@@ -32,8 +32,7 @@
           <span class="meta-chip">{{ report_title(report.report_type) }}</span>
           <span class="report-meta-chip mono">{{ report.build_id }}</span>
           <span class="branch-chip">{{ report.branch }}</span>
-          {% if report.jenkins %}<span class="report-meta-chip mono">{{ report.jenkins }}</span>{% endif %}
-          {% if report.pipeline %}<span class="report-meta-chip mono">{{ report.pipeline }}</span>{% endif %}
+          {% if report.project %}<span class="report-meta-chip mono">{{ report.project }}</span>{% endif %}
           <span class="report-meta-chip">{{ base_version.report_date }}</span>
           {% if base_version.note %}<span class="meta-chip">{{ base_version.note }}</span>{% endif %}
         </div>
@@ -106,7 +105,7 @@
         <div id="save-bar" class="save-panel flex flex-wrap items-end gap-3 {% if readonly %}hidden{% endif %}">
           <div class="min-w-[220px] flex-1">
             <label for="change_note" class="mb-1.5 block text-xs font-semibold text-sky-100/80">Change note (optional)</label>
-            <input id="change_note" name="change_note" type="text" maxlength="2000" class="input input-bordered input-sm w-full" placeholder="e.g., Update MI100 failed-case mapping">
+            <input id="change_note" name="change_note" type="text" maxlength="2000" class="input input-bordered input-sm w-full" placeholder="e.g., Update MI100 open issues">
           </div>
           <button id="save-btn" type="submit" class="btn btn-primary btn-sm gap-1.5">
             <svg class="h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
@@ -125,10 +124,14 @@
             <span class="step-badge">1</span>
             <div>
               <h2 class="text-[0.95rem] font-bold tracking-tight text-slate-900">Build &amp; Basic Info</h2>
-              <p class="mt-0.5 text-xs text-slate-400">Build ID, branch, and report type identify the report and cannot be changed when editing.</p>
+              <p class="mt-0.5 text-xs text-slate-400">Report title, build ID, branch, and report type identify the report; build identity cannot be changed when editing.</p>
             </div>
           </div>
           <div class="grid gap-4 sm:grid-cols-2">
+            <div class="sm:col-span-2">
+              <label for="report_title" class="mb-1.5 block text-sm font-medium">Report Title</label>
+              <input id="report_title" name="report_title" type="text" value="{{ view.report_title }}" class="input input-bordered input-sm w-full">
+            </div>
             <div>
               <label for="build_id" class="mb-1.5 block text-sm font-medium">Build ID</label>
               <input id="build_id" name="build.build_id" type="text" value="{{ view.build.build_id }}" readonly class="input input-bordered input-sm w-full bg-base-200/60 font-mono text-xs">
@@ -149,9 +152,9 @@
               <label for="commit_url" class="mb-1.5 block text-sm font-medium">Commit URL (optional)</label>
               <input id="commit_url" name="build.commit_url" type="url" value="{{ view.build.get('commit_url', '') }}" class="input input-bordered input-sm w-full" placeholder="https://…">
             </div>
-            <div>
-              <label for="jenkins_job_url" class="mb-1.5 block text-sm font-medium">Jenkins Job URL (optional)</label>
-              <input id="jenkins_job_url" name="build.jenkins_job_url" type="url" value="{{ view.build.get('jenkins_job_url', '') }}" class="input input-bordered input-sm w-full" placeholder="https://…">
+            <div class="sm:col-span-2">
+              <label for="jenkins_job_url" class="mb-1.5 block text-sm font-medium">Jenkins Job URLs (optional, one per line)</label>
+              <textarea id="jenkins_job_url" name="build.jenkins_job_url" rows="3" class="textarea textarea-bordered w-full font-mono text-xs leading-relaxed" placeholder="https://…">{{ view.jenkins_job_urls }}</textarea>
             </div>
           </div>
           <div class="mt-4 grid gap-4 sm:grid-cols-2">
@@ -210,7 +213,7 @@
               <span class="step-badge">3</span>
               <div>
                 <h2 class="text-[0.95rem] font-bold tracking-tight text-slate-900">Product Family Results</h2>
-                <p class="mt-0.5 text-xs text-slate-400">One row per product family. Passed + Failed must equal Executed, and the failed count must match the failed-case details.</p>
+                <p class="mt-0.5 text-xs text-slate-400">One row per product family. Passed + Failed must equal Executed; totals are derived automatically on save and preview.</p>
               </div>
             </div>
             <button type="button" class="btn btn-outline btn-xs gap-1.5 !rounded-lg" data-add-row="family" data-target="rows-family" data-template="tpl-family">
@@ -231,7 +234,7 @@
             </div>
             {% endfor %}
           </div>
-          <p class="mt-3 text-xs text-base-content/50">Product family scope and expected totals are derived automatically on save/preview: {% for name in view.data.test_scope.product_families %}<span class="badge badge-ghost badge-xs mr-1">{{ name }}</span>{% endfor %}</p>
+          <p class="mt-3 text-xs text-base-content/50">Product family scope and totals are derived automatically on save/preview: {% for name in view.data.test_scope.product_families %}<span class="badge badge-ghost badge-xs mr-1">{{ name }}</span>{% endfor %}</p>
         </section>
 
         <section class="form-section">
@@ -239,57 +242,34 @@
             <div class="form-section-head !mb-0">
               <span class="step-badge">4</span>
               <div>
-                <h2 class="text-[0.95rem] font-bold tracking-tight text-slate-900">Failed Cases &amp; Issue Mapping</h2>
-                <p class="mt-0.5 text-xs text-slate-400">Leave Issue Key blank if unmapped. If the rules require review for unmapped failures, the conclusion cannot be PROMOTABLE.</p>
+                <h2 class="text-[0.95rem] font-bold tracking-tight text-slate-900">Ticket Summary</h2>
+                <p class="mt-0.5 text-xs text-slate-400">Lead sentence and summary items shown above the Open Issue List. Keys can link to matching issue URLs.</p>
               </div>
             </div>
-            <button type="button" class="btn btn-outline btn-xs gap-1.5 !rounded-lg" data-add-row="failed_case" data-target="rows-failed_case" data-template="tpl-failed_case">
-              {{ icon("plus", "h-3 w-3") }} Add Failed Case
+            <button type="button" class="btn btn-outline btn-xs gap-1.5 !rounded-lg" data-add-row="ticket" data-target="rows-ticket" data-template="tpl-ticket">
+              {{ icon("plus", "h-3 w-3") }} Add Ticket Item
             </button>
           </div>
-          <div id="rows-failed_case" class="space-y-3">
-            {% for row in view.failed_cases %}
-            {% set idx = row.index %}
-            {% set case = row.case %}
-            <div data-row-item class="rounded-lg border border-base-300 bg-base-200/30 p-3">
-              <div class="mb-2 flex items-center justify-between gap-2">
-                <span class="text-xs font-semibold text-base-content/60">Failed Case #{{ loop.index }}</span>
-                <button type="button" class="btn btn-ghost btn-xs text-error gap-1" data-remove-row>{{ icon("x", "h-3 w-3") }} Remove</button>
+          <div class="mb-3">
+            <label for="ticket_lead" class="mb-1.5 block text-sm font-medium">Summary Lead</label>
+            <textarea id="ticket_lead" name="ticket_summary.lead" rows="2" class="textarea textarea-bordered w-full text-sm leading-relaxed">{{ view.ticket_lead }}</textarea>
+          </div>
+          <div id="rows-ticket" class="space-y-2">
+            {% for idx, item in view.ticket_items %}
+            <div data-row-item class="grid gap-2 rounded-lg border border-base-300 bg-base-200/30 p-3 sm:grid-cols-[10rem_12rem_1fr_auto] sm:items-start">
+              <div>
+                <label class="mb-1 block text-xs text-base-content/50">Key</label>
+                <input name="ticket.{{ idx }}.key" type="text" value="{{ item.key }}" class="input input-bordered input-xs w-full font-mono">
               </div>
-              <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                <div>
-                  <label class="mb-1 block text-xs text-base-content/50">ID</label>
-                  <input name="failed_case.{{ idx }}.id" type="text" value="{{ case.id }}" class="input input-bordered input-xs w-full font-mono" placeholder="F01">
-                </div>
-                <div>
-                  <label class="mb-1 block text-xs text-base-content/50">Test Case</label>
-                  <input name="failed_case.{{ idx }}.test_case" type="text" value="{{ case.test_case }}" class="input input-bordered input-xs w-full">
-                </div>
-                <div>
-                  <label class="mb-1 block text-xs text-base-content/50">Product Family</label>
-                  <input name="failed_case.{{ idx }}.product_family" type="text" value="{{ case.product_family }}" list="family-options" class="input input-bordered input-xs w-full font-mono text-xs">
-                </div>
-                <div>
-                  <label class="mb-1 block text-xs text-base-content/50">ASIC</label>
-                  <input name="failed_case.{{ idx }}.asic" type="text" value="{{ case.asic }}" class="input input-bordered input-xs w-full">
-                </div>
-                <div>
-                  <label class="mb-1 block text-xs text-base-content/50">OS</label>
-                  <input name="failed_case.{{ idx }}.os" type="text" value="{{ case.os }}" class="input input-bordered input-xs w-full">
-                </div>
-                <div>
-                  <label class="mb-1 block text-xs text-base-content/50">Mapped Issue Key (optional)</label>
-                  <input name="failed_case.{{ idx }}.issue_key" type="text" value="{{ row.issue_key }}" list="issue-key-options" class="input input-bordered input-xs w-full font-mono text-xs" placeholder="JIRA-1001">
-                </div>
-                <div class="sm:col-span-2 lg:col-span-3">
-                  <label class="mb-1 block text-xs text-base-content/50">Error Summary</label>
-                  <textarea name="failed_case.{{ idx }}.error_summary" rows="2" class="textarea textarea-bordered textarea-xs w-full text-xs leading-relaxed">{{ case.error_summary }}</textarea>
-                </div>
-                <div class="sm:col-span-2 lg:col-span-3">
-                  <label class="mb-1 block text-xs text-base-content/50">Log URL (optional)</label>
-                  <input name="failed_case.{{ idx }}.log_url" type="url" value="{{ case.get('log_url', '') }}" class="input input-bordered input-xs w-full" placeholder="https://…">
-                </div>
+              <div>
+                <label class="mb-1 block text-xs text-base-content/50">Meta</label>
+                <input name="ticket.{{ idx }}.meta" type="text" value="{{ item.meta }}" class="input input-bordered input-xs w-full">
               </div>
+              <div>
+                <label class="mb-1 block text-xs text-base-content/50">Text</label>
+                <textarea name="ticket.{{ idx }}.text" rows="2" class="textarea textarea-bordered textarea-xs w-full text-xs leading-relaxed">{{ item.text }}</textarea>
+              </div>
+              <button type="button" class="btn btn-ghost btn-xs text-error sm:mt-5" data-remove-row aria-label="Remove ticket item">{{ icon("x", "h-3 w-3") }}</button>
             </div>
             {% endfor %}
           </div>
@@ -301,7 +281,7 @@
               <span class="step-badge">5</span>
               <div>
                 <h2 class="text-[0.95rem] font-bold tracking-tight text-slate-900">Open Issues</h2>
-                <p class="mt-0.5 text-xs text-slate-400">Issue keys must be unique. ASIC supports shorthand such as <span class="font-mono">Navi2x/3x/4x</span>. Leave Triage Assignment blank if unassigned.</p>
+                <p class="mt-0.5 text-xs text-slate-400">Issue keys must be unique. Leave Triage Assignment blank if unassigned.</p>
               </div>
             </div>
             <button type="button" class="btn btn-outline btn-xs gap-1.5 !rounded-lg" data-add-row="issue" data-target="rows-issue" data-template="tpl-issue">
@@ -336,14 +316,6 @@
                   <textarea name="issue.{{ idx }}.summary" rows="2" class="textarea textarea-bordered textarea-xs w-full text-xs leading-relaxed">{{ issue.summary }}</textarea>
                 </div>
                 <div>
-                  <label class="mb-1 block text-xs text-base-content/50">Affected Test Cases</label>
-                  <input name="issue.{{ idx }}.affected_test_cases" type="text" value="{{ issue.affected_test_cases }}" class="input input-bordered input-xs w-full">
-                </div>
-                <div>
-                  <label class="mb-1 block text-xs text-base-content/50">ASIC</label>
-                  <input name="issue.{{ idx }}.asic" type="text" value="{{ issue.asic }}" class="input input-bordered input-xs w-full" placeholder="Navi2x/3x/4x">
-                </div>
-                <div>
                   <label class="mb-1 block text-xs text-base-content/50">Triage Assignment (optional)</label>
                   <input name="issue.{{ idx }}.triage_assignment" type="text" value="{{ issue.triage_assignment or '' }}" class="input input-bordered input-xs w-full" placeholder="Leave blank if unassigned">
                 </div>
@@ -352,16 +324,20 @@
                   <input name="issue.{{ idx }}.assignee" type="text" value="{{ issue.assignee }}" class="input input-bordered input-xs w-full">
                 </div>
                 <div>
-                  <label class="mb-1 block text-xs text-base-content/50">Reporter</label>
-                  <input name="issue.{{ idx }}.reporter" type="text" value="{{ issue.reporter }}" class="input input-bordered input-xs w-full">
-                </div>
-                <div>
-                  <label class="mb-1 block text-xs text-base-content/50">Created</label>
-                  <input name="issue.{{ idx }}.created" type="date" value="{{ issue.created }}" class="input input-bordered input-xs w-full">
-                </div>
-                <div>
                   <label class="mb-1 block text-xs text-base-content/50">Open Days</label>
                   <input name="issue.{{ idx }}.open_days" type="number" min="0" step="any" value="{{ issue.open_days }}" class="input input-bordered input-xs w-full text-right tabular-nums">
+                </div>
+                <div>
+                  <label class="mb-1 block text-xs text-base-content/50">ASIC Raw</label>
+                  <input name="issue.{{ idx }}.asic_raw" type="text" value="{{ issue.asic_raw }}" class="input input-bordered input-xs w-full font-mono" placeholder="MI308X">
+                </div>
+                <div>
+                  <label class="mb-1 block text-xs text-base-content/50">ASIC</label>
+                  <input name="issue.{{ idx }}.asic" type="text" value="{{ issue.asic }}" class="input input-bordered input-xs w-full font-mono" placeholder="MI3xx">
+                </div>
+                <div>
+                  <label class="mb-1 block text-xs text-base-content/50">Affected Test Cases</label>
+                  <input name="issue.{{ idx }}.affected_test_cases" type="text" value="{{ issue.affected_test_cases }}" class="input input-bordered input-xs w-full" placeholder="XGMI UE">
                 </div>
                 <div class="sm:col-span-2 lg:col-span-3">
                   <label class="mb-1 block text-xs text-base-content/50">Issue URL (optional)</label>
@@ -378,14 +354,14 @@
             <span class="step-badge">6</span>
             <div>
               <h2 class="text-[0.95rem] font-bold tracking-tight text-slate-900">Promotion Decision &amp; Report Configuration</h2>
-              <p class="mt-0.5 text-xs text-slate-400">The promotion conclusion is a manual decision. It is validated against the promotion rules, and saving is blocked if they conflict.</p>
+              <p class="mt-0.5 text-xs text-slate-400">The promotion conclusion is a manual decision stored directly in the report data.</p>
             </div>
           </div>
           <div class="grid gap-4 sm:grid-cols-2">
             <div>
               <label for="conclusion" class="mb-1.5 block text-sm font-medium">Promotion Conclusion</label>
               <select id="conclusion" name="conclusion" class="select select-bordered select-sm w-full">
-                {% for option in ["PROMOTABLE", "CONDITIONAL", "BLOCKED"] %}
+                {% for option in ["PROMOTABLE", "REVIEW_REQUIRED", "BLOCKED"] %}
                 <option value="{{ option }}" {% if view.conclusion == option %}selected{% endif %}>{{ option }}</option>
                 {% endfor %}
               </select>
@@ -396,31 +372,6 @@
             </div>
           </div>
 
-          <div class="mt-4">
-            <div class="mb-1.5 text-sm font-medium">Promotion Rules</div>
-            <div class="grid gap-2 sm:grid-cols-2">
-              <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-base-300 bg-base-200/30 p-3">
-                <input name="rule.known_issue_is_blocking" type="checkbox" value="1" class="checkbox checkbox-sm mt-0.5" {% if view.rules.known_issue_is_blocking %}checked{% endif %}>
-                <span>
-                  <span class="block text-sm">Known issues also block promotion</span>
-                  <span class="mt-0.5 block text-xs text-base-content/50">known_issue_is_blocking</span>
-                </span>
-              </label>
-              <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-base-300 bg-base-200/30 p-3">
-                <input name="rule.unmatched_failure_requires_review" type="checkbox" value="1" class="checkbox checkbox-sm mt-0.5" {% if view.rules.unmatched_failure_requires_review %}checked{% endif %}>
-                <span>
-                  <span class="block text-sm">Unmapped failures require review</span>
-                  <span class="mt-0.5 block text-xs text-base-content/50">unmatched_failure_requires_review</span>
-                </span>
-              </label>
-            </div>
-          </div>
-
-          <div class="mt-4">
-            <label for="blocking_conditions" class="mb-1.5 block text-sm font-medium">Blocking Conditions (one per line, optional)</label>
-            <textarea id="blocking_conditions" name="blocking_conditions" rows="2" class="textarea textarea-bordered w-full text-sm leading-relaxed">{{ view.blocking_conditions }}</textarea>
-          </div>
-
           <div class="mt-5">
             <div class="mb-2">
               <div class="text-sm font-medium">Open Issue Table Columns</div>
@@ -429,7 +380,7 @@
             <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {% for col in view.columns %}
               <div class="flex items-center gap-2 rounded-lg border border-base-300 bg-base-200/30 px-3 py-2">
-                <input name="columns.{{ col.slug }}.selected" type="checkbox" value="1" class="checkbox checkbox-sm" {% if col.selected %}checked{% endif %} aria-label="Show {{ col.name }} column">>
+                <input name="columns.{{ col.slug }}.selected" type="checkbox" value="1" class="checkbox checkbox-sm" {% if col.selected %}checked{% endif %} aria-label="Show {{ col.name }} column">
                 <span class="flex-1 text-xs">{{ col.name }}</span>
                 <label class="text-[11px] text-base-content/50" for="col-order-{{ col.slug }}">Order</label>
                 <input id="col-order-{{ col.slug }}" name="columns.{{ col.slug }}.order" type="number" min="1" step="1" value="{{ col.order }}" class="input input-bordered input-xs w-14 text-center tabular-nums">
@@ -443,9 +394,6 @@
             <textarea id="notes" name="notes" rows="3" class="textarea textarea-bordered w-full text-sm leading-relaxed">{{ view.notes }}</textarea>
           </div>
         </section>
-
-        <datalist id="family-options"></datalist>
-        <datalist id="issue-key-options"></datalist>
 
         <template id="tpl-os_vendor">
           <div data-row-item class="grid gap-2 rounded-lg border border-base-300 bg-base-200/30 p-3 sm:grid-cols-[12rem_1fr_auto]">
@@ -471,46 +419,21 @@
           </div>
         </template>
 
-        <template id="tpl-failed_case">
-          <div data-row-item class="rounded-lg border border-base-300 bg-base-200/30 p-3">
-            <div class="mb-2 flex items-center justify-between gap-2">
-              <span class="text-xs font-semibold text-base-content/60">Failed Case</span>
-              <button type="button" class="btn btn-ghost btn-xs text-error gap-1" data-remove-row>{{ icon("x", "h-3 w-3") }} Remove</button>
+        <template id="tpl-ticket">
+          <div data-row-item class="grid gap-2 rounded-lg border border-base-300 bg-base-200/30 p-3 sm:grid-cols-[10rem_12rem_1fr_auto] sm:items-start">
+            <div>
+              <label class="mb-1 block text-xs text-base-content/50">Key</label>
+              <input name="ticket.__i__.key" type="text" value="" class="input input-bordered input-xs w-full font-mono">
             </div>
-            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              <div>
-                <label class="mb-1 block text-xs text-base-content/50">ID</label>
-                <input name="failed_case.__i__.id" type="text" value="" class="input input-bordered input-xs w-full font-mono" placeholder="F01">
-              </div>
-              <div>
-                <label class="mb-1 block text-xs text-base-content/50">Test Case</label>
-                <input name="failed_case.__i__.test_case" type="text" value="" class="input input-bordered input-xs w-full">
-              </div>
-              <div>
-                <label class="mb-1 block text-xs text-base-content/50">Product Family</label>
-                <input name="failed_case.__i__.product_family" type="text" value="" list="family-options" class="input input-bordered input-xs w-full font-mono text-xs">
-              </div>
-              <div>
-                <label class="mb-1 block text-xs text-base-content/50">ASIC</label>
-                <input name="failed_case.__i__.asic" type="text" value="" class="input input-bordered input-xs w-full">
-              </div>
-              <div>
-                <label class="mb-1 block text-xs text-base-content/50">OS</label>
-                <input name="failed_case.__i__.os" type="text" value="" class="input input-bordered input-xs w-full">
-              </div>
-              <div>
-                <label class="mb-1 block text-xs text-base-content/50">Mapped Issue Key (optional)</label>
-                <input name="failed_case.__i__.issue_key" type="text" value="" list="issue-key-options" class="input input-bordered input-xs w-full font-mono text-xs" placeholder="JIRA-1001">
-              </div>
-              <div class="sm:col-span-2 lg:col-span-3">
-                <label class="mb-1 block text-xs text-base-content/50">Error Summary</label>
-                <textarea name="failed_case.__i__.error_summary" rows="2" class="textarea textarea-bordered textarea-xs w-full text-xs leading-relaxed"></textarea>
-              </div>
-              <div class="sm:col-span-2 lg:col-span-3">
-                <label class="mb-1 block text-xs text-base-content/50">Log URL (optional)</label>
-                <input name="failed_case.__i__.log_url" type="url" value="" class="input input-bordered input-xs w-full" placeholder="https://…">
-              </div>
+            <div>
+              <label class="mb-1 block text-xs text-base-content/50">Meta</label>
+              <input name="ticket.__i__.meta" type="text" value="" class="input input-bordered input-xs w-full">
             </div>
+            <div>
+              <label class="mb-1 block text-xs text-base-content/50">Text</label>
+              <textarea name="ticket.__i__.text" rows="2" class="textarea textarea-bordered textarea-xs w-full text-xs leading-relaxed"></textarea>
+            </div>
+            <button type="button" class="btn btn-ghost btn-xs text-error sm:mt-5" data-remove-row aria-label="Remove ticket item">{{ icon("x", "h-3 w-3") }}</button>
           </div>
         </template>
 
@@ -541,14 +464,6 @@
                 <textarea name="issue.__i__.summary" rows="2" class="textarea textarea-bordered textarea-xs w-full text-xs leading-relaxed"></textarea>
               </div>
               <div>
-                <label class="mb-1 block text-xs text-base-content/50">Affected Test Cases</label>
-                <input name="issue.__i__.affected_test_cases" type="text" value="" class="input input-bordered input-xs w-full">
-              </div>
-              <div>
-                <label class="mb-1 block text-xs text-base-content/50">ASIC</label>
-                <input name="issue.__i__.asic" type="text" value="" class="input input-bordered input-xs w-full" placeholder="Navi2x/3x/4x">
-              </div>
-              <div>
                 <label class="mb-1 block text-xs text-base-content/50">Triage Assignment (optional)</label>
                 <input name="issue.__i__.triage_assignment" type="text" value="" class="input input-bordered input-xs w-full" placeholder="Leave blank if unassigned">
               </div>
@@ -557,16 +472,20 @@
                 <input name="issue.__i__.assignee" type="text" value="" class="input input-bordered input-xs w-full">
               </div>
               <div>
-                <label class="mb-1 block text-xs text-base-content/50">Reporter</label>
-                <input name="issue.__i__.reporter" type="text" value="" class="input input-bordered input-xs w-full">
-              </div>
-              <div>
-                <label class="mb-1 block text-xs text-base-content/50">Created</label>
-                <input name="issue.__i__.created" type="date" value="" class="input input-bordered input-xs w-full">
-              </div>
-              <div>
                 <label class="mb-1 block text-xs text-base-content/50">Open Days</label>
                 <input name="issue.__i__.open_days" type="number" min="0" step="any" value="" placeholder="0" class="input input-bordered input-xs w-full text-right tabular-nums">
+              </div>
+              <div>
+                <label class="mb-1 block text-xs text-base-content/50">ASIC Raw</label>
+                <input name="issue.__i__.asic_raw" type="text" value="" class="input input-bordered input-xs w-full font-mono" placeholder="MI308X">
+              </div>
+              <div>
+                <label class="mb-1 block text-xs text-base-content/50">ASIC</label>
+                <input name="issue.__i__.asic" type="text" value="" class="input input-bordered input-xs w-full font-mono" placeholder="MI3xx">
+              </div>
+              <div>
+                <label class="mb-1 block text-xs text-base-content/50">Affected Test Cases</label>
+                <input name="issue.__i__.affected_test_cases" type="text" value="" class="input input-bordered input-xs w-full" placeholder="XGMI UE">
               </div>
               <div class="sm:col-span-2 lg:col-span-3">
                 <label class="mb-1 block text-xs text-base-content/50">Issue URL (optional)</label>
