@@ -58,13 +58,15 @@ Content-Type: application/json
 | `data` | object | Yes | Report data JSON (schema_version 1.0), validated against the full schema, semantic rules, and cross-checks |
 | `html` | string | Yes | Complete self-contained HTML document, stored as-is as an external artifact |
 | `note` | string | No | Note for this submission, up to 2000 characters, trimmed before saving |
-| `jenkins` | string | No | Jenkins instance identifier, for example `jenkins-a`. Up to 200 characters, trimmed before saving. Defaults to `""` when omitted |
-| `pipeline` | string | No | Pipeline identifier within the Jenkins instance, for example `nightly-regression`. Up to 200 characters, trimmed before saving. Defaults to `""` when omitted |
+| `jenkins` | string | Yes | Jenkins instance identifier, for example `jenkins-a`. Required; trimmed before saving; must be non-empty and up to 200 characters |
+| `pipeline` | string | Yes | Pipeline identifier within the Jenkins instance, for example `nightly-regression`. Required; trimmed before saving; must be non-empty and up to 200 characters |
+
+`jenkins` and `pipeline` are required. Omitting either field, sending an empty or whitespace-only string, or exceeding 200 characters returns `422` in FastAPI's default validation error format, and no report or version is created.
 
 The report identity consists of:
 
-- `jenkins` (from the request body; `""` when omitted)
-- `pipeline` (from the request body; `""` when omitted)
+- `jenkins` (from the request body)
+- `pipeline` (from the request body)
 - `report_type` (from the JSON)
 - `build.build_id` (from the JSON)
 - `build.branch` (from the JSON)
@@ -141,7 +143,7 @@ A successful response always has status code `201` and includes a `Location` hea
 | `401` | Missing or invalid Bearer token | `{"detail": "Invalid API token"}`, with `WWW-Authenticate: Bearer` |
 | `503` | `API_TOKEN` is not configured | `{"detail": "Write API is disabled: API_TOKEN is not configured"}` |
 | `413` | Request body exceeds `MAX_SUBMISSION_BYTES` or `html` exceeds `MAX_HTML_BYTES` | `{"detail": "Request body exceeds the size limit (... bytes)"}` or `{"detail": "HTML exceeds the size limit"}` |
-| `422` | Malformed request body (missing required field, wrong type, `note` too long, etc.) | FastAPI's default validation error format |
+| `422` | Malformed request body (missing required field, blank `jenkins`/`pipeline`, wrong type, `note` too long, etc.) | FastAPI's default validation error format |
 | `422` | `data` or `html` fails report validation | Custom format, see below |
 
 A report validation failure response summarizes issues from both `data` and `html`, and no report or version is created:

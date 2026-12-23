@@ -84,7 +84,7 @@ curl -X POST "$BASE/api/v1/reports" \
   --data-binary @payload.json
 ```
 
-A report's identity is `(jenkins, pipeline, report_type, build.build_id, build.branch)`; repeated uploads for the same identity append new versions. Interactive API docs are available at `/docs` and `/redoc` while the app is running.
+A report's identity is `(jenkins, pipeline, report_type, build.build_id, build.branch)`; `jenkins` and `pipeline` are required request fields, and repeated uploads for the same identity append new versions. Interactive API docs are available at `/docs` and `/redoc` while the app is running.
 
 For request/response schemas, validation rules, and full examples, see [`docs/report-upload-api.md`](docs/report-upload-api.md).
 

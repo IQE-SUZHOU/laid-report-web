@@ -101,6 +101,40 @@ async def test_api_auth_and_disabled(client, app, sample_data, sample_html):
     assert await _count(app, ReportVersion) == 0
 
 
+async def test_jenkins_and_pipeline_are_required(
+    client, app, sample_data, sample_html
+):
+    base = {"data": sample_data, "html": sample_html}
+    invalid_payloads = [
+        base,
+        {**base, "jenkins": "jenkins-a"},
+        {**base, "pipeline": "nightly"},
+        {**base, "jenkins": "", "pipeline": "nightly"},
+        {**base, "jenkins": "jenkins-a", "pipeline": "   "},
+        {**base, "jenkins": "x" * 201, "pipeline": "nightly"},
+    ]
+    for payload in invalid_payloads:
+        response = await client.post(
+            "/api/v1/reports", headers=AUTH, json=payload
+        )
+        assert response.status_code == 422
+        assert "detail" in response.json()
+
+    for field in ("jenkins", "pipeline"):
+        response = await client.post(
+            "/api/v1/reports",
+            headers=AUTH,
+            json={**base, "jenkins": "jenkins-a", "pipeline": "nightly"}
+            | {field: "  "},
+        )
+        assert response.status_code == 422
+        locs = [error["loc"] for error in response.json()["detail"]]
+        assert ["body", field] in locs
+
+    assert await _count(app, Report) == 0
+    assert await _count(app, ReportVersion) == 0
+
+
 async def test_repeat_upload_appends_new_version_under_same_build(
     client, app, sample_data, sample_html
 ):
@@ -161,15 +195,8 @@ async def test_same_build_id_on_different_instances_stays_separate(
     assert again_payload["report_id"] == first_payload["report_id"]
     assert again_payload["version_no"] == 2
 
-    legacy = await post_report(client, sample_data, sample_html)
-    assert legacy.status_code == 201
-    assert legacy.json()["report_id"] not in {
-        first_payload["report_id"],
-        second_payload["report_id"],
-    }
-
-    assert await _count(app, Report) == 3
-    assert await _count(app, ReportVersion) == 4
+    assert await _count(app, Report) == 2
+    assert await _count(app, ReportVersion) == 3
     async with app.state.session_factory() as session:
         report = await session.get(Report, first_payload["report_id"])
         assert report.jenkins == "jenkins-a"

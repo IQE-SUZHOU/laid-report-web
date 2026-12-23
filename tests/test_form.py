@@ -373,7 +373,13 @@ async def test_save_conflict_retries_on_integrity_error(settings, sample_html, s
     from app.services.versioning import ingest_report
 
     async with factory() as session:
-        first = await ingest_report(session, data=sample_data, html=sample_html)
+        first = await ingest_report(
+            session,
+            data=sample_data,
+            html=sample_html,
+            jenkins="jenkins-a",
+            pipeline="nightly",
+        )
         rendered = report_engine.render(sample_data)
         second = await append_version(
             session,

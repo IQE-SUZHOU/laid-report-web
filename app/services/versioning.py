@@ -114,8 +114,8 @@ async def ingest_report(
     data: dict,
     html: str,
     note: str = "",
-    jenkins: str = "",
-    pipeline: str = "",
+    jenkins: str,
+    pipeline: str,
     facts: report_engine.ReportFacts | None = None,
 ) -> VersionResult:
     """Create a report if needed and append an API-submitted snapshot."""
@@ -123,6 +123,8 @@ async def ingest_report(
         await session.rollback()
     jenkins = jenkins.strip()
     pipeline = pipeline.strip()
+    if not jenkins or not pipeline:
+        raise ValueError("jenkins and pipeline are required")
     facts = facts or report_engine.extract_facts(data)
     data_digest = report_engine.canonical_digest(data)
     search_text = _search_text(jenkins, pipeline, facts.search_text)

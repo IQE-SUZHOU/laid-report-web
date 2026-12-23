@@ -5,7 +5,7 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import get_session
@@ -20,8 +20,13 @@ class ReportSubmission(BaseModel):
     data: dict[str, Any]
     html: str
     note: str = Field(default="", max_length=2000)
-    jenkins: str = Field(default="", max_length=200)
-    pipeline: str = Field(default="", max_length=200)
+    jenkins: str = Field(min_length=1, max_length=200)
+    pipeline: str = Field(min_length=1, max_length=200)
+
+    @field_validator("jenkins", "pipeline", mode="before")
+    @classmethod
+    def strip_required_text(cls, value: Any) -> Any:
+        return value.strip() if isinstance(value, str) else value
 
 
 def require_token(

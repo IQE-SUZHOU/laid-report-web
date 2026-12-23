@@ -43,12 +43,8 @@ class Report(Base):
     report_type: Mapped[str] = mapped_column(String(100), nullable=False)
     build_id: Mapped[str] = mapped_column(String(256), nullable=False)
     branch: Mapped[str] = mapped_column(String(512), nullable=False)
-    jenkins: Mapped[str] = mapped_column(
-        String(200), nullable=False, default=""
-    )
-    pipeline: Mapped[str] = mapped_column(
-        String(200), nullable=False, default=""
-    )
+    jenkins: Mapped[str] = mapped_column(String(200), nullable=False)
+    pipeline: Mapped[str] = mapped_column(String(200), nullable=False)
     report_date: Mapped[str] = mapped_column(String(100), nullable=False, default="")
     latest_version_no: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     conclusion: Mapped[str] = mapped_column(String(32), nullable=False, default="")

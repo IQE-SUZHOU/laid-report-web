@@ -90,8 +90,8 @@ async def post_report(
     html: str,
     *,
     note: str = "",
-    jenkins: str = "",
-    pipeline: str = "",
+    jenkins: str = "jenkins-a",
+    pipeline: str = "nightly",
     headers: dict[str, str] | None = None,
 ) -> httpx.Response:
     request_headers = dict(AUTH)
