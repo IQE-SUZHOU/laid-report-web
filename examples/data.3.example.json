@@ -1,0 +1,552 @@
+{
+  "schema_version": "1.1",
+  "report_type": "dkms_staging_daily_test",
+  "report_title": "Linux DKMS Staging Daily Test Report",
+  "sanitized": true,
+  "sanitization_note": "Build data, issue keys, names, summaries, customer OS, links, and dates are placeholders.",
+  "build": {
+    "build_id": "11047",
+    "commit": "d1cc14e",
+    "commit_url": "http://10.67.69.192/amd-brahma/linux/-/commit/d1cc14e4e2ed2671416da070461be6b93039137e",
+    "report_date": "2026-12-16",
+    "branch": "dev/dkms-7.3",
+    "jenkins_job_url": [
+      "http://10.67.69.71:8080/job/amd-staging-dkms-sustaining-dGPU/job/sanity-test/job/trigger/5521/",
+      "http://10.67.164.20:8080/job/amd-staging-dkms-sustaining-dGPU/job/sanity-test/job/trigger/5441/",
+      "http://10.236.105.161:8080/job/amd-staging-dkms-sustaining-dGPU/job/sanity-test/job/trigger/3202/"
+    ]
+  },
+  "test_scope": {
+    "standard_os": {
+      "ubuntu": [
+        "ubuntu22.04-hwe-updates",
+        "ubuntu24.04-hwe-updates",
+        "ubuntu26.04-hwe-updates"
+      ],
+      "rhel": [
+        "rhel10.0",
+        "rhel10.2",
+        "rhel9.8"
+      ]
+    },
+    "customer_os": [],
+    "product_families": [
+      "Navi1x",
+      "Navi2x",
+      "Navi3x",
+      "Navi4x",
+      "MI100",
+      "MI200",
+      "MI3xx"
+    ]
+  },
+  "test_results": {
+    "totals": {
+      "executed": 123,
+      "passed": 119,
+      "failed": 4
+    },
+    "promotion_conclusion": "REVIEW_REQUIRED",
+    "per_product_family": [
+      {
+        "product_family": "Navi1x",
+        "executed": 0,
+        "passed": 0,
+        "failed": 0
+      },
+      {
+        "product_family": "Navi2x",
+        "executed": 24,
+        "passed": 23,
+        "failed": 1
+      },
+      {
+        "product_family": "Navi3x",
+        "executed": 24,
+        "passed": 24,
+        "failed": 0
+      },
+      {
+        "product_family": "Navi4x",
+        "executed": 49,
+        "passed": 49,
+        "failed": 0
+      },
+      {
+        "product_family": "MI100",
+        "executed": 6,
+        "passed": 5,
+        "failed": 1
+      },
+      {
+        "product_family": "MI200",
+        "executed": 20,
+        "passed": 18,
+        "failed": 2
+      },
+      {
+        "product_family": "MI3xx",
+        "executed": 0,
+        "passed": 0,
+        "failed": 0
+      }
+    ]
+  },
+  "ticket_summary": {
+    "lead": "All 24 open issues were live-fetched from Jira and Azure DevOps this run (24/24 GET ok). Four carry merged or validated fixes (ROCM-36418 hip-test fix, ROCM-35460 MIOpen SystemDB pin, ROCM-36416 discarded as duplicate, Bug 39865 MIOpen done; FWDEV-274881 closed as a firmware-downgrade issue). ROCM-36423 (MI355X batch-copy hang) is root-caused in the ROCr P2P engine-selection path. The rest sit in triage or are blocked on driver (KFD/MES), firmware (PSP), or OS-vendor (RHEL dma-mapping) owners.",
+    "items": [
+      {
+        "key": "SWDEV-621965",
+        "text": "Opened but incomplete: IIMS post-defect analysis marks it SUSPICIOUS / regression YES (prior SWDEV-514972 had the same dual-end XGMI UE report); DAL flagged missing driver versions.",
+        "meta": "Opened · MI3xx"
+      },
+      {
+        "key": "ROCM-36423",
+        "text": "In Progress: reproduced and root caused — partitioned compute mode makes KFD recommend the whole xGMI SDMA engine set, so DmaPreferredEngine() returns an empty mask and batch P2P copies hang; Azure Bug 42757 tracks the driver side.",
+        "meta": "In Progress · MI3xx"
+      },
+      {
+        "key": "ROCM-36418",
+        "text": "Fixed: root cause was in the test itself; fix merged to develop on 12-22, awaiting validation.",
+        "meta": "Validate · MI200"
+      },
+      {
+        "key": "ROCM-36416",
+        "text": "Discarded as duplicate of ROCM-36418 — same test and symptom, fixed by rocm-systems PR #18946; verify on Navi31 multi-GPU once landed.",
+        "meta": "Discarded · Navi3x"
+      },
+      {
+        "key": "ROCM-36245",
+        "text": "In Triage: core-dump analysis shows ROCr raises SIGFPE during GPU queue teardown when converting an out-of-range double to int64; intermittent (1 of 10 runs) with TheRock 10.3.",
+        "meta": "Triage · Navi3x"
+      },
+      {
+        "key": "ROCM-35839",
+        "text": "Open: barrier timestamps come back out of order in a KVM passthrough guest; assignee cannot reproduce locally and asked to borrow the SUT; suggestion that the Virtualization team look at passthrough first.",
+        "meta": "Open · Navi3x"
+      },
+      {
+        "key": "ROCM-35460",
+        "text": "Done: fix merged in rocm-libraries PR #17526 — StaticFDBSync pinned for gfx1100 to 48 WGPs so unshipped CU variants skip instead of failing.",
+        "meta": "Done · Navi3x"
+      },
+      {
+        "key": "ROCM-30884",
+        "text": "In Triage: draft PR #18102 verified against all 72 reported subcases (Navi31XTX went from 18 failed to zero failed); awaiting review and merge.",
+        "meta": "Triage · Navi3x/4x"
+      },
+      {
+        "key": "ROCM-30823",
+        "text": "Blocked: upstream fix (dma-mapping THRU_HOST_BRIDGE, Linux v7.1) exists; ticket opened with Red Hat to pick the patch into RHEL 9.8/10.2 kernels.",
+        "meta": "Blocked · Navi"
+      },
+      {
+        "key": "ROCM-30758",
+        "text": "Open: still reproduces on latest therock; MES side asked for a wedged-system repro and scan dump, test team offering an SSH-reachable repro machine.",
+        "meta": "Open · Navi3x"
+      },
+      {
+        "key": "ROCM-30228",
+        "text": "Blocked: analysis says the debugtrap.exp failure is an amdgpu/KFD driver bug, not rocgdb; still reproducing on MI350P nightly, handed toward the KFD team.",
+        "meta": "Blocked · Navi3x"
+      },
+      {
+        "key": "ROCM-25498",
+        "text": "In Validate: root-cause writeup covers wave saturation (3520-wave device limit vs the 4096-workgroup launch); access to the MI200 repro host obtained.",
+        "meta": "Validate · MI200"
+      },
+      {
+        "key": "FWDEV-274881",
+        "text": "Closed as FW-side: RAS TA firmware was downgraded in the tested bundle (mkmartifactory develop 70 / amdgpu-firmware PR #1089); reassignment toward the amdgpu driver owner noted.",
+        "meta": "Closed · MI3xx"
+      },
+      {
+        "key": "FWDEV-263890",
+        "text": "Opened, not yet debugged: assignee will start after the mythos/AT2 hand-off; DAL service flagged missing repro steps and BIOS/IFWI versions.",
+        "meta": "Opened · Navi1x"
+      },
+      {
+        "key": "AIROCGDB-555",
+        "text": "In Validate: watchpoint fix is in amd-staging-drm-next for gfx11/gfx12/gfx12.1 but not in npi/arcadia-lsd-7.2; a separate Arcadia ticket was filed.",
+        "meta": "Validate · Navi4x"
+      },
+      {
+        "key": "Bug 30374",
+        "text": "Blocked on FW: gpu_reload fails at PSP (sOS not ready for ring creation) with SOS feature version 0; linked to FWDEV-195966.",
+        "meta": "Blocked · Navi1x"
+      },
+      {
+        "key": "Bug 39115",
+        "text": "New: repro screenshots posted 12-17/12-18; earlier rocrtst Queue_Create subcases were fixed in August, BarrierPkt_TimeStamp still failing on passthrough.",
+        "meta": "New · Navi3x"
+      },
+      {
+        "key": "Bug 40510",
+        "text": "Blocked: dynamic-debug capture of KFDAISTest.AISReadTest on RHEL 9.6 posted; pattern validation still failing on Navi48.",
+        "meta": "Blocked · Navi4x"
+      },
+      {
+        "key": "Bug 42382",
+        "text": "New: failing since 2026-06-24; latest comments are repro screenshots (12-21/12-22), same FP_Exception_Shutdown signature as ROCM-36245.",
+        "meta": "New · Navi3x"
+      },
+      {
+        "key": "Bug 39865",
+        "text": "Done: fixed for gfx1100/gfx1201 and Smoke subcase passes on gfx1200 with tarball 20261020; note that Navi31 XL variants still fail (rocm-libraries issue #13416).",
+        "meta": "Done · Navi3x"
+      },
+      {
+        "key": "Bug 40499",
+        "text": "Blocked: debugging shows the hang follows removal of the MES oversubscription timer; a gfx11 kfd workaround commit correlates with timeout while the variant under test passes.",
+        "meta": "Blocked · Navi3x"
+      },
+      {
+        "key": "Bug 40645",
+        "text": "Blocked: machine provided to developers on 12-09 for the new rocprofiler subcase failures.",
+        "meta": "Blocked · Navi3x/4x"
+      },
+      {
+        "key": "Bug 41354",
+        "text": "Blocked: four rocgdb cases persist across dkms versions (pass with the 20261027 tarball); watchpoint XPASS points at kfd watchpoint configuration corruption; copied from #41292.",
+        "meta": "Blocked · Navi3x/4x"
+      },
+      {
+        "key": "Bug 42753",
+        "text": "In Progress: subcase was introduced in therock-10.4.0a20261212 and only runs on multi-GPU; latest repro screenshots posted 12-23, tracks ROCM-36416/36418.",
+        "meta": "In Progress · Navi3x"
+      }
+    ]
+  },
+  "open_issues": [
+    {
+      "key": "SWDEV-621965",
+      "tracker": "jira",
+      "url": "https://amd.atlassian.net/browse/SWDEV-621965",
+      "summary": "[MI308X][BKC_B25.08.00][RAS] XGMI UE injection is unexpectedly triggered on both ends of the link",
+      "priority": "Undefined",
+      "triage_assignment": null,
+      "assignee": "Nangia, Prathyushi",
+      "open_days": 17,
+      "asic_raw": "MI308X",
+      "asic": "MI3xx",
+      "affected_test_cases": "XGMI UE"
+    },
+    {
+      "key": "ROCM-36423",
+      "tracker": "jira",
+      "url": "https://amd.atlassian.net/browse/ROCM-36423",
+      "summary": "[MI355X][gfx950][DPX/NPS2] Unit_hipExtMemcpyBatchAsync_WaitSignal_Peer: SDMA copy waits/signals never complete (batch hangs 10 s, signals not written); passes in SPX/NPS1",
+      "priority": "P2: Medium",
+      "triage_assignment": null,
+      "assignee": "Darra, Karim",
+      "open_days": 2,
+      "asic_raw": "gfx950",
+      "asic": "MI3xx",
+      "affected_test_cases": "hip test"
+    },
+    {
+      "key": "ROCM-36418",
+      "tracker": "jira",
+      "url": "https://amd.atlassian.net/browse/ROCM-36418",
+      "summary": "[MI200][gfx90a] Unit_hipGraphExtMemcpyBatchNode_Positive_BroadcastPeerToPeer: broadcast ExtMemcpyBatch graph node leaves the last peer destination zero (hipGraphLaunch returns success)",
+      "priority": "P2: Medium",
+      "triage_assignment": null,
+      "assignee": "Stojiljkovic, Vladana",
+      "open_days": 2,
+      "asic_raw": "gfx90a",
+      "asic": "MI200",
+      "affected_test_cases": "hip test"
+    },
+    {
+      "key": "ROCM-36416",
+      "tracker": "jira",
+      "url": "https://amd.atlassian.net/browse/ROCM-36416",
+      "summary": "[Navi31 mgpu][hip-test] Unit_hipGraphExtMemcpyBatchNode_Positive_BroadcastPeerToPeer peer destination reads zeros",
+      "priority": "P2: Medium",
+      "triage_assignment": null,
+      "assignee": "Gupta, Maneesh",
+      "open_days": 2,
+      "asic_raw": "Navi31",
+      "asic": "Navi3x",
+      "affected_test_cases": "hip test"
+    },
+    {
+      "key": "ROCM-36245",
+      "tracker": "jira",
+      "url": "https://amd.atlassian.net/browse/ROCM-36245",
+      "summary": " [Navi32-sriov][rocrtst][random] FP_Exception_Shutdown intermittently raises SIGFPE in hsa_shut_down()",
+      "priority": "P2: Medium",
+      "triage_assignment": null,
+      "assignee": "Li, Chong(Alan)",
+      "open_days": 4,
+      "asic_raw": "gfx1101",
+      "asic": "Navi3x",
+      "affected_test_cases": "rocrtst"
+    },
+    {
+      "key": "ROCM-35839",
+      "tracker": "jira",
+      "url": "https://amd.atlassian.net/browse/ROCM-35839",
+      "summary": "[gfx1101][Navi32 PF passthrough][rocrtst][random] BarrierPkt_TimeStamp fails with TheRock 10.3 and 10.4",
+      "priority": "P2: Medium",
+      "triage_assignment": null,
+      "assignee": "Li, Chong(Alan)",
+      "open_days": 10,
+      "asic_raw": "gfx1101",
+      "asic": "Navi3x",
+      "affected_test_cases": "rocrtst"
+    },
+    {
+      "key": "ROCM-35460",
+      "tracker": "jira",
+      "url": "https://amd.atlassian.net/browse/ROCM-35460",
+      "summary": "[Navi31][MIOpen] StaticFDBSync gfx1100 subcase fails on Navi3x",
+      "priority": "P2: Medium",
+      "triage_assignment": null,
+      "assignee": "Soliman, Yassin",
+      "open_days": 15,
+      "asic_raw": "Navi31",
+      "asic": "Navi3x",
+      "affected_test_cases": "MIOpen"
+    },
+    {
+      "key": "ROCM-30884",
+      "tracker": "jira",
+      "url": "https://amd.atlassian.net/browse/ROCM-30884",
+      "summary": "[Navi3x/4x][rocprofiler] rocprofiler failed with some subcases",
+      "priority": "P2: Medium",
+      "triage_assignment": null,
+      "assignee": "Huang, I-HSUAN",
+      "open_days": 99,
+      "asic_raw": "Navi3x/4x",
+      "asic": "Navi3x",
+      "affected_test_cases": "rocprofiler"
+    },
+    {
+      "key": "ROCM-30823",
+      "tracker": "jira",
+      "url": "https://amd.atlassian.net/browse/ROCM-30823",
+      "summary": "[Navi][KFD AIS][RHEL 9.8/10.2] KFDAISTest reports successful NVMe-to-VRAM reads but returns zero-filled buffers",
+      "priority": "P2: Medium",
+      "triage_assignment": null,
+      "assignee": "Deucher, Alexander",
+      "open_days": 100,
+      "asic_raw": "Navi",
+      "asic": "Navi",
+      "affected_test_cases": "kfdtest"
+    },
+    {
+      "key": "ROCM-30758",
+      "tracker": "jira",
+      "url": "https://amd.atlassian.net/browse/ROCM-30758",
+      "summary": "[gfx110x][hip-test] Unit_hipModuleLaunchCooperativeKernel_Positive_Basic hangs until timeout on gfx110x",
+      "priority": "P2: Medium",
+      "triage_assignment": null,
+      "assignee": "Araz, Tishko",
+      "open_days": 101,
+      "asic_raw": "Navi31",
+      "asic": "Navi3x",
+      "affected_test_cases": "hip test"
+    },
+    {
+      "key": "ROCM-30228",
+      "tracker": "jira",
+      "url": "https://amd.atlassian.net/browse/ROCM-30228",
+      "summary": "debugtrap.exp fails under debugger — inferior exits normally instead of stopping on SIGTRAP",
+      "priority": "P2: Medium",
+      "triage_assignment": null,
+      "assignee": "Dharmavaram, Laxman",
+      "open_days": 113,
+      "asic_raw": "gfx1101",
+      "asic": "Navi3x",
+      "affected_test_cases": "rocm gdb"
+    },
+    {
+      "key": "ROCM-25498",
+      "tracker": "jira",
+      "url": "https://amd.atlassian.net/browse/ROCM-25498",
+      "summary": "[MI200] rocgdb subtest failed \"gdb.rocm/step-schedlock-spurious-waves.exp\"",
+      "priority": "P2: Medium",
+      "triage_assignment": null,
+      "assignee": "Sirasala, Tejeswar",
+      "open_days": 199,
+      "asic_raw": "MI200",
+      "asic": "MI200",
+      "affected_test_cases": "rocm gdb"
+    },
+    {
+      "key": "FWDEV-274881",
+      "tracker": "jira",
+      "url": "https://amd.atlassian.net/browse/FWDEV-274881",
+      "summary": "[MI300X][RAS] Poison injection fails with TA_RAS 20.00.00.0C / TA_XGMI 20.00.00.16",
+      "priority": "Undefined",
+      "triage_assignment": null,
+      "assignee": "Yang, Stanley",
+      "open_days": 1,
+      "asic_raw": "MI300X",
+      "asic": "MI3xx",
+      "affected_test_cases": "XGMI UE"
+    },
+    {
+      "key": "FWDEV-263890",
+      "tracker": "jira",
+      "url": "https://amd.atlassian.net/browse/FWDEV-263890",
+      "summary": "[Navi10] GPU reload failed because the PSP firmware failed to load",
+      "priority": "P3 (Solution Desired)",
+      "triage_assignment": null,
+      "assignee": "Luo, Wei-he (Eric)",
+      "open_days": 23,
+      "asic_raw": "Navi10",
+      "asic": "Navi1x",
+      "affected_test_cases": "gpu reload"
+    },
+    {
+      "key": "AIROCGDB-555",
+      "tracker": "jira",
+      "url": "https://amd.atlassian.net/browse/AIROCGDB-555",
+      "summary": "the watchpoint in gdb.rocm/watchpoint-basic test is not triggered",
+      "priority": "P2: Medium",
+      "triage_assignment": null,
+      "assignee": "Vahedi, Shahab",
+      "open_days": 267,
+      "asic_raw": "gfx1201",
+      "asic": "Navi4x",
+      "affected_test_cases": "rocm gdb"
+    },
+    {
+      "key": "Bug 30374",
+      "tracker": "azure_devops",
+      "url": "https://dev.azure.com/amdgpu/Linux/_workitems/edit/30374",
+      "summary": "[Navi1x] gpu_reload failed",
+      "priority": "P3",
+      "triage_assignment": null,
+      "assignee": "Li, Levi",
+      "open_days": 526,
+      "asic_raw": "Navi1x",
+      "asic": "Navi1x",
+      "affected_test_cases": "gpu reload"
+    },
+    {
+      "key": "Bug 39115",
+      "tracker": "azure_devops",
+      "url": "https://dev.azure.com/amdgpu/Linux/_workitems/edit/39115",
+      "summary": "[amd-staging-dkms-7.3][rocrtst][Navi32-passthrough][random] rocrtstFunc.BarrierPkt_TimeStamp Passthrough subcase failed",
+      "priority": "P2",
+      "triage_assignment": null,
+      "assignee": "Hao, Wain",
+      "open_days": 0,
+      "asic_raw": "Navi32",
+      "asic": "Navi3x",
+      "affected_test_cases": "rocrtst"
+    },
+    {
+      "key": "Bug 40510",
+      "tracker": "azure_devops",
+      "url": "https://dev.azure.com/amdgpu/Linux/_workitems/edit/40510",
+      "summary": "[amd-staging-dkms-7.1][KFDAISTest][Navi48] AIS pattern validation fails",
+      "priority": "P2",
+      "triage_assignment": null,
+      "assignee": "Hao, Wain",
+      "open_days": 101,
+      "asic_raw": "Navi48",
+      "asic": "Navi4x",
+      "affected_test_cases": "kfdtest"
+    },
+    {
+      "key": "Bug 42382",
+      "tracker": "azure_devops",
+      "url": "https://dev.azure.com/amdgpu/Linux/_workitems/edit/42382",
+      "summary": "[Navi32-sriov][rocrtst][random] FP_Exception_Shutdown intermittently raises SIGFPE in hsa_shut_down()",
+      "priority": "P2",
+      "triage_assignment": null,
+      "assignee": "Hao, Wain",
+      "open_days": 15,
+      "asic_raw": "Navi32",
+      "asic": "Navi3x",
+      "affected_test_cases": "rocrtst"
+    },
+    {
+      "key": "Bug 39865",
+      "tracker": "azure_devops",
+      "url": "https://dev.azure.com/amdgpu/ROCm%20on%20Radeon/_workitems/edit/39865",
+      "summary": "[DKMS][Navi31][Radeon-native][UB24][Host][staging-dkms] rock/miopen-gtest-the_rock failed with Quick/CPU_DBSync_NONE.StaticFDBSync/gfx1100_0",
+      "priority": "P2",
+      "triage_assignment": null,
+      "assignee": "Hou,Liang(Owen)",
+      "open_days": 0,
+      "asic_raw": "Navi31",
+      "asic": "Navi3x",
+      "affected_test_cases": "MIOpen"
+    },
+    {
+      "key": "Bug 40499",
+      "tracker": "azure_devops",
+      "url": "https://dev.azure.com/amdgpu/ROCm%20on%20Radeon/_workitems/edit/40499",
+      "summary": "[DKMS][Navi3x][Radeon-native][UB24][Host][staging-dkms] rock/hip-test failed with subcase Unit_hipModuleLaunchCooperativeKernel_Positive_Basic timeout",
+      "priority": "P2",
+      "triage_assignment": null,
+      "assignee": "Hou,Liang(Owen)",
+      "open_days": 101,
+      "asic_raw": "Navi3x",
+      "asic": "Navi3x",
+      "affected_test_cases": "hip test"
+    },
+    {
+      "key": "Bug 40645",
+      "tracker": "azure_devops",
+      "url": "https://dev.azure.com/amdgpu/ROCm%20on%20Radeon/_workitems/edit/40645",
+      "summary": "[DKMS][Navi3x/4x][Radeon-native][UB24][Host][staging-dkms] rock/rocprofiler failed with new subcases",
+      "priority": "P2",
+      "triage_assignment": null,
+      "assignee": "Hou,Liang(Owen)",
+      "open_days": 94,
+      "asic_raw": "Navi3x/4x",
+      "asic": "Navi3x",
+      "affected_test_cases": "rocprofiler"
+    },
+    {
+      "key": "Bug 41354",
+      "tracker": "azure_devops",
+      "url": "https://dev.azure.com/amdgpu/ROCm%20on%20Radeon/_workitems/edit/41354",
+      "summary": "[DKMS][Navi3/4x][Radeon-native][UB24/26][Host][staging-dkms] rock/rocgdb failed",
+      "priority": "P2",
+      "triage_assignment": null,
+      "assignee": "Hou,Liang(Owen)",
+      "open_days": 0,
+      "asic_raw": "Navi3/4x",
+      "asic": "Navi3/4x",
+      "affected_test_cases": "rocm gdb"
+    },
+    {
+      "key": "Bug 42753",
+      "tracker": "azure_devops",
+      "url": "https://dev.azure.com/amdgpu/ROCm%20on%20Radeon/_workitems/edit/42753",
+      "summary": "[DKMS][Navi3x mgpu][Radeon-native][UB24][Host][staging-dkms] rock/hip-test failed with subcase Unit_hipGraphExtMemcpyBatchNode_Positive_BroadcastPeerToPeer",
+      "priority": "P2",
+      "triage_assignment": null,
+      "assignee": "Hou,Liang(Owen)",
+      "open_days": 0,
+      "asic_raw": "Navi3x",
+      "asic": "Navi3x",
+      "affected_test_cases": "hip test"
+    }
+  ],
+  "report_config": {
+    "open_issue_columns": [
+      "Key",
+      "Summary",
+      "Affected Test Cases",
+      "ASIC",
+      "Priority",
+      "Triage Assignment",
+      "Assignee",
+      "Reporter",
+      "Open Days"
+    ],
+    "notes": [
+      "Failed logs are read with AI assistance.",
+      "Linux IQE may further analyze the results."
+    ],
+    "contact": "team-dl@example.com"
+  }
+}

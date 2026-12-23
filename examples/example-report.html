@@ -1,4 +1,4 @@
-<!-- build: template v3.0.0 | data sha256:4888efb17f | 2026-12-16 14:53 -->
+<!-- build: template v3.2.0 | data sha256:bb5c3cc5b6 | 2026-12-23 16:44 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,8 +7,8 @@
 <!-- Offline proof: block all network requests; styles and scripts must be inline. Removing this line still works, but "offline" would no longer be verifiable. -->
 <meta http-equiv="Content-Security-Policy"
       content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<meta name="generator" content="report-template v3.0.0">
-<title>Linux DKMS Staging Daily Test Report · 2026-01-15</title>
+<meta name="generator" content="report-template v3.2.0">
+<title>Linux DKMS Staging Daily Test Report · 2026-12-16</title>
 <style>
 :root{
   --navy:#1f3a5f; --ink:#1f2937; --ink-2:#374151; --muted:#5b6b7c; --faint:#8a97a6;
@@ -58,7 +58,7 @@ a{color:var(--link)}
 .banner{padding:11px 16px;text-align:center;font-size:15px;font-weight:700;letter-spacing:.05em;
   border:1px solid transparent;border-radius:3px}
 .banner-promotable{background:#e7f5ea;border-color:#b7dfc3;color:#1b7a34}
-.banner-conditional{background:#fff6e5;border-color:#f0cf98;color:#9a5b00}
+.banner-review-required{background:#fff6e5;border-color:#f0cf98;color:#9a5b00}
 .banner-blocked{background:#fdecea;border-color:#f0b8b5;color:#b42318}
 
 /* ---------- Tables ---------- */
@@ -86,6 +86,19 @@ table.issues td.key-cell a{color:var(--link);text-decoration:underline;text-unde
 table.issues td.num{text-align:right}
 td.age-warn{color:var(--warn);font-weight:600}
 td.age-critical{color:var(--fail);font-weight:700}
+
+/* ---------- Ticket Summary ---------- */
+.ticket-summary{margin:8px 0 4px;border:1px solid var(--line);border-radius:4px;background:#f7fafc;overflow:hidden}
+.ticket-summary-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:10px 14px;background:var(--header-bg);border-bottom:1px solid var(--line)}
+.ticket-summary-head h2{margin:0;font-size:15px;font-weight:700;color:var(--navy)}
+.ticket-summary-body{padding:12px 16px 14px}
+.ticket-summary-body .lead{margin:0 0 10px;font-size:13.5px;color:var(--ink);line-height:1.55}
+.ticket-summary-body .count-line{margin:0 0 8px;font-size:13.5px;color:var(--ink);font-weight:600}
+.ticket-summary-list{margin:0;padding-left:22px}
+.ticket-summary-list li{margin:6px 0;font-size:13px;line-height:1.55;color:var(--ink)}
+.ticket-summary-list a{color:var(--link);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.ticket-summary-list .meta{color:var(--muted);font-size:12px}
 
 /* ---------- Toolbar / filters ---------- */
 .toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 10px}
@@ -141,6 +154,7 @@ td.age-critical{color:var(--fail);font-weight:700}
   .banner,.reading,tr,.kpi{break-inside:avoid}
   table.kv th,table.kv td{padding:7px 10px}
   table.data-table th,table.data-table td{padding:6px 8px}
+  .ticket-summary-list li{break-inside:avoid}
   table.data-table thead{display:table-header-group}
   table.data-table tfoot{display:table-row-group}
   .sort-btn{padding:7px 8px}
@@ -153,37 +167,37 @@ td.age-critical{color:var(--fail);font-weight:700}
 
   <header class="topbar">
     <h1>Linux DKMS Staging Daily Test Report</h1>
-    <span class="topbar-date">2026-01-15</span>
+    <span class="topbar-date">2026-12-16</span>
   </header>
 
   <div class="content">
-    <p class="notice">Build data, issue keys, names, summaries, test cases, customer OS, links, and dates are placeholders. Failed-case details and their issue mapping are synthetic.</p>
+    <p class="notice">Build data, issue keys, names, summaries, customer OS, links, and dates are placeholders.</p>
 
     <!-- Build Summary: every value comes from build-time aggregation; the template hardcodes no numbers -->
     <section>
       <h2 class="sec-title">Build Summary</h2>
       <table class="kv">
         <tbody>
-          <tr><th>Build ID</th><td>BUILD-0001</td></tr>
+          <tr><th>Build ID</th><td>11047</td></tr>
           <tr><th>Commit</th><td>
-<a href="https://example.com/commit/abc1234" target="_blank" rel="noopener">abc1234</a>          </td></tr>
-          <tr><th>Report Date</th><td>2026-01-15</td></tr>
-          <tr><th>Branch</th><td>dev/dkms-x.y</td></tr>
-          <tr><th>Jenkins Job</th><td><a href="https://example.com/jenkins/job/dkms-staging/0001/" target="_blank" rel="noopener">View Jenkins job</a></td></tr>
+<a href="http://10.67.69.192/amd-brahma/linux/-/commit/d1cc14e4e2ed2671416da070461be6b93039137e" target="_blank" rel="noopener">d1cc14e</a>          </td></tr>
+          <tr><th>Report Date</th><td>2026-12-16</td></tr>
+          <tr><th>Branch</th><td>dev/dkms-7.3</td></tr>
+          <tr><th>Jenkins Job</th><td>
+            <ul class="os-list">
+              <li><a href="http://10.67.69.71:8080/job/amd-staging-dkms-sustaining-dGPU/job/sanity-test/job/trigger/5521/" target="_blank" rel="noopener">Jenkins job 1</a></li>
+              <li><a href="http://10.67.164.20:8080/job/amd-staging-dkms-sustaining-dGPU/job/sanity-test/job/trigger/5441/" target="_blank" rel="noopener">Jenkins job 2</a></li>
+              <li><a href="http://10.236.105.161:8080/job/amd-staging-dkms-sustaining-dGPU/job/sanity-test/job/trigger/3202/" target="_blank" rel="noopener">Jenkins job 3</a></li>
+            </ul>
+          </td></tr>
           <tr>
             <th>OS</th>
             <td>
               <div class="os-group">
                 <h3>Standard OS</h3>
                 <ul class="os-list">
-                  <li><strong>Ubuntu:</strong> ubuntu22.04-ga / ubuntu22.04-hwe-updates / ubuntu22.04-proposed / ubuntu24.04-ga / ubuntu24.04-hwe-updates / ubuntu24.04-proposed / ubuntu26.04-ga / ubuntu26.04-hwe-updates / ubuntu26.04-proposed</li>
-                  <li><strong>RHEL:</strong> rhel8.10 / rhel9.4 / rhel9.6 / rhel9.7 / rhel9.8 / rhel9.9 / rhel10.0 / rhel10.1 / rhel10.2 / rhel10.3</li>
-                  <li><strong>Debian:</strong> debian12 / debian13</li>
-                  <li><strong>SLES:</strong> sle_15_sp6 / sle_15_sp7 / sles16.0 / sles16.1</li>
-                </ul>
-                <h3>Customer OS</h3>
-                <ul class="os-list">
-                  <li>customer-os-01 / customer-os-02 / customer-os-03 / customer-os-04 / customer-os-05 / customer-os-06 / customer-os-07 / customer-os-08</li>
+                  <li><strong>Ubuntu:</strong> ubuntu22.04-hwe-updates / ubuntu24.04-hwe-updates / ubuntu26.04-hwe-updates</li>
+                  <li><strong>RHEL:</strong> rhel10.0 / rhel10.2 / rhel9.8</li>
                 </ul>
               </div>
             </td>
@@ -191,7 +205,7 @@ td.age-critical{color:var(--fail);font-weight:700}
           <tr><th>Product Family</th><td>Navi1x / Navi2x / Navi3x / Navi4x / MI100 / MI200 / MI3xx</td></tr>
           <tr>
             <th>Executed / Passed / Failed</th>
-            <td class="totals">248 / <span class="pass">236</span> / <span class="fail">12</span></td>
+            <td class="totals">123 / <span class="pass">119</span> / <span class="fail">4</span></td>
           </tr>
         </tbody>
       </table>
@@ -199,154 +213,7 @@ td.age-critical{color:var(--fail);font-weight:700}
 
     <section>
       <h2 class="sec-title">Promotion Conclusion</h2>
-      <div class="banner banner-promotable">PROMOTABLE</div>
-      <p class="caption">Known issues are not blocking; Unmatched failures require review. Blocking conditions: failure related to KCL/Autoconf; new failure not matched to an open issue.</p>
-    </section>
-
-    <section>
-      <div class="sec-head-row">
-        <h2 class="sec-title">Failed Cases</h2>
-        <span class="sec-meta">12 failed cases</span>
-      </div>
-      <div class="table-wrap">
-        <table id="failed-table" class="data-table issues">
-          <thead>
-            <tr>
-              <th data-type="text"><button type="button" class="sort-btn">ID<span class="arrow"></span></button></th>
-              <th data-type="text"><button type="button" class="sort-btn">Test Case<span class="arrow"></span></button></th>
-              <th data-type="text"><button type="button" class="sort-btn">Product Family<span class="arrow"></span></button></th>
-              <th data-type="text"><button type="button" class="sort-btn">ASIC<span class="arrow"></span></button></th>
-              <th data-type="text"><button type="button" class="sort-btn">OS<span class="arrow"></span></button></th>
-              <th data-type="text"><button type="button" class="sort-btn">Error Summary<span class="arrow"></span></button></th>
-              <th data-type="text"><button type="button" class="sort-btn">Mapped Issue<span class="arrow"></span></button></th>
-              <th data-type="text"><button type="button" class="sort-btn">Log<span class="arrow"></span></button></th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr data-idx="0">
-              <td data-v="F01">F01</td>
-              <td data-v="test-case-02">test-case-02</td>
-              <td data-v="Navi1x">Navi1x</td>
-              <td data-v="ASIC-B">ASIC-B</td>
-              <td data-v="ubuntu24.04-ga">ubuntu24.04-ga</td>
-              <td data-v="Firmware load failure during GPU reload" class="wrap summary-cell">Firmware load failure during GPU reload</td>
-              <td data-v="JIRA-1002" class="key-cell"><a href="https://example.com/browse/JIRA-1002" target="_blank" rel="noopener">JIRA-1002</a></td>
-              <td data-v="https://example.com/logs/F01.log"><a href="https://example.com/logs/F01.log" target="_blank" rel="noopener">Log</a></td>
-            </tr>
-            <tr data-idx="1">
-              <td data-v="F02">F02</td>
-              <td data-v="test-case-01">test-case-01</td>
-              <td data-v="Navi2x">Navi2x</td>
-              <td data-v="ASIC-A">ASIC-A</td>
-              <td data-v="rhel9.8">rhel9.8</td>
-              <td data-v="Data check failed after a reported successful read" class="wrap summary-cell">Data check failed after a reported successful read</td>
-              <td data-v="JIRA-1001" class="key-cell"><a href="https://example.com/browse/JIRA-1001" target="_blank" rel="noopener">JIRA-1001</a></td>
-              <td data-v="https://example.com/logs/F02.log"><a href="https://example.com/logs/F02.log" target="_blank" rel="noopener">Log</a></td>
-            </tr>
-            <tr data-idx="2">
-              <td data-v="F03">F03</td>
-              <td data-v="test-case-04">test-case-04</td>
-              <td data-v="Navi3x">Navi3x</td>
-              <td data-v="ASIC-D">ASIC-D</td>
-              <td data-v="ubuntu24.04-ga">ubuntu24.04-ga</td>
-              <td data-v="Sync subcase failed" class="wrap summary-cell">Sync subcase failed</td>
-              <td data-v="JIRA-1005" class="key-cell"><a href="https://example.com/browse/JIRA-1005" target="_blank" rel="noopener">JIRA-1005</a></td>
-              <td data-v="https://example.com/logs/F03.log"><a href="https://example.com/logs/F03.log" target="_blank" rel="noopener">Log</a></td>
-            </tr>
-            <tr data-idx="3">
-              <td data-v="F04">F04</td>
-              <td data-v="test-case-05">test-case-05</td>
-              <td data-v="Navi4x">Navi4x</td>
-              <td data-v="ASIC-E">ASIC-E</td>
-              <td data-v="ubuntu24.04-ga">ubuntu24.04-ga</td>
-              <td data-v="Profiler subcase failed" class="wrap summary-cell">Profiler subcase failed</td>
-              <td data-v="JIRA-1006" class="key-cell"><a href="https://example.com/browse/JIRA-1006" target="_blank" rel="noopener">JIRA-1006</a></td>
-              <td data-v="https://example.com/logs/F04.log"><a href="https://example.com/logs/F04.log" target="_blank" rel="noopener">Log</a></td>
-            </tr>
-            <tr data-idx="4">
-              <td data-v="F05">F05</td>
-              <td data-v="test-case-07">test-case-07</td>
-              <td data-v="MI100">MI100</td>
-              <td data-v="ASIC-F">ASIC-F</td>
-              <td data-v="ubuntu22.04-ga">ubuntu22.04-ga</td>
-              <td data-v="Debugger test exited without stopping on signal" class="wrap summary-cell">Debugger test exited without stopping on signal</td>
-              <td data-v="JIRA-1010" class="key-cell"><a href="https://example.com/browse/JIRA-1010" target="_blank" rel="noopener">JIRA-1010</a></td>
-              <td data-v="https://example.com/logs/F05.log"><a href="https://example.com/logs/F05.log" target="_blank" rel="noopener">Log</a></td>
-            </tr>
-            <tr data-idx="5">
-              <td data-v="F06">F06</td>
-              <td data-v="test-case-08">test-case-08</td>
-              <td data-v="MI100">MI100</td>
-              <td data-v="ASIC-F">ASIC-F</td>
-              <td data-v="ubuntu22.04-ga">ubuntu22.04-ga</td>
-              <td data-v="Framework unit tests failed" class="wrap summary-cell">Framework unit tests failed</td>
-              <td data-v="BUG 2001" class="key-cell"><a href="https://example.com/workitems/2001" target="_blank" rel="noopener">BUG 2001</a></td>
-              <td data-v="https://example.com/logs/F06.log"><a href="https://example.com/logs/F06.log" target="_blank" rel="noopener">Log</a></td>
-            </tr>
-            <tr data-idx="6">
-              <td data-v="F07">F07</td>
-              <td data-v="test-case-09">test-case-09</td>
-              <td data-v="MI100">MI100</td>
-              <td data-v="ASIC-F">ASIC-F</td>
-              <td data-v="ubuntu22.04-ga">ubuntu22.04-ga</td>
-              <td data-v="Memory access fault in benchmark" class="wrap summary-cell">Memory access fault in benchmark</td>
-              <td data-v="BUG 2002" class="key-cell"><a href="https://example.com/workitems/2002" target="_blank" rel="noopener">BUG 2002</a></td>
-              <td data-v="https://example.com/logs/F07.log"><a href="https://example.com/logs/F07.log" target="_blank" rel="noopener">Log</a></td>
-            </tr>
-            <tr data-idx="7">
-              <td data-v="F08">F08</td>
-              <td data-v="test-case-10">test-case-10</td>
-              <td data-v="MI100">MI100</td>
-              <td data-v="ASIC-F">ASIC-F</td>
-              <td data-v="ubuntu22.04-ga">ubuntu22.04-ga</td>
-              <td data-v="Test setup failed due to missing dependency" class="wrap summary-cell">Test setup failed due to missing dependency</td>
-              <td data-v="BUG 2003" class="key-cell"><a href="https://example.com/workitems/2003" target="_blank" rel="noopener">BUG 2003</a></td>
-              <td data-v="https://example.com/logs/F08.log"><a href="https://example.com/logs/F08.log" target="_blank" rel="noopener">Log</a></td>
-            </tr>
-            <tr data-idx="8">
-              <td data-v="F09">F09</td>
-              <td data-v="test-case-07">test-case-07</td>
-              <td data-v="MI200">MI200</td>
-              <td data-v="ASIC-H">ASIC-H</td>
-              <td data-v="ubuntu22.04-ga">ubuntu22.04-ga</td>
-              <td data-v="Debugger subtest failed (subtest 1)" class="wrap summary-cell">Debugger subtest failed (subtest 1)</td>
-              <td data-v="JIRA-1012" class="key-cell"><a href="https://example.com/browse/JIRA-1012" target="_blank" rel="noopener">JIRA-1012</a></td>
-              <td data-v="https://example.com/logs/F09.log"><a href="https://example.com/logs/F09.log" target="_blank" rel="noopener">Log</a></td>
-            </tr>
-            <tr data-idx="9">
-              <td data-v="F10">F10</td>
-              <td data-v="test-case-07">test-case-07</td>
-              <td data-v="MI200">MI200</td>
-              <td data-v="ASIC-H">ASIC-H</td>
-              <td data-v="rhel9.6">rhel9.6</td>
-              <td data-v="Debugger subtest failed (subtest 2)" class="wrap summary-cell">Debugger subtest failed (subtest 2)</td>
-              <td data-v="JIRA-1012" class="key-cell"><a href="https://example.com/browse/JIRA-1012" target="_blank" rel="noopener">JIRA-1012</a></td>
-              <td data-v="https://example.com/logs/F10.log"><a href="https://example.com/logs/F10.log" target="_blank" rel="noopener">Log</a></td>
-            </tr>
-            <tr data-idx="10">
-              <td data-v="F11">F11</td>
-              <td data-v="test-case-07">test-case-07</td>
-              <td data-v="MI200">MI200</td>
-              <td data-v="ASIC-H">ASIC-H</td>
-              <td data-v="sles16.0">sles16.0</td>
-              <td data-v="Debugger subtest failed (subtest 3)" class="wrap summary-cell">Debugger subtest failed (subtest 3)</td>
-              <td data-v="JIRA-1012" class="key-cell"><a href="https://example.com/browse/JIRA-1012" target="_blank" rel="noopener">JIRA-1012</a></td>
-              <td data-v="https://example.com/logs/F11.log"><a href="https://example.com/logs/F11.log" target="_blank" rel="noopener">Log</a></td>
-            </tr>
-            <tr data-idx="11">
-              <td data-v="F12">F12</td>
-              <td data-v="test-case-11">test-case-11</td>
-              <td data-v="MI3xx">MI3xx</td>
-              <td data-v="ASIC-G">ASIC-G</td>
-              <td data-v="ubuntu24.04-ga">ubuntu24.04-ga</td>
-              <td data-v="Error injection triggered on both ends of the link" class="wrap summary-cell">Error injection triggered on both ends of the link</td>
-              <td data-v="JIRA-1011" class="key-cell"><a href="https://example.com/browse/JIRA-1011" target="_blank" rel="noopener">JIRA-1011</a></td>
-              <td data-v="https://example.com/logs/F12.log"><a href="https://example.com/logs/F12.log" target="_blank" rel="noopener">Log</a></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="caption">Each failed case is linked to the open issue defined in the failure-issue mapping. Click a column header to sort.</p>
+      <div class="banner banner-review-required">REVIEW_REQUIRED</div>
     </section>
 
     <section>
@@ -365,90 +232,124 @@ td.age-critical{color:var(--fail);font-weight:700}
           <tbody>
             <tr data-idx="0">
               <td data-v="Navi1x">Navi1x</td>
-              <td data-v="21" style="text-align:right">21</td>
-              <td data-v="20" class="pass" style="text-align:right">20</td>
-              <td data-v="1" class="fail" style="text-align:right">1</td>
-              <td data-v="95.23809523809523" style="text-align:right">95.2%</td>
+              <td data-v="0" style="text-align:right">0</td>
+              <td data-v="0" class="pass" style="text-align:right">0</td>
+              <td data-v="0" class="fail" style="text-align:right">0</td>
+              <td data-v="0.0" style="text-align:right">—</td>
             </tr>
             <tr data-idx="1">
               <td data-v="Navi2x">Navi2x</td>
-              <td data-v="22" style="text-align:right">22</td>
-              <td data-v="21" class="pass" style="text-align:right">21</td>
+              <td data-v="24" style="text-align:right">24</td>
+              <td data-v="23" class="pass" style="text-align:right">23</td>
               <td data-v="1" class="fail" style="text-align:right">1</td>
-              <td data-v="95.45454545454545" style="text-align:right">95.5%</td>
+              <td data-v="95.83333333333334" style="text-align:right">95.8%</td>
             </tr>
             <tr data-idx="2">
               <td data-v="Navi3x">Navi3x</td>
-              <td data-v="48" style="text-align:right">48</td>
-              <td data-v="47" class="pass" style="text-align:right">47</td>
-              <td data-v="1" class="fail" style="text-align:right">1</td>
-              <td data-v="97.91666666666666" style="text-align:right">97.9%</td>
+              <td data-v="24" style="text-align:right">24</td>
+              <td data-v="24" class="pass" style="text-align:right">24</td>
+              <td data-v="0" class="fail" style="text-align:right">0</td>
+              <td data-v="100.0" style="text-align:right">100.0%</td>
             </tr>
             <tr data-idx="3">
               <td data-v="Navi4x">Navi4x</td>
-              <td data-v="64" style="text-align:right">64</td>
-              <td data-v="63" class="pass" style="text-align:right">63</td>
-              <td data-v="1" class="fail" style="text-align:right">1</td>
-              <td data-v="98.4375" style="text-align:right">98.4%</td>
+              <td data-v="49" style="text-align:right">49</td>
+              <td data-v="49" class="pass" style="text-align:right">49</td>
+              <td data-v="0" class="fail" style="text-align:right">0</td>
+              <td data-v="100.0" style="text-align:right">100.0%</td>
             </tr>
             <tr data-idx="4">
               <td data-v="MI100">MI100</td>
-              <td data-v="22" style="text-align:right">22</td>
-              <td data-v="18" class="pass" style="text-align:right">18</td>
-              <td data-v="4" class="fail" style="text-align:right">4</td>
-              <td data-v="81.81818181818183" style="text-align:right">81.8%</td>
+              <td data-v="6" style="text-align:right">6</td>
+              <td data-v="5" class="pass" style="text-align:right">5</td>
+              <td data-v="1" class="fail" style="text-align:right">1</td>
+              <td data-v="83.33333333333334" style="text-align:right">83.3%</td>
             </tr>
             <tr data-idx="5">
               <td data-v="MI200">MI200</td>
-              <td data-v="18" style="text-align:right">18</td>
-              <td data-v="15" class="pass" style="text-align:right">15</td>
-              <td data-v="3" class="fail" style="text-align:right">3</td>
-              <td data-v="83.33333333333334" style="text-align:right">83.3%</td>
+              <td data-v="20" style="text-align:right">20</td>
+              <td data-v="18" class="pass" style="text-align:right">18</td>
+              <td data-v="2" class="fail" style="text-align:right">2</td>
+              <td data-v="90.0" style="text-align:right">90.0%</td>
             </tr>
             <tr data-idx="6">
               <td data-v="MI3xx">MI3xx</td>
-              <td data-v="53" style="text-align:right">53</td>
-              <td data-v="52" class="pass" style="text-align:right">52</td>
-              <td data-v="1" class="fail" style="text-align:right">1</td>
-              <td data-v="98.11320754716981" style="text-align:right">98.1%</td>
+              <td data-v="0" style="text-align:right">0</td>
+              <td data-v="0" class="pass" style="text-align:right">0</td>
+              <td data-v="0" class="fail" style="text-align:right">0</td>
+              <td data-v="0.0" style="text-align:right">—</td>
             </tr>
           </tbody>
           <tfoot>
             <tr>
               <td>Total</td>
-              <td style="text-align:right">248</td>
-              <td class="pass" style="text-align:right">236</td>
-              <td class="fail" style="text-align:right">12</td>
-              <td style="text-align:right">95.2%</td>
+              <td style="text-align:right">123</td>
+              <td class="pass" style="text-align:right">119</td>
+              <td class="fail" style="text-align:right">4</td>
+              <td style="text-align:right">96.7%</td>
             </tr>
           </tfoot>
         </table>
       </div>
     </section>
 
+    <section class="ticket-summary" aria-label="Ticket Summary">
+      <div class="ticket-summary-head">
+        <h2>Ticket Summary</h2>
+        <span class="sec-meta">24 tickets</span>
+      </div>
+      <div class="ticket-summary-body">
+        <p class="lead">All 24 open issues were live-fetched from Jira and Azure DevOps this run (24/24 GET ok). Four carry merged or validated fixes (ROCM-36418 hip-test fix, ROCM-35460 MIOpen SystemDB pin, ROCM-36416 discarded as duplicate, Bug 39865 MIOpen done; FWDEV-274881 closed as a firmware-downgrade issue). ROCM-36423 (MI355X batch-copy hang) is root-caused in the ROCr P2P engine-selection path. The rest sit in triage or are blocked on driver (KFD/MES), firmware (PSP), or OS-vendor (RHEL dma-mapping) owners.</p>
+        <p class="count-line">24 issues were identified during testing:</p>
+        <ul class="ticket-summary-list">
+          <li><a href="https://amd.atlassian.net/browse/SWDEV-621965" target="_blank" rel="noopener">SWDEV-621965</a> — Opened but incomplete: IIMS post-defect analysis marks it SUSPICIOUS / regression YES (prior SWDEV-514972 had the same dual-end XGMI UE report); DAL flagged missing driver versions.<div class="meta">Opened · MI3xx</div></li>
+          <li><a href="https://amd.atlassian.net/browse/ROCM-36423" target="_blank" rel="noopener">ROCM-36423</a> — In Progress: reproduced and root caused — partitioned compute mode makes KFD recommend the whole xGMI SDMA engine set, so DmaPreferredEngine() returns an empty mask and batch P2P copies hang; Azure Bug 42757 tracks the driver side.<div class="meta">In Progress · MI3xx</div></li>
+          <li><a href="https://amd.atlassian.net/browse/ROCM-36418" target="_blank" rel="noopener">ROCM-36418</a> — Fixed: root cause was in the test itself; fix merged to develop on 12-22, awaiting validation.<div class="meta">Validate · MI200</div></li>
+          <li><a href="https://amd.atlassian.net/browse/ROCM-36416" target="_blank" rel="noopener">ROCM-36416</a> — Discarded as duplicate of ROCM-36418 — same test and symptom, fixed by rocm-systems PR #18946; verify on Navi31 multi-GPU once landed.<div class="meta">Discarded · Navi3x</div></li>
+          <li><a href="https://amd.atlassian.net/browse/ROCM-36245" target="_blank" rel="noopener">ROCM-36245</a> — In Triage: core-dump analysis shows ROCr raises SIGFPE during GPU queue teardown when converting an out-of-range double to int64; intermittent (1 of 10 runs) with TheRock 10.3.<div class="meta">Triage · Navi3x</div></li>
+          <li><a href="https://amd.atlassian.net/browse/ROCM-35839" target="_blank" rel="noopener">ROCM-35839</a> — Open: barrier timestamps come back out of order in a KVM passthrough guest; assignee cannot reproduce locally and asked to borrow the SUT; suggestion that the Virtualization team look at passthrough first.<div class="meta">Open · Navi3x</div></li>
+          <li><a href="https://amd.atlassian.net/browse/ROCM-35460" target="_blank" rel="noopener">ROCM-35460</a> — Done: fix merged in rocm-libraries PR #17526 — StaticFDBSync pinned for gfx1100 to 48 WGPs so unshipped CU variants skip instead of failing.<div class="meta">Done · Navi3x</div></li>
+          <li><a href="https://amd.atlassian.net/browse/ROCM-30884" target="_blank" rel="noopener">ROCM-30884</a> — In Triage: draft PR #18102 verified against all 72 reported subcases (Navi31XTX went from 18 failed to zero failed); awaiting review and merge.<div class="meta">Triage · Navi3x/4x</div></li>
+          <li><a href="https://amd.atlassian.net/browse/ROCM-30823" target="_blank" rel="noopener">ROCM-30823</a> — Blocked: upstream fix (dma-mapping THRU_HOST_BRIDGE, Linux v7.1) exists; ticket opened with Red Hat to pick the patch into RHEL 9.8/10.2 kernels.<div class="meta">Blocked · Navi</div></li>
+          <li><a href="https://amd.atlassian.net/browse/ROCM-30758" target="_blank" rel="noopener">ROCM-30758</a> — Open: still reproduces on latest therock; MES side asked for a wedged-system repro and scan dump, test team offering an SSH-reachable repro machine.<div class="meta">Open · Navi3x</div></li>
+          <li><a href="https://amd.atlassian.net/browse/ROCM-30228" target="_blank" rel="noopener">ROCM-30228</a> — Blocked: analysis says the debugtrap.exp failure is an amdgpu/KFD driver bug, not rocgdb; still reproducing on MI350P nightly, handed toward the KFD team.<div class="meta">Blocked · Navi3x</div></li>
+          <li><a href="https://amd.atlassian.net/browse/ROCM-25498" target="_blank" rel="noopener">ROCM-25498</a> — In Validate: root-cause writeup covers wave saturation (3520-wave device limit vs the 4096-workgroup launch); access to the MI200 repro host obtained.<div class="meta">Validate · MI200</div></li>
+          <li><a href="https://amd.atlassian.net/browse/FWDEV-274881" target="_blank" rel="noopener">FWDEV-274881</a> — Closed as FW-side: RAS TA firmware was downgraded in the tested bundle (mkmartifactory develop 70 / amdgpu-firmware PR #1089); reassignment toward the amdgpu driver owner noted.<div class="meta">Closed · MI3xx</div></li>
+          <li><a href="https://amd.atlassian.net/browse/FWDEV-263890" target="_blank" rel="noopener">FWDEV-263890</a> — Opened, not yet debugged: assignee will start after the mythos/AT2 hand-off; DAL service flagged missing repro steps and BIOS/IFWI versions.<div class="meta">Opened · Navi1x</div></li>
+          <li><a href="https://amd.atlassian.net/browse/AIROCGDB-555" target="_blank" rel="noopener">AIROCGDB-555</a> — In Validate: watchpoint fix is in amd-staging-drm-next for gfx11/gfx12/gfx12.1 but not in npi/arcadia-lsd-7.2; a separate Arcadia ticket was filed.<div class="meta">Validate · Navi4x</div></li>
+          <li><a href="https://dev.azure.com/amdgpu/Linux/_workitems/edit/30374" target="_blank" rel="noopener">Bug 30374</a> — Blocked on FW: gpu_reload fails at PSP (sOS not ready for ring creation) with SOS feature version 0; linked to FWDEV-195966.<div class="meta">Blocked · Navi1x</div></li>
+          <li><a href="https://dev.azure.com/amdgpu/Linux/_workitems/edit/39115" target="_blank" rel="noopener">Bug 39115</a> — New: repro screenshots posted 12-17/12-18; earlier rocrtst Queue_Create subcases were fixed in August, BarrierPkt_TimeStamp still failing on passthrough.<div class="meta">New · Navi3x</div></li>
+          <li><a href="https://dev.azure.com/amdgpu/Linux/_workitems/edit/40510" target="_blank" rel="noopener">Bug 40510</a> — Blocked: dynamic-debug capture of KFDAISTest.AISReadTest on RHEL 9.6 posted; pattern validation still failing on Navi48.<div class="meta">Blocked · Navi4x</div></li>
+          <li><a href="https://dev.azure.com/amdgpu/Linux/_workitems/edit/42382" target="_blank" rel="noopener">Bug 42382</a> — New: failing since 2026-06-24; latest comments are repro screenshots (12-21/12-22), same FP_Exception_Shutdown signature as ROCM-36245.<div class="meta">New · Navi3x</div></li>
+          <li><a href="https://dev.azure.com/amdgpu/ROCm%20on%20Radeon/_workitems/edit/39865" target="_blank" rel="noopener">Bug 39865</a> — Done: fixed for gfx1100/gfx1201 and Smoke subcase passes on gfx1200 with tarball 20261020; note that Navi31 XL variants still fail (rocm-libraries issue #13416).<div class="meta">Done · Navi3x</div></li>
+          <li><a href="https://dev.azure.com/amdgpu/ROCm%20on%20Radeon/_workitems/edit/40499" target="_blank" rel="noopener">Bug 40499</a> — Blocked: debugging shows the hang follows removal of the MES oversubscription timer; a gfx11 kfd workaround commit correlates with timeout while the variant under test passes.<div class="meta">Blocked · Navi3x</div></li>
+          <li><a href="https://dev.azure.com/amdgpu/ROCm%20on%20Radeon/_workitems/edit/40645" target="_blank" rel="noopener">Bug 40645</a> — Blocked: machine provided to developers on 12-09 for the new rocprofiler subcase failures.<div class="meta">Blocked · Navi3x/4x</div></li>
+          <li><a href="https://dev.azure.com/amdgpu/ROCm%20on%20Radeon/_workitems/edit/41354" target="_blank" rel="noopener">Bug 41354</a> — Blocked: four rocgdb cases persist across dkms versions (pass with the 20261027 tarball); watchpoint XPASS points at kfd watchpoint configuration corruption; copied from #41292.<div class="meta">Blocked · Navi3x/4x</div></li>
+          <li><a href="https://dev.azure.com/amdgpu/ROCm%20on%20Radeon/_workitems/edit/42753" target="_blank" rel="noopener">Bug 42753</a> — In Progress: subcase was introduced in therock-10.4.0a20261212 and only runs on multi-GPU; latest repro screenshots posted 12-23, tracks ROCM-36416/36418.<div class="meta">In Progress · Navi3x</div></li>
+        </ul>
+      </div>
+    </section>
+
     <section>
       <div class="sec-head-row">
         <h2 class="sec-title">Open Issue List</h2>
-        <span class="sec-meta">15 open · 6 open ≥ 90 days</span>
+        <span class="sec-meta">24 open · 10 open ≥ 90 days</span>
       </div>
 
       <div class="aging-chips no-print">
-        <span class="chip"><i style="background:#2bb39a"></i>0-7d<b>3</b></span>
+        <span class="chip"><i style="background:#2bb39a"></i>0-7d<b>9</b></span>
         <span class="chip"><i style="background:#2f6fed"></i>8-30d<b>5</b></span>
-        <span class="chip"><i style="background:#f0a92e"></i>31-89d<b>1</b></span>
-        <span class="chip"><i style="background:#d92d20"></i>90d+<b>6</b></span>
+        <span class="chip"><i style="background:#f0a92e"></i>31-89d<b>0</b></span>
+        <span class="chip"><i style="background:#d92d20"></i>90d+<b>10</b></span>
       </div>
 
       <div class="toolbar no-print">
-        <input type="search" id="q" placeholder="Search key, summary, ASIC, assignee…" aria-label="Search issues">
+        <input type="search" id="q" placeholder="Search key, summary, ASIC, affected tests, assignee…" aria-label="Search issues">
         <select id="priority" aria-label="Filter by priority">
           <option value="">All priorities</option>
-<option value="P2">P2</option><option value="P3">P3</option>        </select>
-        <select id="asic" aria-label="Filter by ASIC">
-          <option value="">All ASICs</option>
-<option value="Navi2x">Navi2x</option><option value="Navi3x">Navi3x</option><option value="Navi4x">Navi4x</option><option value="Navi1x">Navi1x</option><option value="Navi3x passthrough">Navi3x passthrough</option><option value="MI100">MI100</option><option value="MI3xx">MI3xx</option><option value="MI200">MI200</option>        </select>
+<option value="P2">P2</option><option value="P2: Medium">P2: Medium</option><option value="P3">P3</option><option value="P3 (Solution Desired)">P3 (Solution Desired)</option><option value="Undefined">Undefined</option>        </select>
         <button type="button" class="btn btn-link" id="reset" hidden>Reset</button>
-        <span class="count" id="count">Showing 15 / 15</span>
+        <span class="count" id="count">Showing 24 / 24</span>
         <button type="button" class="btn" id="print">Print / Export PDF</button>
       </div>
 
@@ -468,185 +369,293 @@ td.age-critical{color:var(--fail);font-weight:700}
             </tr>
           </thead>
           <tbody>
-            <tr data-idx="0" data-priority="P2" data-asic="Navi2x|Navi3x|Navi4x"
-                data-search="jira-1001 jira [asic-a][feature-x] test reports success but returns incorrect data test-case-01 navi2x/3x/4x navi2x navi3x navi4x p2 kernel engineer a engineer b 2025-10-15">
-              <td data-v="JIRA-1001" class="key-cell"><a href="https://example.com/browse/JIRA-1001" target="_blank" rel="noopener">JIRA-1001</a></td>
-              <td data-v="[ASIC-A][Feature-X] Test reports success but returns incorrect data" class="wrap summary-cell">[ASIC-A][Feature-X] Test reports success but returns incorrect data</td>
-              <td data-v="test-case-01">test-case-01</td>
-              <td data-v="Navi2x/Navi3x/Navi4x">Navi2x/Navi3x/Navi4x</td>
-              <td data-v="P2">P2</td>
-              <td data-v="Kernel" class="wrap">Kernel</td>
-              <td data-v="Engineer A">Engineer A</td>
-              <td data-v="Engineer B">Engineer B</td>
-              <td data-v="92" class="num age-critical">92</td>
+            <tr data-idx="0" data-priority="Undefined"
+                data-search="swdev-621965 jira [mi308x][bkc_b25.08.00][ras] xgmi ue injection is unexpectedly triggered on both ends of the link undefined - unassigned nangia, prathyushi mi3xx mi308x xgmi ue">
+              <td data-v="SWDEV-621965" class="key-cell"><a href="https://amd.atlassian.net/browse/SWDEV-621965" target="_blank" rel="noopener">SWDEV-621965</a></td>
+              <td data-v="[MI308X][BKC_B25.08.00][RAS] XGMI UE injection is unexpectedly triggered on both ends of the link" class="wrap summary-cell">[MI308X][BKC_B25.08.00][RAS] XGMI UE injection is unexpectedly triggered on both ends of the link</td>
+              <td data-v="XGMI UE" class="wrap">XGMI UE</td>
+              <td data-v="MI3xx" title="MI308X">MI3xx</td>
+              <td data-v="Undefined">Undefined</td>
+              <td data-v="-" class="wrap">-</td>
+              <td data-v="Nangia, Prathyushi">Nangia, Prathyushi</td>
+              <td data-v="-">-</td>
+              <td data-v="17" class="num ">17</td>
             </tr>
-            <tr data-idx="1" data-priority="P3" data-asic="Navi1x"
-                data-search="jira-1002 jira [asic-b] gpu reload fails because firmware does not load test-case-02 navi1x navi1x p3 firmware engineer c engineer d 2025-12-31">
-              <td data-v="JIRA-1002" class="key-cell"><a href="https://example.com/browse/JIRA-1002" target="_blank" rel="noopener">JIRA-1002</a></td>
-              <td data-v="[ASIC-B] GPU reload fails because firmware does not load" class="wrap summary-cell">[ASIC-B] GPU reload fails because firmware does not load</td>
-              <td data-v="test-case-02">test-case-02</td>
-              <td data-v="Navi1x">Navi1x</td>
-              <td data-v="P3">P3</td>
-              <td data-v="Firmware" class="wrap">Firmware</td>
-              <td data-v="Engineer C">Engineer C</td>
-              <td data-v="Engineer D">Engineer D</td>
+            <tr data-idx="1" data-priority="P2: Medium"
+                data-search="rocm-36423 jira [mi355x][gfx950][dpx/nps2] unit_hipextmemcpybatchasync_waitsignal_peer: sdma copy waits/signals never complete (batch hangs 10 s, signals not written); passes in spx/nps1 p2: medium - unassigned darra, karim mi3xx gfx950 hip test">
+              <td data-v="ROCM-36423" class="key-cell"><a href="https://amd.atlassian.net/browse/ROCM-36423" target="_blank" rel="noopener">ROCM-36423</a></td>
+              <td data-v="[MI355X][gfx950][DPX/NPS2] Unit_hipExtMemcpyBatchAsync_WaitSignal_Peer: SDMA copy waits/signals never complete (batch hangs 10 s, signals not written); passes in SPX/NPS1" class="wrap summary-cell">[MI355X][gfx950][DPX/NPS2] Unit_hipExtMemcpyBatchAsync_WaitSignal_Peer: SDMA copy waits/signals never complete (batch hangs 10 s, signals not written); passes in SPX/NPS1</td>
+              <td data-v="hip test" class="wrap">hip test</td>
+              <td data-v="MI3xx" title="gfx950">MI3xx</td>
+              <td data-v="P2: Medium">P2: Medium</td>
+              <td data-v="-" class="wrap">-</td>
+              <td data-v="Darra, Karim">Darra, Karim</td>
+              <td data-v="-">-</td>
+              <td data-v="2" class="num ">2</td>
+            </tr>
+            <tr data-idx="2" data-priority="P2: Medium"
+                data-search="rocm-36418 jira [mi200][gfx90a] unit_hipgraphextmemcpybatchnode_positive_broadcastpeertopeer: broadcast extmemcpybatch graph node leaves the last peer destination zero (hipgraphlaunch returns success) p2: medium - unassigned stojiljkovic, vladana mi200 gfx90a hip test">
+              <td data-v="ROCM-36418" class="key-cell"><a href="https://amd.atlassian.net/browse/ROCM-36418" target="_blank" rel="noopener">ROCM-36418</a></td>
+              <td data-v="[MI200][gfx90a] Unit_hipGraphExtMemcpyBatchNode_Positive_BroadcastPeerToPeer: broadcast ExtMemcpyBatch graph node leaves the last peer destination zero (hipGraphLaunch returns success)" class="wrap summary-cell">[MI200][gfx90a] Unit_hipGraphExtMemcpyBatchNode_Positive_BroadcastPeerToPeer: broadcast ExtMemcpyBatch graph node leaves the last peer destination zero (hipGraphLaunch returns success)</td>
+              <td data-v="hip test" class="wrap">hip test</td>
+              <td data-v="MI200" title="gfx90a">MI200</td>
+              <td data-v="P2: Medium">P2: Medium</td>
+              <td data-v="-" class="wrap">-</td>
+              <td data-v="Stojiljkovic, Vladana">Stojiljkovic, Vladana</td>
+              <td data-v="-">-</td>
+              <td data-v="2" class="num ">2</td>
+            </tr>
+            <tr data-idx="3" data-priority="P2: Medium"
+                data-search="rocm-36416 jira [navi31 mgpu][hip-test] unit_hipgraphextmemcpybatchnode_positive_broadcastpeertopeer peer destination reads zeros p2: medium - unassigned gupta, maneesh navi3x navi31 hip test">
+              <td data-v="ROCM-36416" class="key-cell"><a href="https://amd.atlassian.net/browse/ROCM-36416" target="_blank" rel="noopener">ROCM-36416</a></td>
+              <td data-v="[Navi31 mgpu][hip-test] Unit_hipGraphExtMemcpyBatchNode_Positive_BroadcastPeerToPeer peer destination reads zeros" class="wrap summary-cell">[Navi31 mgpu][hip-test] Unit_hipGraphExtMemcpyBatchNode_Positive_BroadcastPeerToPeer peer destination reads zeros</td>
+              <td data-v="hip test" class="wrap">hip test</td>
+              <td data-v="Navi3x" title="Navi31">Navi3x</td>
+              <td data-v="P2: Medium">P2: Medium</td>
+              <td data-v="-" class="wrap">-</td>
+              <td data-v="Gupta, Maneesh">Gupta, Maneesh</td>
+              <td data-v="-">-</td>
+              <td data-v="2" class="num ">2</td>
+            </tr>
+            <tr data-idx="4" data-priority="P2: Medium"
+                data-search="rocm-36245 jira  [navi32-sriov][rocrtst][random] fp_exception_shutdown intermittently raises sigfpe in hsa_shut_down() p2: medium - unassigned li, chong(alan) navi3x gfx1101 rocrtst">
+              <td data-v="ROCM-36245" class="key-cell"><a href="https://amd.atlassian.net/browse/ROCM-36245" target="_blank" rel="noopener">ROCM-36245</a></td>
+              <td data-v=" [Navi32-sriov][rocrtst][random] FP_Exception_Shutdown intermittently raises SIGFPE in hsa_shut_down()" class="wrap summary-cell"> [Navi32-sriov][rocrtst][random] FP_Exception_Shutdown intermittently raises SIGFPE in hsa_shut_down()</td>
+              <td data-v="rocrtst" class="wrap">rocrtst</td>
+              <td data-v="Navi3x" title="gfx1101">Navi3x</td>
+              <td data-v="P2: Medium">P2: Medium</td>
+              <td data-v="-" class="wrap">-</td>
+              <td data-v="Li, Chong(Alan)">Li, Chong(Alan)</td>
+              <td data-v="-">-</td>
+              <td data-v="4" class="num ">4</td>
+            </tr>
+            <tr data-idx="5" data-priority="P2: Medium"
+                data-search="rocm-35839 jira [gfx1101][navi32 pf passthrough][rocrtst][random] barrierpkt_timestamp fails with therock 10.3 and 10.4 p2: medium - unassigned li, chong(alan) navi3x gfx1101 rocrtst">
+              <td data-v="ROCM-35839" class="key-cell"><a href="https://amd.atlassian.net/browse/ROCM-35839" target="_blank" rel="noopener">ROCM-35839</a></td>
+              <td data-v="[gfx1101][Navi32 PF passthrough][rocrtst][random] BarrierPkt_TimeStamp fails with TheRock 10.3 and 10.4" class="wrap summary-cell">[gfx1101][Navi32 PF passthrough][rocrtst][random] BarrierPkt_TimeStamp fails with TheRock 10.3 and 10.4</td>
+              <td data-v="rocrtst" class="wrap">rocrtst</td>
+              <td data-v="Navi3x" title="gfx1101">Navi3x</td>
+              <td data-v="P2: Medium">P2: Medium</td>
+              <td data-v="-" class="wrap">-</td>
+              <td data-v="Li, Chong(Alan)">Li, Chong(Alan)</td>
+              <td data-v="-">-</td>
+              <td data-v="10" class="num ">10</td>
+            </tr>
+            <tr data-idx="6" data-priority="P2: Medium"
+                data-search="rocm-35460 jira [navi31][miopen] staticfdbsync gfx1100 subcase fails on navi3x p2: medium - unassigned soliman, yassin navi3x navi31 miopen">
+              <td data-v="ROCM-35460" class="key-cell"><a href="https://amd.atlassian.net/browse/ROCM-35460" target="_blank" rel="noopener">ROCM-35460</a></td>
+              <td data-v="[Navi31][MIOpen] StaticFDBSync gfx1100 subcase fails on Navi3x" class="wrap summary-cell">[Navi31][MIOpen] StaticFDBSync gfx1100 subcase fails on Navi3x</td>
+              <td data-v="MIOpen" class="wrap">MIOpen</td>
+              <td data-v="Navi3x" title="Navi31">Navi3x</td>
+              <td data-v="P2: Medium">P2: Medium</td>
+              <td data-v="-" class="wrap">-</td>
+              <td data-v="Soliman, Yassin">Soliman, Yassin</td>
+              <td data-v="-">-</td>
               <td data-v="15" class="num ">15</td>
             </tr>
-            <tr data-idx="2" data-priority="P2" data-asic="Navi3x passthrough"
-                data-search="jira-1003 jira [asic-c passthrough] timestamp subtest fails on runtime test test-case-03 navi3x passthrough navi3x passthrough p2 runtime engineer e engineer b 2026-01-13">
-              <td data-v="JIRA-1003" class="key-cell"><a href="https://example.com/browse/JIRA-1003" target="_blank" rel="noopener">JIRA-1003</a></td>
-              <td data-v="[ASIC-C passthrough] Timestamp subtest fails on runtime test" class="wrap summary-cell">[ASIC-C passthrough] Timestamp subtest fails on runtime test</td>
-              <td data-v="test-case-03">test-case-03</td>
-              <td data-v="Navi3x passthrough">Navi3x passthrough</td>
-              <td data-v="P2">P2</td>
-              <td data-v="Runtime" class="wrap">Runtime</td>
-              <td data-v="Engineer E">Engineer E</td>
-              <td data-v="Engineer B">Engineer B</td>
-              <td data-v="2" class="num ">2</td>
+            <tr data-idx="7" data-priority="P2: Medium"
+                data-search="rocm-30884 jira [navi3x/4x][rocprofiler] rocprofiler failed with some subcases p2: medium - unassigned huang, i-hsuan navi3x navi3x/4x rocprofiler">
+              <td data-v="ROCM-30884" class="key-cell"><a href="https://amd.atlassian.net/browse/ROCM-30884" target="_blank" rel="noopener">ROCM-30884</a></td>
+              <td data-v="[Navi3x/4x][rocprofiler] rocprofiler failed with some subcases" class="wrap summary-cell">[Navi3x/4x][rocprofiler] rocprofiler failed with some subcases</td>
+              <td data-v="rocprofiler" class="wrap">rocprofiler</td>
+              <td data-v="Navi3x" title="Navi3x/4x">Navi3x</td>
+              <td data-v="P2: Medium">P2: Medium</td>
+              <td data-v="-" class="wrap">-</td>
+              <td data-v="Huang, I-HSUAN">Huang, I-HSUAN</td>
+              <td data-v="-">-</td>
+              <td data-v="99" class="num age-critical">99</td>
             </tr>
-            <tr data-idx="3" data-priority="P2" data-asic="Navi3x passthrough"
-                data-search="jira-1004 jira regression: shutdown call raises floating-point exception test-case-03 navi3x passthrough navi3x passthrough p2 runtime engineer e engineer f 2026-01-02">
-              <td data-v="JIRA-1004" class="key-cell"><a href="https://example.com/browse/JIRA-1004" target="_blank" rel="noopener">JIRA-1004</a></td>
-              <td data-v="Regression: shutdown call raises floating-point exception" class="wrap summary-cell">Regression: shutdown call raises floating-point exception</td>
-              <td data-v="test-case-03">test-case-03</td>
-              <td data-v="Navi3x passthrough">Navi3x passthrough</td>
-              <td data-v="P2">P2</td>
-              <td data-v="Runtime" class="wrap">Runtime</td>
-              <td data-v="Engineer E">Engineer E</td>
-              <td data-v="Engineer F">Engineer F</td>
-              <td data-v="13" class="num ">13</td>
+            <tr data-idx="8" data-priority="P2: Medium"
+                data-search="rocm-30823 jira [navi][kfd ais][rhel 9.8/10.2] kfdaistest reports successful nvme-to-vram reads but returns zero-filled buffers p2: medium - unassigned deucher, alexander navi navi kfdtest">
+              <td data-v="ROCM-30823" class="key-cell"><a href="https://amd.atlassian.net/browse/ROCM-30823" target="_blank" rel="noopener">ROCM-30823</a></td>
+              <td data-v="[Navi][KFD AIS][RHEL 9.8/10.2] KFDAISTest reports successful NVMe-to-VRAM reads but returns zero-filled buffers" class="wrap summary-cell">[Navi][KFD AIS][RHEL 9.8/10.2] KFDAISTest reports successful NVMe-to-VRAM reads but returns zero-filled buffers</td>
+              <td data-v="kfdtest" class="wrap">kfdtest</td>
+              <td data-v="Navi" title="Navi">Navi</td>
+              <td data-v="P2: Medium">P2: Medium</td>
+              <td data-v="-" class="wrap">-</td>
+              <td data-v="Deucher, Alexander">Deucher, Alexander</td>
+              <td data-v="-">-</td>
+              <td data-v="100" class="num age-critical">100</td>
             </tr>
-            <tr data-idx="4" data-priority="P2" data-asic="Navi3x"
-                data-search="jira-1005 jira [asic-d][library-x] sync subcase fails test-case-04 navi3x navi3x p2 library engineer g engineer h 2026-01-08">
-              <td data-v="JIRA-1005" class="key-cell"><a href="https://example.com/browse/JIRA-1005" target="_blank" rel="noopener">JIRA-1005</a></td>
-              <td data-v="[ASIC-D][Library-X] Sync subcase fails" class="wrap summary-cell">[ASIC-D][Library-X] Sync subcase fails</td>
-              <td data-v="test-case-04">test-case-04</td>
-              <td data-v="Navi3x">Navi3x</td>
-              <td data-v="P2">P2</td>
-              <td data-v="Library" class="wrap">Library</td>
-              <td data-v="Engineer G">Engineer G</td>
-              <td data-v="Engineer H">Engineer H</td>
-              <td data-v="7" class="num ">7</td>
+            <tr data-idx="9" data-priority="P2: Medium"
+                data-search="rocm-30758 jira [gfx110x][hip-test] unit_hipmodulelaunchcooperativekernel_positive_basic hangs until timeout on gfx110x p2: medium - unassigned araz, tishko navi3x navi31 hip test">
+              <td data-v="ROCM-30758" class="key-cell"><a href="https://amd.atlassian.net/browse/ROCM-30758" target="_blank" rel="noopener">ROCM-30758</a></td>
+              <td data-v="[gfx110x][hip-test] Unit_hipModuleLaunchCooperativeKernel_Positive_Basic hangs until timeout on gfx110x" class="wrap summary-cell">[gfx110x][hip-test] Unit_hipModuleLaunchCooperativeKernel_Positive_Basic hangs until timeout on gfx110x</td>
+              <td data-v="hip test" class="wrap">hip test</td>
+              <td data-v="Navi3x" title="Navi31">Navi3x</td>
+              <td data-v="P2: Medium">P2: Medium</td>
+              <td data-v="-" class="wrap">-</td>
+              <td data-v="Araz, Tishko">Araz, Tishko</td>
+              <td data-v="-">-</td>
+              <td data-v="101" class="num age-critical">101</td>
             </tr>
-            <tr data-idx="5" data-priority="P2" data-asic="Navi3x|Navi4x"
-                data-search="jira-1006 jira [asic-e] profiler fails on some subcases test-case-05 navi3x/4x navi3x navi4x p2 tools - profiler engineer i engineer h 2025-10-16">
-              <td data-v="JIRA-1006" class="key-cell"><a href="https://example.com/browse/JIRA-1006" target="_blank" rel="noopener">JIRA-1006</a></td>
-              <td data-v="[ASIC-E] Profiler fails on some subcases" class="wrap summary-cell">[ASIC-E] Profiler fails on some subcases</td>
-              <td data-v="test-case-05">test-case-05</td>
-              <td data-v="Navi3x/Navi4x">Navi3x/Navi4x</td>
-              <td data-v="P2">P2</td>
-              <td data-v="Tools - Profiler" class="wrap">Tools - Profiler</td>
-              <td data-v="Engineer I">Engineer I</td>
-              <td data-v="Engineer H">Engineer H</td>
-              <td data-v="91" class="num age-critical">91</td>
+            <tr data-idx="10" data-priority="P2: Medium"
+                data-search="rocm-30228 jira debugtrap.exp fails under debugger — inferior exits normally instead of stopping on sigtrap p2: medium - unassigned dharmavaram, laxman navi3x gfx1101 rocm gdb">
+              <td data-v="ROCM-30228" class="key-cell"><a href="https://amd.atlassian.net/browse/ROCM-30228" target="_blank" rel="noopener">ROCM-30228</a></td>
+              <td data-v="debugtrap.exp fails under debugger — inferior exits normally instead of stopping on SIGTRAP" class="wrap summary-cell">debugtrap.exp fails under debugger — inferior exits normally instead of stopping on SIGTRAP</td>
+              <td data-v="rocm gdb" class="wrap">rocm gdb</td>
+              <td data-v="Navi3x" title="gfx1101">Navi3x</td>
+              <td data-v="P2: Medium">P2: Medium</td>
+              <td data-v="-" class="wrap">-</td>
+              <td data-v="Dharmavaram, Laxman">Dharmavaram, Laxman</td>
+              <td data-v="-">-</td>
+              <td data-v="113" class="num age-critical">113</td>
             </tr>
-            <tr data-idx="6" data-priority="P2" data-asic="Navi3x"
-                data-search="jira-1007 jira [asic-d] cooperative kernel launch test hangs until timeout test-case-06 navi3x navi3x p2 kernel engineer j engineer h 2025-10-14">
-              <td data-v="JIRA-1007" class="key-cell"><a href="https://example.com/browse/JIRA-1007" target="_blank" rel="noopener">JIRA-1007</a></td>
-              <td data-v="[ASIC-D] Cooperative kernel launch test hangs until timeout" class="wrap summary-cell">[ASIC-D] Cooperative kernel launch test hangs until timeout</td>
-              <td data-v="test-case-06">test-case-06</td>
-              <td data-v="Navi3x">Navi3x</td>
-              <td data-v="P2">P2</td>
-              <td data-v="Kernel" class="wrap">Kernel</td>
-              <td data-v="Engineer J">Engineer J</td>
-              <td data-v="Engineer H">Engineer H</td>
-              <td data-v="93" class="num age-critical">93</td>
+            <tr data-idx="11" data-priority="P2: Medium"
+                data-search="rocm-25498 jira [mi200] rocgdb subtest failed &#34;gdb.rocm/step-schedlock-spurious-waves.exp&#34; p2: medium - unassigned sirasala, tejeswar mi200 mi200 rocm gdb">
+              <td data-v="ROCM-25498" class="key-cell"><a href="https://amd.atlassian.net/browse/ROCM-25498" target="_blank" rel="noopener">ROCM-25498</a></td>
+              <td data-v="[MI200] rocgdb subtest failed &#34;gdb.rocm/step-schedlock-spurious-waves.exp&#34;" class="wrap summary-cell">[MI200] rocgdb subtest failed &#34;gdb.rocm/step-schedlock-spurious-waves.exp&#34;</td>
+              <td data-v="rocm gdb" class="wrap">rocm gdb</td>
+              <td data-v="MI200" title="MI200">MI200</td>
+              <td data-v="P2: Medium">P2: Medium</td>
+              <td data-v="-" class="wrap">-</td>
+              <td data-v="Sirasala, Tejeswar">Sirasala, Tejeswar</td>
+              <td data-v="-">-</td>
+              <td data-v="199" class="num age-critical">199</td>
             </tr>
-            <tr data-idx="7" data-priority="P2" data-asic="Navi3x|Navi4x"
-                data-search="jira-1008 jira debugger watchpoint is not triggered test-case-07 navi3x/4x navi3x navi4x p2 - unassigned engineer k engineer k 2025-05-01">
-              <td data-v="JIRA-1008" class="key-cell"><a href="https://example.com/browse/JIRA-1008" target="_blank" rel="noopener">JIRA-1008</a></td>
-              <td data-v="Debugger watchpoint is not triggered" class="wrap summary-cell">Debugger watchpoint is not triggered</td>
-              <td data-v="test-case-07">test-case-07</td>
-              <td data-v="Navi3x/Navi4x">Navi3x/Navi4x</td>
+            <tr data-idx="12" data-priority="Undefined"
+                data-search="fwdev-274881 jira [mi300x][ras] poison injection fails with ta_ras 20.00.00.0c / ta_xgmi 20.00.00.16 undefined - unassigned yang, stanley mi3xx mi300x xgmi ue">
+              <td data-v="FWDEV-274881" class="key-cell"><a href="https://amd.atlassian.net/browse/FWDEV-274881" target="_blank" rel="noopener">FWDEV-274881</a></td>
+              <td data-v="[MI300X][RAS] Poison injection fails with TA_RAS 20.00.00.0C / TA_XGMI 20.00.00.16" class="wrap summary-cell">[MI300X][RAS] Poison injection fails with TA_RAS 20.00.00.0C / TA_XGMI 20.00.00.16</td>
+              <td data-v="XGMI UE" class="wrap">XGMI UE</td>
+              <td data-v="MI3xx" title="MI300X">MI3xx</td>
+              <td data-v="Undefined">Undefined</td>
+              <td data-v="-" class="wrap">-</td>
+              <td data-v="Yang, Stanley">Yang, Stanley</td>
+              <td data-v="-">-</td>
+              <td data-v="1" class="num ">1</td>
+            </tr>
+            <tr data-idx="13" data-priority="P3 (Solution Desired)"
+                data-search="fwdev-263890 jira [navi10] gpu reload failed because the psp firmware failed to load p3 (solution desired) - unassigned luo, wei-he (eric) navi1x navi10 gpu reload">
+              <td data-v="FWDEV-263890" class="key-cell"><a href="https://amd.atlassian.net/browse/FWDEV-263890" target="_blank" rel="noopener">FWDEV-263890</a></td>
+              <td data-v="[Navi10] GPU reload failed because the PSP firmware failed to load" class="wrap summary-cell">[Navi10] GPU reload failed because the PSP firmware failed to load</td>
+              <td data-v="gpu reload" class="wrap">gpu reload</td>
+              <td data-v="Navi1x" title="Navi10">Navi1x</td>
+              <td data-v="P3 (Solution Desired)">P3 (Solution Desired)</td>
+              <td data-v="-" class="wrap">-</td>
+              <td data-v="Luo, Wei-he (Eric)">Luo, Wei-he (Eric)</td>
+              <td data-v="-">-</td>
+              <td data-v="23" class="num ">23</td>
+            </tr>
+            <tr data-idx="14" data-priority="P2: Medium"
+                data-search="airocgdb-555 jira the watchpoint in gdb.rocm/watchpoint-basic test is not triggered p2: medium - unassigned vahedi, shahab navi4x gfx1201 rocm gdb">
+              <td data-v="AIROCGDB-555" class="key-cell"><a href="https://amd.atlassian.net/browse/AIROCGDB-555" target="_blank" rel="noopener">AIROCGDB-555</a></td>
+              <td data-v="the watchpoint in gdb.rocm/watchpoint-basic test is not triggered" class="wrap summary-cell">the watchpoint in gdb.rocm/watchpoint-basic test is not triggered</td>
+              <td data-v="rocm gdb" class="wrap">rocm gdb</td>
+              <td data-v="Navi4x" title="gfx1201">Navi4x</td>
+              <td data-v="P2: Medium">P2: Medium</td>
+              <td data-v="-" class="wrap">-</td>
+              <td data-v="Vahedi, Shahab">Vahedi, Shahab</td>
+              <td data-v="-">-</td>
+              <td data-v="267" class="num age-critical">267</td>
+            </tr>
+            <tr data-idx="15" data-priority="P3"
+                data-search="bug 30374 azure_devops [navi1x] gpu_reload failed p3 - unassigned li, levi navi1x navi1x gpu reload">
+              <td data-v="Bug 30374" class="key-cell"><a href="https://dev.azure.com/amdgpu/Linux/_workitems/edit/30374" target="_blank" rel="noopener">Bug 30374</a></td>
+              <td data-v="[Navi1x] gpu_reload failed" class="wrap summary-cell">[Navi1x] gpu_reload failed</td>
+              <td data-v="gpu reload" class="wrap">gpu reload</td>
+              <td data-v="Navi1x" title="Navi1x">Navi1x</td>
+              <td data-v="P3">P3</td>
+              <td data-v="-" class="wrap">-</td>
+              <td data-v="Li, Levi">Li, Levi</td>
+              <td data-v="-">-</td>
+              <td data-v="526" class="num age-critical">526</td>
+            </tr>
+            <tr data-idx="16" data-priority="P2"
+                data-search="bug 39115 azure_devops [amd-staging-dkms-7.3][rocrtst][navi32-passthrough][random] rocrtstfunc.barrierpkt_timestamp passthrough subcase failed p2 - unassigned hao, wain navi3x navi32 rocrtst">
+              <td data-v="Bug 39115" class="key-cell"><a href="https://dev.azure.com/amdgpu/Linux/_workitems/edit/39115" target="_blank" rel="noopener">Bug 39115</a></td>
+              <td data-v="[amd-staging-dkms-7.3][rocrtst][Navi32-passthrough][random] rocrtstFunc.BarrierPkt_TimeStamp Passthrough subcase failed" class="wrap summary-cell">[amd-staging-dkms-7.3][rocrtst][Navi32-passthrough][random] rocrtstFunc.BarrierPkt_TimeStamp Passthrough subcase failed</td>
+              <td data-v="rocrtst" class="wrap">rocrtst</td>
+              <td data-v="Navi3x" title="Navi32">Navi3x</td>
               <td data-v="P2">P2</td>
               <td data-v="-" class="wrap">-</td>
-              <td data-v="Engineer K">Engineer K</td>
-              <td data-v="Engineer K">Engineer K</td>
-              <td data-v="259" class="num age-critical">259</td>
+              <td data-v="Hao, Wain">Hao, Wain</td>
+              <td data-v="-">-</td>
+              <td data-v="0" class="num ">0</td>
             </tr>
-            <tr data-idx="8" data-priority="P2" data-asic="Navi3x"
-                data-search="jira-1009 jira fp16 reduction wrong-code regression test-case-04 navi3x navi3x p2 compiler engineer l engineer m 2025-12-10">
-              <td data-v="JIRA-1009" class="key-cell"><a href="https://example.com/browse/JIRA-1009" target="_blank" rel="noopener">JIRA-1009</a></td>
-              <td data-v="FP16 reduction wrong-code regression" class="wrap summary-cell">FP16 reduction wrong-code regression</td>
-              <td data-v="test-case-04">test-case-04</td>
-              <td data-v="Navi3x">Navi3x</td>
+            <tr data-idx="17" data-priority="P2"
+                data-search="bug 40510 azure_devops [amd-staging-dkms-7.1][kfdaistest][navi48] ais pattern validation fails p2 - unassigned hao, wain navi4x navi48 kfdtest">
+              <td data-v="Bug 40510" class="key-cell"><a href="https://dev.azure.com/amdgpu/Linux/_workitems/edit/40510" target="_blank" rel="noopener">Bug 40510</a></td>
+              <td data-v="[amd-staging-dkms-7.1][KFDAISTest][Navi48] AIS pattern validation fails" class="wrap summary-cell">[amd-staging-dkms-7.1][KFDAISTest][Navi48] AIS pattern validation fails</td>
+              <td data-v="kfdtest" class="wrap">kfdtest</td>
+              <td data-v="Navi4x" title="Navi48">Navi4x</td>
               <td data-v="P2">P2</td>
-              <td data-v="Compiler" class="wrap">Compiler</td>
-              <td data-v="Engineer L">Engineer L</td>
-              <td data-v="Engineer M">Engineer M</td>
-              <td data-v="36" class="num age-warn">36</td>
+              <td data-v="-" class="wrap">-</td>
+              <td data-v="Hao, Wain">Hao, Wain</td>
+              <td data-v="-">-</td>
+              <td data-v="101" class="num age-critical">101</td>
             </tr>
-            <tr data-idx="9" data-priority="P2" data-asic="MI100"
-                data-search="jira-1010 jira debugger test exits normally instead of stopping on signal test-case-07 mi100 mi100 p2 tools - debugger engineer n engineer n 2025-10-02">
-              <td data-v="JIRA-1010" class="key-cell"><a href="https://example.com/browse/JIRA-1010" target="_blank" rel="noopener">JIRA-1010</a></td>
-              <td data-v="Debugger test exits normally instead of stopping on signal" class="wrap summary-cell">Debugger test exits normally instead of stopping on signal</td>
-              <td data-v="test-case-07">test-case-07</td>
-              <td data-v="MI100">MI100</td>
+            <tr data-idx="18" data-priority="P2"
+                data-search="bug 42382 azure_devops [navi32-sriov][rocrtst][random] fp_exception_shutdown intermittently raises sigfpe in hsa_shut_down() p2 - unassigned hao, wain navi3x navi32 rocrtst">
+              <td data-v="Bug 42382" class="key-cell"><a href="https://dev.azure.com/amdgpu/Linux/_workitems/edit/42382" target="_blank" rel="noopener">Bug 42382</a></td>
+              <td data-v="[Navi32-sriov][rocrtst][random] FP_Exception_Shutdown intermittently raises SIGFPE in hsa_shut_down()" class="wrap summary-cell">[Navi32-sriov][rocrtst][random] FP_Exception_Shutdown intermittently raises SIGFPE in hsa_shut_down()</td>
+              <td data-v="rocrtst" class="wrap">rocrtst</td>
+              <td data-v="Navi3x" title="Navi32">Navi3x</td>
               <td data-v="P2">P2</td>
-              <td data-v="Tools - Debugger" class="wrap">Tools - Debugger</td>
-              <td data-v="Engineer N">Engineer N</td>
-              <td data-v="Engineer N">Engineer N</td>
-              <td data-v="105" class="num age-critical">105</td>
+              <td data-v="-" class="wrap">-</td>
+              <td data-v="Hao, Wain">Hao, Wain</td>
+              <td data-v="-">-</td>
+              <td data-v="15" class="num ">15</td>
             </tr>
-            <tr data-idx="10" data-priority="P2" data-asic="MI100"
-                data-search="bug 2001 azure_devops [asic-f] framework unit tests fail on new image test-case-08 mi100 mi100 p2 rocm engineer o engineer p 2026-01-06">
-              <td data-v="BUG 2001" class="key-cell"><a href="https://example.com/workitems/2001" target="_blank" rel="noopener">BUG 2001</a></td>
-              <td data-v="[ASIC-F] Framework unit tests fail on new image" class="wrap summary-cell">[ASIC-F] Framework unit tests fail on new image</td>
-              <td data-v="test-case-08">test-case-08</td>
-              <td data-v="MI100">MI100</td>
+            <tr data-idx="19" data-priority="P2"
+                data-search="bug 39865 azure_devops [dkms][navi31][radeon-native][ub24][host][staging-dkms] rock/miopen-gtest-the_rock failed with quick/cpu_dbsync_none.staticfdbsync/gfx1100_0 p2 - unassigned hou,liang(owen) navi3x navi31 miopen">
+              <td data-v="Bug 39865" class="key-cell"><a href="https://dev.azure.com/amdgpu/ROCm%20on%20Radeon/_workitems/edit/39865" target="_blank" rel="noopener">Bug 39865</a></td>
+              <td data-v="[DKMS][Navi31][Radeon-native][UB24][Host][staging-dkms] rock/miopen-gtest-the_rock failed with Quick/CPU_DBSync_NONE.StaticFDBSync/gfx1100_0" class="wrap summary-cell">[DKMS][Navi31][Radeon-native][UB24][Host][staging-dkms] rock/miopen-gtest-the_rock failed with Quick/CPU_DBSync_NONE.StaticFDBSync/gfx1100_0</td>
+              <td data-v="MIOpen" class="wrap">MIOpen</td>
+              <td data-v="Navi3x" title="Navi31">Navi3x</td>
               <td data-v="P2">P2</td>
-              <td data-v="ROCm" class="wrap">ROCm</td>
-              <td data-v="Engineer O">Engineer O</td>
-              <td data-v="Engineer P">Engineer P</td>
-              <td data-v="9" class="num ">9</td>
+              <td data-v="-" class="wrap">-</td>
+              <td data-v="Hou,Liang(Owen)">Hou,Liang(Owen)</td>
+              <td data-v="-">-</td>
+              <td data-v="0" class="num ">0</td>
             </tr>
-            <tr data-idx="11" data-priority="P2" data-asic="MI100"
-                data-search="bug 2002 azure_devops [asic-f] benchmark memory access fault test-case-09 mi100 mi100 p2 script issue engineer o engineer p 2026-01-06">
-              <td data-v="BUG 2002" class="key-cell"><a href="https://example.com/workitems/2002" target="_blank" rel="noopener">BUG 2002</a></td>
-              <td data-v="[ASIC-F] Benchmark memory access fault" class="wrap summary-cell">[ASIC-F] Benchmark memory access fault</td>
-              <td data-v="test-case-09">test-case-09</td>
-              <td data-v="MI100">MI100</td>
+            <tr data-idx="20" data-priority="P2"
+                data-search="bug 40499 azure_devops [dkms][navi3x][radeon-native][ub24][host][staging-dkms] rock/hip-test failed with subcase unit_hipmodulelaunchcooperativekernel_positive_basic timeout p2 - unassigned hou,liang(owen) navi3x navi3x hip test">
+              <td data-v="Bug 40499" class="key-cell"><a href="https://dev.azure.com/amdgpu/ROCm%20on%20Radeon/_workitems/edit/40499" target="_blank" rel="noopener">Bug 40499</a></td>
+              <td data-v="[DKMS][Navi3x][Radeon-native][UB24][Host][staging-dkms] rock/hip-test failed with subcase Unit_hipModuleLaunchCooperativeKernel_Positive_Basic timeout" class="wrap summary-cell">[DKMS][Navi3x][Radeon-native][UB24][Host][staging-dkms] rock/hip-test failed with subcase Unit_hipModuleLaunchCooperativeKernel_Positive_Basic timeout</td>
+              <td data-v="hip test" class="wrap">hip test</td>
+              <td data-v="Navi3x" title="Navi3x">Navi3x</td>
               <td data-v="P2">P2</td>
-              <td data-v="Script issue" class="wrap">Script issue</td>
-              <td data-v="Engineer O">Engineer O</td>
-              <td data-v="Engineer P">Engineer P</td>
-              <td data-v="9" class="num ">9</td>
+              <td data-v="-" class="wrap">-</td>
+              <td data-v="Hou,Liang(Owen)">Hou,Liang(Owen)</td>
+              <td data-v="-">-</td>
+              <td data-v="101" class="num age-critical">101</td>
             </tr>
-            <tr data-idx="12" data-priority="P2" data-asic="MI100"
-                data-search="bug 2003 azure_devops [asic-f] test setup fails due to missing dependency test-case-10 mi100 mi100 p2 script issue engineer o engineer p 2026-01-13">
-              <td data-v="BUG 2003" class="key-cell"><a href="https://example.com/workitems/2003" target="_blank" rel="noopener">BUG 2003</a></td>
-              <td data-v="[ASIC-F] Test setup fails due to missing dependency" class="wrap summary-cell">[ASIC-F] Test setup fails due to missing dependency</td>
-              <td data-v="test-case-10">test-case-10</td>
-              <td data-v="MI100">MI100</td>
+            <tr data-idx="21" data-priority="P2"
+                data-search="bug 40645 azure_devops [dkms][navi3x/4x][radeon-native][ub24][host][staging-dkms] rock/rocprofiler failed with new subcases p2 - unassigned hou,liang(owen) navi3x navi3x/4x rocprofiler">
+              <td data-v="Bug 40645" class="key-cell"><a href="https://dev.azure.com/amdgpu/ROCm%20on%20Radeon/_workitems/edit/40645" target="_blank" rel="noopener">Bug 40645</a></td>
+              <td data-v="[DKMS][Navi3x/4x][Radeon-native][UB24][Host][staging-dkms] rock/rocprofiler failed with new subcases" class="wrap summary-cell">[DKMS][Navi3x/4x][Radeon-native][UB24][Host][staging-dkms] rock/rocprofiler failed with new subcases</td>
+              <td data-v="rocprofiler" class="wrap">rocprofiler</td>
+              <td data-v="Navi3x" title="Navi3x/4x">Navi3x</td>
               <td data-v="P2">P2</td>
-              <td data-v="Script issue" class="wrap">Script issue</td>
-              <td data-v="Engineer O">Engineer O</td>
-              <td data-v="Engineer P">Engineer P</td>
-              <td data-v="2" class="num ">2</td>
+              <td data-v="-" class="wrap">-</td>
+              <td data-v="Hou,Liang(Owen)">Hou,Liang(Owen)</td>
+              <td data-v="-">-</td>
+              <td data-v="94" class="num age-critical">94</td>
             </tr>
-            <tr data-idx="13" data-priority="P2" data-asic="MI3xx"
-                data-search="jira-1011 jira [asic-g][ras] error injection is triggered on both ends of the link test-case-11 mi3xx mi3xx p2 bkc release engineer q engineer r 2026-01-06">
-              <td data-v="JIRA-1011" class="key-cell"><a href="https://example.com/browse/JIRA-1011" target="_blank" rel="noopener">JIRA-1011</a></td>
-              <td data-v="[ASIC-G][RAS] Error injection is triggered on both ends of the link" class="wrap summary-cell">[ASIC-G][RAS] Error injection is triggered on both ends of the link</td>
-              <td data-v="test-case-11">test-case-11</td>
-              <td data-v="MI3xx">MI3xx</td>
+            <tr data-idx="22" data-priority="P2"
+                data-search="bug 41354 azure_devops [dkms][navi3/4x][radeon-native][ub24/26][host][staging-dkms] rock/rocgdb failed p2 - unassigned hou,liang(owen) navi3/4x navi3/4x rocm gdb">
+              <td data-v="Bug 41354" class="key-cell"><a href="https://dev.azure.com/amdgpu/ROCm%20on%20Radeon/_workitems/edit/41354" target="_blank" rel="noopener">Bug 41354</a></td>
+              <td data-v="[DKMS][Navi3/4x][Radeon-native][UB24/26][Host][staging-dkms] rock/rocgdb failed" class="wrap summary-cell">[DKMS][Navi3/4x][Radeon-native][UB24/26][Host][staging-dkms] rock/rocgdb failed</td>
+              <td data-v="rocm gdb" class="wrap">rocm gdb</td>
+              <td data-v="Navi3/4x" title="Navi3/4x">Navi3/4x</td>
               <td data-v="P2">P2</td>
-              <td data-v="BKC Release" class="wrap">BKC Release</td>
-              <td data-v="Engineer Q">Engineer Q</td>
-              <td data-v="Engineer R">Engineer R</td>
-              <td data-v="9" class="num ">9</td>
+              <td data-v="-" class="wrap">-</td>
+              <td data-v="Hou,Liang(Owen)">Hou,Liang(Owen)</td>
+              <td data-v="-">-</td>
+              <td data-v="0" class="num ">0</td>
             </tr>
-            <tr data-idx="14" data-priority="P2" data-asic="MI200"
-                data-search="jira-1012 jira [asic-h] debugger subtest fails test-case-07 mi200 mi200 p2 tools - debugger engineer s engineer r 2025-07-08">
-              <td data-v="JIRA-1012" class="key-cell"><a href="https://example.com/browse/JIRA-1012" target="_blank" rel="noopener">JIRA-1012</a></td>
-              <td data-v="[ASIC-H] Debugger subtest fails" class="wrap summary-cell">[ASIC-H] Debugger subtest fails</td>
-              <td data-v="test-case-07">test-case-07</td>
-              <td data-v="MI200">MI200</td>
+            <tr data-idx="23" data-priority="P2"
+                data-search="bug 42753 azure_devops [dkms][navi3x mgpu][radeon-native][ub24][host][staging-dkms] rock/hip-test failed with subcase unit_hipgraphextmemcpybatchnode_positive_broadcastpeertopeer p2 - unassigned hou,liang(owen) navi3x navi3x hip test">
+              <td data-v="Bug 42753" class="key-cell"><a href="https://dev.azure.com/amdgpu/ROCm%20on%20Radeon/_workitems/edit/42753" target="_blank" rel="noopener">Bug 42753</a></td>
+              <td data-v="[DKMS][Navi3x mgpu][Radeon-native][UB24][Host][staging-dkms] rock/hip-test failed with subcase Unit_hipGraphExtMemcpyBatchNode_Positive_BroadcastPeerToPeer" class="wrap summary-cell">[DKMS][Navi3x mgpu][Radeon-native][UB24][Host][staging-dkms] rock/hip-test failed with subcase Unit_hipGraphExtMemcpyBatchNode_Positive_BroadcastPeerToPeer</td>
+              <td data-v="hip test" class="wrap">hip test</td>
+              <td data-v="Navi3x" title="Navi3x">Navi3x</td>
               <td data-v="P2">P2</td>
-              <td data-v="Tools - Debugger" class="wrap">Tools - Debugger</td>
-              <td data-v="Engineer S">Engineer S</td>
-              <td data-v="Engineer R">Engineer R</td>
-              <td data-v="191" class="num age-critical">191</td>
+              <td data-v="-" class="wrap">-</td>
+              <td data-v="Hou,Liang(Owen)">Hou,Liang(Owen)</td>
+              <td data-v="-">-</td>
+              <td data-v="0" class="num ">0</td>
             </tr>
           </tbody>
         </table>
@@ -664,7 +673,7 @@ td.age-critical{color:var(--fail);font-weight:700}
 
     <footer class="foot">
       <span>Linux DKMS Staging Daily Test Report</span>
-      <span>Template v3.0.0 · Data 4888efb17f3c04100b268f4783a44bcb0103d2c9ca6061b029ca89a58aa2d36d · Built 2026-12-16 14:53</span>
+      <span>Template v3.2.0 · Data bb5c3cc5b633d6bc279b8dbba286e1c0041f42ffe520f7863323a0a9765e2aef · Built 2026-12-23 16:44</span>
     </footer>
   </div>
 </main>
@@ -675,7 +684,7 @@ td.age-critical{color:var(--fail);font-weight:700}
 (function () {
   'use strict';
 
-  /* ---------- Table sorting (shared by #family-table, #failed-table, and #issue-table) ---------- */
+  /* ---------- Table sorting (shared by #family-table and #issue-table) ---------- */
   function initSortable(table, onChange) {
     var tbody = table.tBodies[0];
     var headCells = Array.prototype.slice.call(table.tHead.rows[0].cells);
@@ -736,9 +745,6 @@ td.age-critical{color:var(--fail);font-weight:700}
   var familyTable = document.getElementById('family-table');
   if (familyTable) { initSortable(familyTable); }
 
-  var failedTable = document.getElementById('failed-table');
-  if (failedTable) { initSortable(failedTable); }
-
   /* ---------- Open Issue List: search / filter / sort ---------- */
   var issueTable = document.getElementById('issue-table');
   if (issueTable) {
@@ -746,25 +752,23 @@ td.age-critical{color:var(--fail);font-weight:700}
     var rows = Array.prototype.slice.call(tbody.rows);
     var input = document.getElementById('q');
     var prioritySel = document.getElementById('priority');
-    var asicSel = document.getElementById('asic');
     var resetBtn = document.getElementById('reset');
     var countEl = document.getElementById('count');
     var emptyEl = document.getElementById('empty');
-    var filterState = { q: '', priority: '', asic: '' };
+    var filterState = { q: '', priority: '' };
 
     function apply() {
       var shown = 0;
       rows.forEach(function (tr) {
         var ok = (!filterState.q || tr.dataset.search.indexOf(filterState.q) !== -1) &&
-                 (!filterState.priority || tr.dataset.priority === filterState.priority) &&
-                 (!filterState.asic || ('|' + tr.dataset.asic + '|').indexOf('|' + filterState.asic + '|') !== -1);
+                 (!filterState.priority || tr.dataset.priority === filterState.priority);
         tr.hidden = !ok;
         if (ok) { shown++; }
       });
       countEl.textContent = 'Showing ' + shown + ' / ' + rows.length;
       emptyEl.classList.toggle('show', shown === 0);
       var sorted = !!(issueTable.tHead && issueTable.tHead.querySelector('th[aria-sort]'));
-      resetBtn.hidden = !(filterState.q || filterState.priority || filterState.asic || sorted);
+      resetBtn.hidden = !(filterState.q || filterState.priority || sorted);
     }
 
     var sorter = initSortable(issueTable, apply);
@@ -779,18 +783,11 @@ td.age-critical{color:var(--fail);font-weight:700}
       apply();
     });
 
-    asicSel.addEventListener('change', function () {
-      filterState.asic = asicSel.value;
-      apply();
-    });
-
     resetBtn.addEventListener('click', function () {
       input.value = '';
       prioritySel.value = '';
-      asicSel.value = '';
       filterState.q = '';
       filterState.priority = '';
-      filterState.asic = '';
       sorter.reset();
       apply();
     });
