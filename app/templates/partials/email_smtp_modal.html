@@ -6,7 +6,7 @@
         <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">{{ icon("mail", "h-4 w-4") }}</span>
         <div>
           <h3 id="email-smtp-modal-title" class="text-lg font-bold">SMTP Configuration</h3>
-          <p class="mt-0.5 text-xs text-base-content/50">Outgoing mail server used for every report. Settings are stored in the database and applied immediately.</p>
+          <p class="mt-0.5 text-xs text-base-content/50">Delivery settings apply to every report. Settings are stored in the database and applied immediately.</p>
         </div>
       </div>
       <button type="button" class="btn btn-ghost btn-sm btn-square" aria-label="Close" onclick="this.closest('[data-email-modal]').remove()">
@@ -24,6 +24,14 @@
     <form method="post" action="/email/smtp"
           hx-post="/email/smtp" hx-target="#modal-root" hx-swap="innerHTML"
           hx-disable="#email-modal-save" class="mt-4 space-y-4">
+      <label for="delivery-mode" class="block text-sm font-medium">Delivery mode</label>
+      <select id="delivery-mode" name="direct_mx" class="select select-bordered select-sm w-full"
+              onchange="this.form.elements.relay.hidden = this.form.elements.relay.disabled = this.value === 'true'; this.form.querySelector('[data-mx-info]').hidden = this.value !== 'true'">
+        <option value="false">SMTP relay</option>
+        <option value="true" {% if smtp.direct_mx %}selected{% endif %}>Direct MX</option>
+      </select>
+      <p data-mx-info {% if not smtp.direct_mx %}hidden{% endif %} class="text-sm">Send directly to the recipient domain’s public mail servers. Requires outbound TCP port 25 and verified STARTTLS. Saved relay credentials are kept but never used in this mode.</p>
+      <fieldset name="relay" class="space-y-4" {% if smtp.direct_mx %}hidden disabled{% endif %}>
       <div>
         <label for="smtp-host" class="mb-1 block text-xs font-medium text-base-content/70">SMTP host</label>
         <input id="smtp-host" name="host" type="text" maxlength="255" required value="{{ smtp.host }}"
@@ -70,6 +78,7 @@
       {% else %}
       <p class="text-xs text-base-content/50">Typical settings: STARTTLS on port 587, or SSL/TLS on port 465. The password is stored in the local database and never displayed after saving.</p>
       {% endif %}
+      </fieldset>
       <div class="modal-action">
         <button type="button" class="btn btn-ghost btn-sm" onclick="this.closest('[data-email-modal]').remove()">Cancel</button>
         <button id="email-modal-save" type="submit" class="btn btn-primary btn-sm">Save Settings</button>

@@ -113,6 +113,7 @@ class EmailSmtpSettings(Base):
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    direct_mx: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     host: Mapped[str] = mapped_column(String(255), nullable=False, default="")
     port: Mapped[int] = mapped_column(Integer, nullable=False, default=587)
     security: Mapped[str] = mapped_column(String(16), nullable=False, default="starttls")

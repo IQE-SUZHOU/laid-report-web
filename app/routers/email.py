@@ -54,6 +54,7 @@ async def _smtp_view(
 ) -> dict:
     row = await session.get(EmailSmtpSettings, 1)
     view = {
+        "direct_mx": bool(row and row.direct_mx),
         "configured": row is not None,
         "host": row.host if row else "",
         "port": row.port if row else DEFAULT_SMTP_PORT,
@@ -198,6 +199,7 @@ async def smtp_modal(
 async def smtp_update(
     request: Request,
     session: Annotated[AsyncSession, Depends(get_session)],
+    direct_mx: Annotated[bool, Form()] = False,
     host: Annotated[str, Form()] = "",
     port: Annotated[str, Form()] = str(DEFAULT_SMTP_PORT),
     security: Annotated[str, Form()] = "starttls",
@@ -206,8 +208,17 @@ async def smtp_update(
     clear_password: Annotated[str, Form()] = "",
 ):
     row = await session.get(EmailSmtpSettings, 1)
+    if direct_mx:
+        if row is None:
+            row = EmailSmtpSettings(id=1)
+            session.add(row)
+        row.direct_mx = True
+        row.updated_at = utcnow()
+        await session.commit()
+        return _redirect(request, "/email?notice=smtp_saved")
     existing_password = row.password if row is not None else ""
     override = {
+        "direct_mx": False,
         "configured": row is not None,
         "host": host.strip(),
         "port": port.strip(),
@@ -248,6 +259,7 @@ async def smtp_update(
     if row is None:
         row = EmailSmtpSettings(id=1)
         session.add(row)
+    row.direct_mx = False
     row.host = config.host
     row.port = config.port
     row.security = config.security

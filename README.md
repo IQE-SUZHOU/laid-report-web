@@ -57,6 +57,9 @@ Common Make targets:
 
 ## Configuration
 
+Under **Email Management → SMTP Configuration**, choose **SMTP relay** (default) or **Direct MX**. Direct MX keeps saved relay settings but ignores them. It needs outbound TCP 25, public MX addresses and verified STARTTLS. Configure sender DNS and mail authorization before use. No DKIM signing or deferred retries are provided. Successful submission indicates server acceptance only.
+
+
 Settings are read from environment variables or `.env` via pydantic-settings. See [`.env.example`](.env.example) for all supported variables. Key options:
 
 | Variable | Default | Purpose |
